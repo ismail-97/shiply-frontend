@@ -1,0 +1,119 @@
+{
+  "meta": { "title": "Batchly", "description": "Parti parti ilerleyen işleri yönetin: her partiyi, kalemlerini ve ekibini tek yerden takip edin" },
+  "common": {
+    "appName": "Batchly",
+    "tagline": "Parti parti ilerleyen işler",
+    "batch": "Parti",
+    "email": "E-posta",
+    "password": "Parola",
+    "fullName": "Ad soyad",
+    "companyName": "Şirket adı",
+    "language": "Dil",
+    "logout": "Çıkış yap",
+    "loading": "Yükleniyor…",
+    "continue": "Devam et",
+    "backToLogin": "Girişe dön",
+    "show": "Göster",
+    "hide": "Gizle"
+  },
+  "showcase": {
+    "draft": "Taslak", "active": "Devam ediyor", "done": "Tamamlandı", "items": "kalem",
+    "scenarios": [
+      { "kind": "Uçuş", "title": "İstanbul → Dubai", "icon": "plane", "itemIcon": "box", "items": ["Elektronik · 12 koli", "Tekstil · 40 top", "Yedek parça · 6 sandık"] },
+      { "kind": "Gezi", "title": "Antalya hafta sonu", "icon": "bus", "itemIcon": "user", "items": ["Leyla Hassan", "Mert Yılmaz", "Sara Ahmed"] },
+      { "kind": "Dağıtım turu", "title": "Rota 7 · Sabah", "icon": "truck", "itemIcon": "box", "items": ["Sipariş #1042", "Sipariş #1043", "Sipariş #1044"] }
+    ]
+  },
+  "login": {
+    "title": "Giriş yap",
+    "subtitle": "Tekrar hoş geldiniz. Devam etmek için bilgilerinizi girin.",
+    "description": "Batchly, parti parti ilerleyen işleri düzenli tutar: birçok sevkiyatlı bir uçuş, birçok yolculu bir seyahat, birçok siparişli bir tur. Bir parti oluşturun, ona ait olanları ekleyin ve tamamlanana kadar takip edin.",
+    "submit": "Giriş yap",
+    "forgot": "Parolanızı mı unuttunuz?",
+    "noAccount": "Batchly'de yeni misiniz?",
+    "signupLink": "Hesap oluşturun",
+    "selectTitle": "Şirket seçin",
+    "selectSubtitle": "Hesabınız birden fazla şirkete bağlı. Açmak istediğinizi seçin.",
+    "unverifiedHint": "E-posta size ulaşmadı mı?",
+    "resend": "Doğrulama e-postasını yeniden gönder",
+    "resent": "Hesap doğrulama gerektiriyorsa yeni bir e-posta yolda."
+  },
+  "signup": {
+    "title": "Hesabınızı oluşturun",
+    "subtitle": "Şirketinizi kurun ve sevkiyatlarınızı yönetmeye başlayın.",
+    "submit": "Hesap oluştur",
+    "haveAccount": "Zaten hesabınız var mı?",
+    "loginLink": "Giriş yapın",
+    "passwordHint": "En az 10 karakter. Uzun bir parola cümlesi iyi bir seçimdir.",
+    "checkTitle": "E-postanızı kontrol edin",
+    "checkBody": "{email} adresine bir doğrulama bağlantısı gönderdik. Hesabınızı etkinleştirmek için açın.",
+    "resend": "E-postayı yeniden gönder",
+    "resent": "Gönderildi. Gelen kutunuzu kontrol edin.",
+    "resendIn": "{seconds} sn sonra yeniden gönder"
+  },
+  "forgot": {
+    "title": "Parolanızı sıfırlayın",
+    "subtitle": "E-postanızı girin, size bir sıfırlama bağlantısı gönderelim.",
+    "submit": "Sıfırlama bağlantısı gönder",
+    "sentTitle": "E-postanızı kontrol edin",
+    "sentBody": "{email} için bir hesap varsa, sıfırlama bağlantısı yolda. Bağlantı 1 saat içinde geçerliliğini yitirir."
+  },
+  "reset": {
+    "title": "Yeni parola seçin",
+    "subtitle": "Tüm cihazlardaki oturumlarınız kapatılacak.",
+    "newPassword": "Yeni parola",
+    "submit": "Parolayı güncelle",
+    "successTitle": "Parola güncellendi",
+    "successBody": "Artık yeni parolanızla giriş yapabilirsiniz.",
+    "goToLogin": "Girişe git",
+    "invalidTitle": "Bu bağlantı geçerli değil",
+    "invalidBody": "Süresi dolmuş veya daha önce kullanılmış olabilir. Yeni bir bağlantı isteyin.",
+    "requestNew": "Yeni bağlantı iste"
+  },
+  "verify": {
+    "verifying": "E-postanız doğrulanıyor…",
+    "successTitle": "E-posta doğrulandı",
+    "successBody": "Hesabınız etkin. Artık giriş yapabilirsiniz.",
+    "goToLogin": "Girişe git",
+    "failedTitle": "Bu bağlantı geçerli değil",
+    "failedBody": "Süresi dolmuş veya daha önce kullanılmış olabilir. Yeni bir bağlantı için giriş yapın."
+  },
+  "dashboard": {
+    "welcome": "Hoş geldiniz, {name}",
+    "company": "Şirket",
+    "role": "Rolünüz",
+    "switchCompany": "Şirket değiştir",
+    "currentCompany": "Geçerli",
+    "placeholder": "Sevkiyatlar ve takip burada görünecek."
+  },
+  "roles": {
+    "owner": "Sahip",
+    "admin": "Yönetici",
+    "dispatcher": "Sevkiyat sorumlusu",
+    "warehouse": "Depo",
+    "courier": "Kurye",
+    "viewer": "Görüntüleyici"
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "E-posta veya parola hatalı.",
+    "EMAIL_NOT_VERIFIED": "Lütfen önce e-postanızı doğrulayın. Gelen kutunuzu kontrol edin.",
+    "EMAIL_TAKEN": "Bu e-posta ile zaten bir hesap var.",
+    "NOT_A_MEMBER": "Bu şirkete erişiminiz yok.",
+    "NO_ACTIVE_MEMBERSHIP": "Hesabınız hiçbir şirkette etkin değil. Yöneticinizle iletişime geçin.",
+    "INVALID_TOKEN": "Bu bağlantı geçersiz veya süresi dolmuş.",
+    "INVALID_SELECTION_TOKEN": "Girişinizin süresi doldu. Lütfen tekrar giriş yapın.",
+    "INVALID_REFRESH_TOKEN": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
+    "REFRESH_RACE": "Lütfen tekrar deneyin.",
+    "TOO_MANY_REQUESTS": "Çok fazla deneme. Lütfen birkaç dakika bekleyip tekrar deneyin.",
+    "VALIDATION": "Lütfen işaretli alanları kontrol edin.",
+    "NETWORK": "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
+    "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+  },
+  "validation": {
+    "required": "Bu alan zorunludur.",
+    "email": "Geçerli bir e-posta adresi girin.",
+    "passwordMin": "En az 10 karakter kullanın.",
+    "passwordMax": "Bu parola çok uzun.",
+    "nameMin": "En az 2 karakter girin."
+  }
+}

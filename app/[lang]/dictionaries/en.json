@@ -1,0 +1,119 @@
+{
+  "meta": { "title": "Batchly", "description": "Run work that moves in batches: track every batch, its items and its people in one place" },
+  "common": {
+    "appName": "Batchly",
+    "tagline": "Work that moves in batches",
+    "batch": "Batch",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "companyName": "Company name",
+    "language": "Language",
+    "logout": "Sign out",
+    "loading": "Loading…",
+    "continue": "Continue",
+    "backToLogin": "Back to sign in",
+    "show": "Show",
+    "hide": "Hide"
+  },
+  "showcase": {
+    "draft": "Draft", "active": "In progress", "done": "Completed", "items": "items",
+    "scenarios": [
+      { "kind": "Flight", "title": "Istanbul → Dubai", "icon": "plane", "itemIcon": "box", "items": ["Electronics · 12 boxes", "Textiles · 40 rolls", "Spare parts · 6 crates"] },
+      { "kind": "Trip", "title": "Antalya weekend", "icon": "bus", "itemIcon": "user", "items": ["Layla Hassan", "Mert Yılmaz", "Sara Ahmed"] },
+      { "kind": "Delivery run", "title": "Route 7 · Morning", "icon": "truck", "itemIcon": "box", "items": ["Order #1042", "Order #1043", "Order #1044"] }
+    ]
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Welcome back. Enter your details to continue.",
+    "description": "Batchly keeps work that happens in batches organised: a flight with many shipments, a trip with many travellers, a run with many orders. Create a batch, add what belongs to it, and follow it to done.",
+    "submit": "Sign in",
+    "forgot": "Forgot password?",
+    "noAccount": "New to Batchly?",
+    "signupLink": "Create an account",
+    "selectTitle": "Choose a company",
+    "selectSubtitle": "Your account belongs to several companies. Pick the one to open.",
+    "unverifiedHint": "Didn't get the email?",
+    "resend": "Resend verification email",
+    "resent": "If the account needs verification, a new email is on its way."
+  },
+  "signup": {
+    "title": "Create your account",
+    "subtitle": "Set up your company and start managing shipments.",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "passwordHint": "At least 10 characters. A passphrase works well.",
+    "checkTitle": "Check your email",
+    "checkBody": "We sent a verification link to {email}. Open it to activate your account.",
+    "resend": "Resend email",
+    "resent": "Sent. Check your inbox.",
+    "resendIn": "Resend in {seconds}s"
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "subtitle": "Enter your email and we'll send you a reset link.",
+    "submit": "Send reset link",
+    "sentTitle": "Check your email",
+    "sentBody": "If an account exists for {email}, a reset link is on its way. It expires in 1 hour."
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "subtitle": "You'll be signed out on all devices.",
+    "newPassword": "New password",
+    "submit": "Update password",
+    "successTitle": "Password updated",
+    "successBody": "You can now sign in with your new password.",
+    "goToLogin": "Go to sign in",
+    "invalidTitle": "This link isn't valid",
+    "invalidBody": "It may have expired or already been used. Request a new one.",
+    "requestNew": "Request a new link"
+  },
+  "verify": {
+    "verifying": "Verifying your email…",
+    "successTitle": "Email verified",
+    "successBody": "Your account is active. You can sign in now.",
+    "goToLogin": "Go to sign in",
+    "failedTitle": "This link isn't valid",
+    "failedBody": "It may have expired or already been used. Sign in to request a new one."
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "company": "Company",
+    "role": "Your role",
+    "switchCompany": "Switch company",
+    "currentCompany": "Current",
+    "placeholder": "Shipments and tracking will appear here."
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "dispatcher": "Dispatcher",
+    "warehouse": "Warehouse",
+    "courier": "Courier",
+    "viewer": "Viewer"
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Incorrect email or password.",
+    "EMAIL_NOT_VERIFIED": "Please verify your email first. Check your inbox.",
+    "EMAIL_TAKEN": "An account with this email already exists.",
+    "NOT_A_MEMBER": "You don't have access to that company.",
+    "NO_ACTIVE_MEMBERSHIP": "Your account isn't active in any company. Contact your administrator.",
+    "INVALID_TOKEN": "This link is invalid or has expired.",
+    "INVALID_SELECTION_TOKEN": "Your sign-in expired. Please sign in again.",
+    "INVALID_REFRESH_TOKEN": "Your session has ended. Please sign in again.",
+    "REFRESH_RACE": "Please try again.",
+    "TOO_MANY_REQUESTS": "Too many attempts. Please wait a few minutes and try again.",
+    "VALIDATION": "Please check the highlighted fields.",
+    "NETWORK": "Can't reach the server. Check your connection and try again.",
+    "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordMin": "Use at least 10 characters.",
+    "passwordMax": "That password is too long.",
+    "nameMin": "Enter at least 2 characters."
+  }
+}
