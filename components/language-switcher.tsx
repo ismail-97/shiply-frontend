@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { LOCALE_COOKIE, localeNames, locales, type Locale } from "@/lib/i18n/config";
+import { localeNames, locales, type Locale } from "@/lib/i18n/config";
+import { rememberLocale } from "@/lib/i18n/locale-cookie";
 
 export function LanguageSwitcher({ current, label }: { current: Locale; label: string }) {
   const pathname = usePathname();
@@ -28,7 +29,7 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
     setOpen(false);
     if (next === current) return;
     // Remember the choice (the proxy honours it on future visits), then swap the locale segment.
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    rememberLocale(next);
     const rest = pathname.replace(/^\/[^/]+/, "");
     router.push(`/${next}${rest}${window.location.search}`);
   }

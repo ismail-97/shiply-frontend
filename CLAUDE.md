@@ -34,6 +34,13 @@ lib/i18n/dictionaries/{en,ar,tr}.json
 - Validate forms with Zod schemas in `lib/<feature>/schemas.ts`, mirroring the backend.
 - Hide money/profit UI for roles that may not see it; the backend is still the source of truth.
 
+## Shared building blocks
+- Shell: `components/shell`. A page appears in the sidebar only after its `available` flag in `lib/nav.ts` is set to true; role limits live there too.
+- Lists: `usePaginatedQuery` (hooks) feeds `DataTable` (components/data-table). Don't write another table or fetch loop.
+- Forms: `useZodForm` with the Zod schema in `lib/<feature>/schemas.ts`; field errors are `validation.*` dictionary keys.
+- UI primitives live in `components/ui` (shadcn-style, built on `radix-ui`); use `cn()` from `lib/utils`. Toasts: `import { toast } from "sonner"`.
+- Colours come from the tokens in `app/globals.css` (status and payment colours included). No hard-coded hex values in components.
+
 ## Code style
 - Server components by default; add `"use client"` only where needed.
 - Comments only for non-obvious "why", one or two lines.

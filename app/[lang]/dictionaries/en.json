@@ -1,8 +1,8 @@
 {
-  "meta": { "title": "Batchly", "description": "Run work that moves in batches: track every batch, its items and its people in one place" },
+  "meta": { "title": "Shiply", "description": "Track cargo carried in travelers' baggage: tickets, flights, shipments and payments in one place" },
   "common": {
-    "appName": "Batchly",
-    "tagline": "Work that moves in batches",
+    "appName": "Shiply",
+    "tagline": "Cargo, tracked from drafted to delivered",
     "batch": "Batch",
     "email": "Email",
     "password": "Password",
@@ -27,10 +27,10 @@
   "login": {
     "title": "Sign in",
     "subtitle": "Welcome back. Enter your details to continue.",
-    "description": "Batchly keeps work that happens in batches organised: a flight with many shipments, a trip with many travellers, a run with many orders. Create a batch, add what belongs to it, and follow it to done.",
+    "description": "Shiply keeps your cargo organised: record each ticket and its baggage allowance, assign every customer's shipment to a flight, and follow it from drafted to delivered.",
     "submit": "Sign in",
     "forgot": "Forgot password?",
-    "noAccount": "New to Batchly?",
+    "noAccount": "New to Shiply?",
     "signupLink": "Create an account",
     "selectTitle": "Choose a company",
     "selectSubtitle": "Your account belongs to several companies. Pick the one to open.",
@@ -93,6 +93,53 @@
     "warehouse": "Warehouse",
     "courier": "Courier",
     "viewer": "Viewer"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "shipments": "Shipments",
+    "flights": "Flights & tickets",
+    "customers": "Customers",
+    "travelers": "Travelers",
+    "pricing": "Pricing",
+    "payments": "Payments",
+    "reports": "Reports",
+    "team": "Team",
+    "settings": "Settings"
+  },
+  "shell": {
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation",
+    "signedInAs": "Signed in as",
+    "account": "Account",
+    "switchCompany": "Switch company",
+    "companies": "Companies"
+  },
+  "table": {
+    "search": "Search",
+    "noResults": "No results",
+    "emptyTitle": "Nothing here yet",
+    "loadError": "Couldn't load this list.",
+    "retry": "Try again",
+    "rowsPerPage": "Rows per page",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "showing": "{from}–{to} of {total}",
+    "loading": "Loading…"
+  },
+  "status": {
+    "drafted": "Drafted",
+    "prepared": "Prepared",
+    "onway": "On way",
+    "arrived": "Arrived",
+    "ready": "Ready to deliver",
+    "delivered": "Delivered"
+  },
+  "payment": {
+    "unpaid": "Unpaid",
+    "partial": "Partially paid",
+    "paid": "Paid"
   },
   "errors": {
     "INVALID_CREDENTIALS": "Incorrect email or password.",

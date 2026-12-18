@@ -1,8 +1,8 @@
 {
-  "meta": { "title": "Batchly", "description": "Parti parti ilerleyen işleri yönetin: her partiyi, kalemlerini ve ekibini tek yerden takip edin" },
+  "meta": { "title": "Shiply", "description": "Yolcuların bagajıyla taşınan kargoyu takip edin: biletler, uçuşlar, sevkiyatlar ve ödemeler tek yerde" },
   "common": {
-    "appName": "Batchly",
-    "tagline": "Parti parti ilerleyen işler",
+    "appName": "Shiply",
+    "tagline": "Taslaktan teslimata kargo takibi",
     "batch": "Parti",
     "email": "E-posta",
     "password": "Parola",
@@ -27,10 +27,10 @@
   "login": {
     "title": "Giriş yap",
     "subtitle": "Tekrar hoş geldiniz. Devam etmek için bilgilerinizi girin.",
-    "description": "Batchly, parti parti ilerleyen işleri düzenli tutar: birçok sevkiyatlı bir uçuş, birçok yolculu bir seyahat, birçok siparişli bir tur. Bir parti oluşturun, ona ait olanları ekleyin ve tamamlanana kadar takip edin.",
+    "description": "Shiply kargonuzu düzenli tutar: her bileti ve bagaj hakkını kaydedin, her müşterinin sevkiyatını bir uçuşa bağlayın ve taslaktan teslimata kadar takip edin.",
     "submit": "Giriş yap",
     "forgot": "Parolanızı mı unuttunuz?",
-    "noAccount": "Batchly'de yeni misiniz?",
+    "noAccount": "Shiply'de yeni misiniz?",
     "signupLink": "Hesap oluşturun",
     "selectTitle": "Şirket seçin",
     "selectSubtitle": "Hesabınız birden fazla şirkete bağlı. Açmak istediğinizi seçin.",
@@ -93,6 +93,53 @@
     "warehouse": "Depo",
     "courier": "Kurye",
     "viewer": "Görüntüleyici"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "shipments": "Sevkiyatlar",
+    "flights": "Uçuşlar ve biletler",
+    "customers": "Müşteriler",
+    "travelers": "Yolcular",
+    "pricing": "Fiyatlandırma",
+    "payments": "Ödemeler",
+    "reports": "Raporlar",
+    "team": "Ekip",
+    "settings": "Ayarlar"
+  },
+  "shell": {
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "mainNavigation": "Ana gezinme",
+    "signedInAs": "Şu hesapla giriş yapıldı",
+    "account": "Hesap",
+    "switchCompany": "Şirket değiştir",
+    "companies": "Şirketler"
+  },
+  "table": {
+    "search": "Ara",
+    "noResults": "Sonuç yok",
+    "emptyTitle": "Henüz bir şey yok",
+    "loadError": "Liste yüklenemedi.",
+    "retry": "Tekrar dene",
+    "rowsPerPage": "Sayfa başına satır",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "pageOf": "Sayfa {page} / {total}",
+    "showing": "{from}–{to} / {total}",
+    "loading": "Yükleniyor…"
+  },
+  "status": {
+    "drafted": "Taslak",
+    "prepared": "Hazırlandı",
+    "onway": "Yolda",
+    "arrived": "Vardı",
+    "ready": "Teslime hazır",
+    "delivered": "Teslim edildi"
+  },
+  "payment": {
+    "unpaid": "Ödenmedi",
+    "partial": "Kısmen ödendi",
+    "paid": "Ödendi"
   },
   "errors": {
     "INVALID_CREDENTIALS": "E-posta veya parola hatalı.",

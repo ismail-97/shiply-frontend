@@ -1,0 +1,111 @@
+"use client";
+
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { PaginatedQuery } from "@/hooks/use-paginated-query";
+import { cn } from "@/lib/utils";
+import { DataTablePagination } from "./data-table-pagination";
+import type { Column, TableDict } from "./types";
+
+interface Props<T> {
+  columns: Column<T>[];
+  query: PaginatedQuery<T>;
+  getRowId: (row: T) => string;
+  dict: TableDict;
+  /** Filters and actions shown beside the search box. */
+  toolbar?: ReactNode;
+  emptyTitle?: string;
+}
+
+/** Table over a `usePaginatedQuery`: server-side search, sort and paging with loading, empty and error states. */
+export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTitle }: Props<T>) {
+  const { items, meta, loading, error, sort } = query;
+  const firstLoad = loading && !meta;
+
+  return (
+    <section className="rounded-xl border border-line bg-background">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
+        <label className="relative w-full max-w-xs">
+          <span className="sr-only">{dict.search}</span>
+          <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
+          <input
+            type="search"
+            value={query.q}
+            onChange={(e) => query.setQuery(e.target.value)}
+            placeholder={dict.search}
+            className="h-9 w-full rounded-lg border border-line bg-transparent ps-9 pe-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+          />
+        </label>
+        {toolbar}
+      </div>
+
+      {error && !meta ? (
+        <div role="alert" className="flex flex-col items-center gap-3 px-4 py-12 text-center text-sm">
+          <p className="text-muted">{dict.loadError}</p>
+          <Button variant="outline" size="sm" onClick={query.refetch}>
+            {dict.retry}
+          </Button>
+        </div>
+      ) : (
+        <div className={cn("transition-opacity", loading && !firstLoad && "opacity-60")} aria-busy={loading}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {columns.map((c) => {
+                  const active = c.sortKey && sort?.sort === c.sortKey;
+                  const Icon = !active ? ArrowUpDown : sort?.order === "asc" ? ArrowUp : ArrowDown;
+                  return (
+                    <TableHead key={c.key} aria-sort={active ? (sort?.order === "asc" ? "ascending" : "descending") : undefined} className={c.className}>
+                      {c.sortKey ? (
+                        <button type="button" onClick={() => query.toggleSort(c.sortKey!)} className="inline-flex items-center gap-1 rounded hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent">
+                          {c.header}
+                          <Icon aria-hidden className={cn("size-3.5", !active && "opacity-40")} />
+                        </button>
+                      ) : (
+                        c.header
+                      )}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {firstLoad
+                ? Array.from({ length: 5 }, (_, i) => (
+                    <TableRow key={i}>
+                      {columns.map((c) => (
+                        <TableCell key={c.key}>
+                          <Skeleton className="h-4 w-3/4" />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                : items.map((row) => (
+                    <TableRow key={getRowId(row)}>
+                      {columns.map((c) => (
+                        <TableCell key={c.key} className={c.className}>
+                          {c.cell(row)}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+            </TableBody>
+          </Table>
+          {!firstLoad && items.length === 0 && (
+            <p className="px-4 py-12 text-center text-sm text-muted">{query.q ? dict.noResults : (emptyTitle ?? dict.emptyTitle)}</p>
+          )}
+          {error && meta && (
+            <p role="alert" className="border-t border-line px-4 py-2 text-center text-sm text-danger">
+              {dict.loadError}
+            </p>
+          )}
+        </div>
+      )}
+
+      {meta && <DataTablePagination meta={meta} dict={dict} count={items.length} disabled={loading} onPage={query.setPage} onLimit={query.setLimit} />}
+    </section>
+  );
+}

@@ -1,24 +1,27 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 type Dict = Dictionary["showcase"];
 
 const TICK_MS = 900;
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
 /** Looping demo: a batch is created, its items arrive one by one, then it moves to done. */
 export function BatchShowcase({ dict }: { dict: Dict }) {
   const [scenario, setScenario] = useState(0);
   const [step, setStep] = useState(0);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
   const sc = dict.scenarios[scenario];
   const n = sc.items.length;
   const last = n + 3; // draft, n items, in progress, done, hold
-
-  useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
 
   useEffect(() => {
     if (reduced) return;
@@ -46,10 +49,10 @@ export function BatchShowcase({ dict }: { dict: Dict }) {
 
       <div
         key={scenario}
-        className="showcase-in relative flex flex-col gap-4 cramped:gap-2.5 rounded-2xl border border-white/15 bg-[#1a2a22] p-5 cramped:p-3.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)]"
+        className="showcase-in relative flex flex-col gap-4 cramped:gap-2.5 rounded-2xl border border-white/15 bg-[#14233f] p-5 cramped:p-3.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.55)]"
       >
         <div className="flex items-center gap-3">
-          <span className="grid size-11 cramped:size-9 place-items-center rounded-xl bg-[#5fd4b4]/15 text-[#7fe3c8]">
+          <span className="grid size-11 cramped:size-9 place-items-center rounded-xl bg-[#7FA3FF]/15 text-[#A9C1FF]">
             <Icon name={sc.icon} className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
@@ -59,7 +62,7 @@ export function BatchShowcase({ dict }: { dict: Dict }) {
           <span
             className={
               "rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-500 " +
-              (done ? "bg-[#5fd4b4] text-[#0c2a21]" : active ? "bg-amber-300/90 text-[#33260a]" : "bg-white/10 text-white/70")
+              (done ? "bg-[#7FA3FF] text-[#0B1B3F]" : active ? "bg-amber-300/90 text-[#33260a]" : "bg-white/10 text-white/70")
             }
           >
             {status}
@@ -83,7 +86,7 @@ export function BatchShowcase({ dict }: { dict: Dict }) {
                 <span className="flex-1 truncate">{item}</span>
                 <span
                   className={
-                    "grid size-5 place-items-center rounded-full bg-[#5fd4b4] text-[#0c2a21] transition-all duration-500 " +
+                    "grid size-5 place-items-center rounded-full bg-[#7FA3FF] text-[#0B1B3F] transition-all duration-500 " +
                     (done ? "scale-100 opacity-100" : "scale-50 opacity-0")
                   }
                 >
@@ -96,7 +99,7 @@ export function BatchShowcase({ dict }: { dict: Dict }) {
 
         <div className="flex flex-col gap-2">
           <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-[#5fd4b4] transition-all duration-700 ease-out" style={{ width: `${progress}%` }} />
+            <div className="h-full rounded-full bg-[#7FA3FF] transition-all duration-700 ease-out" style={{ width: `${progress}%` }} />
           </div>
           <p className="text-xs text-white/50">
             {shown}/{n} {dict.items}

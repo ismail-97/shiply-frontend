@@ -14,6 +14,7 @@ interface RequestOptions {
   method?: "GET" | "POST";
   body?: unknown;
   token?: string | null;
+  signal?: AbortSignal;
 }
 
 /**
@@ -32,8 +33,10 @@ export async function request<T = void>(path: string, opts: RequestOptions = {})
       },
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
       cache: "no-store",
+      signal: opts.signal,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err; // the caller cancelled
     throw new ApiError(0, "NETWORK");
   }
 

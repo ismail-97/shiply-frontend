@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Noto_Sans_Arabic } from "next/font/google";
+import { Toaster } from "@/components/ui/toaster";
 import { defaultLocale, dirOf, hasLocale, locales } from "@/lib/i18n/config";
 import { getDictionary } from "./dictionaries";
 import "../globals.css";
@@ -24,7 +25,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const locale = hasLocale(lang) ? lang : defaultLocale;
   return (
     <html lang={locale} dir={dirOf(locale)} className={`${sans.variable} ${arabic.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster dir={dirOf(locale)} />
+      </body>
     </html>
   );
 }

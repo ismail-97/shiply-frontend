@@ -13,6 +13,8 @@ export function hasLocale(value: string | undefined): value is Locale {
   return !!value && (locales as readonly string[]).includes(value);
 }
 
-export function dirOf(locale: Locale): "rtl" | "ltr" {
+export type Direction = "rtl" | "ltr";
+
+export function dirOf(locale: Locale): Direction {
   return locale === "ar" ? "rtl" : "ltr";
 }

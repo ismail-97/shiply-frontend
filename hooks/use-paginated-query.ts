@@ -1,0 +1,107 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { authedApi, useSession } from "@/lib/auth/session";
+import { ApiError } from "@/lib/http";
+import type { Paginated, SortOrder } from "@/lib/pagination";
+
+type Filters = Record<string, string | undefined>;
+
+interface Options {
+  /** Backend list endpoint, e.g. "/customers". */
+  path: string;
+  pageSize?: number;
+  initialSort?: { sort: string; order: SortOrder };
+  initialFilters?: Filters;
+}
+
+interface Result<T> {
+  key: string;
+  data?: Paginated<T>;
+  error?: ApiError;
+}
+
+/**
+ * Server-side pagination, search, sort and filters for a list endpoint. Changing any of them refetches;
+ * the previous rows stay on screen until the new ones arrive, and a stale response never overwrites a newer one.
+ * The key includes the active company, so switching company reloads the list.
+ */
+export function usePaginatedQuery<T>({ path, pageSize = 20, initialSort, initialFilters = {} }: Options) {
+  const session = useSession();
+  const tenantId = session.status === "authenticated" ? session.session.tenant.id : null;
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimitState] = useState(pageSize);
+  const [q, setQState] = useState("");
+  const [search, setSearch] = useState(""); // debounced copy of q
+  const [sort, setSortState] = useState(initialSort);
+  const [filters, setFiltersState] = useState<Filters>(initialFilters);
+  const [nonce, setNonce] = useState(0);
+  const [result, setResult] = useState<Result<T>>({ key: "" });
+
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(q.trim()), 300);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (search) params.set("q", search);
+  if (sort) {
+    params.set("sort", sort.sort);
+    params.set("order", sort.order);
+  }
+  for (const [k, v] of Object.entries(filters)) if (v) params.set(k, v);
+  const query = params.toString();
+  const key = `${tenantId}|${path}|${query}|${nonce}`;
+
+  useEffect(() => {
+    if (!tenantId) return;
+    const controller = new AbortController();
+    authedApi<Paginated<T>>(`${path}?${query}`, { signal: controller.signal })
+      .then((data) => setResult({ key, data }))
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setResult((prev) => ({ key, data: prev.data, error: err instanceof ApiError ? err : new ApiError(0, "UNKNOWN") }));
+      });
+    return () => controller.abort();
+  }, [key, tenantId, path, query]);
+
+  const setQuery = useCallback((value: string) => {
+    setQState(value);
+    setPage(1);
+  }, []);
+  const setLimit = useCallback((value: number) => {
+    setLimitState(value);
+    setPage(1);
+  }, []);
+  const setFilter = useCallback((name: string, value: string | undefined) => {
+    setFiltersState((f) => ({ ...f, [name]: value }));
+    setPage(1);
+  }, []);
+  /** Clicking the active column flips the direction; a new column starts ascending. */
+  const toggleSort = useCallback((column: string) => {
+    setSortState((s) => (s?.sort === column ? { sort: column, order: s.order === "asc" ? "desc" : "asc" } : { sort: column, order: "asc" }));
+    setPage(1);
+  }, []);
+  const refetch = useCallback(() => setNonce((n) => n + 1), []);
+
+  return {
+    items: result.data?.items ?? [],
+    meta: result.data?.meta,
+    loading: result.key !== key,
+    error: result.key === key ? result.error : undefined,
+    page,
+    limit,
+    q,
+    sort,
+    filters,
+    setPage,
+    setLimit,
+    setQuery,
+    setFilter,
+    toggleSort,
+    refetch,
+  };
+}
+
+export type PaginatedQuery<T> = ReturnType<typeof usePaginatedQuery<T>>;

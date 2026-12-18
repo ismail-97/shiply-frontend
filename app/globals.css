@@ -3,26 +3,62 @@
 /* Light only: `dark:` utilities apply only under a .dark ancestor, never from the OS setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Warm paper background, ink text, a single deep-green accent. No gradients. */
+/* Palette: cool neutrals, one blue accent, a navy sidebar. Status colours are semantic, never decorative. */
 :root {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #1b1a17;
-  --panel: #1f2a24;
-  --panel-foreground: #e9efe9;
-  --accent: #0d6b57;
-  --accent-hover: #0a5848;
-  --accent-text: #0d6b57;
+  --foreground: #111827;
+  --muted: #5b6472;
+  --line: #e3e6eb;
+  --surface: #f4f5f7;
+  --panel: #0f1b33;
+  --panel-foreground: #dce4f5;
+  --accent: #2347c5;
+  --accent-hover: #1b3a9e;
+  --accent-text: #2347c5;
+  --accent-soft: #e6edfd;
+  --sidebar: #0f1b33;
+  --sidebar-foreground: #b9c4da;
+  --danger: #b42318;
+
+  /* Shipment status: dot colour, tinted background, text */
+  --st-drafted: #9ca3af;   --st-drafted-bg: #eef0f3;   --st-drafted-fg: #4b5563;
+  --st-prepared: #2f5bea;  --st-prepared-bg: #e6edfd;  --st-prepared-fg: #1b3a9e;
+  --st-onway: #d97706;     --st-onway-bg: #fef1d6;     --st-onway-fg: #92400e;
+  --st-arrived: #0f8f82;   --st-arrived-bg: #ddf3ef;   --st-arrived-fg: #0f6b63;
+  --st-ready: #6d4fe0;     --st-ready-bg: #ece7fb;     --st-ready-fg: #5b3fd1;
+  --st-delivered: #2e9e55; --st-delivered-bg: #def3e4; --st-delivered-fg: #166534;
+
+  /* Payment status */
+  --pay-unpaid-bg: #fde8e6;  --pay-unpaid-fg: #b42318;  --pay-unpaid-bd: #f5c2bd;
+  --pay-partial-bg: #fef1d6; --pay-partial-fg: #92400e; --pay-partial-bd: #f2d499;
+  --pay-paid-bg: #def3e4;    --pay-paid-fg: #166534;    --pay-paid-bd: #b4e1c0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
   --color-panel: var(--panel);
   --color-panel-foreground: var(--panel-foreground);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-danger: var(--danger);
+  --color-st-drafted: var(--st-drafted);     --color-st-drafted-bg: var(--st-drafted-bg);     --color-st-drafted-fg: var(--st-drafted-fg);
+  --color-st-prepared: var(--st-prepared);   --color-st-prepared-bg: var(--st-prepared-bg);   --color-st-prepared-fg: var(--st-prepared-fg);
+  --color-st-onway: var(--st-onway);         --color-st-onway-bg: var(--st-onway-bg);         --color-st-onway-fg: var(--st-onway-fg);
+  --color-st-arrived: var(--st-arrived);     --color-st-arrived-bg: var(--st-arrived-bg);     --color-st-arrived-fg: var(--st-arrived-fg);
+  --color-st-ready: var(--st-ready);         --color-st-ready-bg: var(--st-ready-bg);         --color-st-ready-fg: var(--st-ready-fg);
+  --color-st-delivered: var(--st-delivered); --color-st-delivered-bg: var(--st-delivered-bg); --color-st-delivered-fg: var(--st-delivered-fg);
+  --color-pay-unpaid-bg: var(--pay-unpaid-bg);   --color-pay-unpaid-fg: var(--pay-unpaid-fg);   --color-pay-unpaid-bd: var(--pay-unpaid-bd);
+  --color-pay-partial-bg: var(--pay-partial-bg); --color-pay-partial-fg: var(--pay-partial-fg); --color-pay-partial-bd: var(--pay-partial-bd);
+  --color-pay-paid-bg: var(--pay-paid-bg);       --color-pay-paid-fg: var(--pay-paid-fg);       --color-pay-paid-bd: var(--pay-paid-bd);
   --font-sans: var(--font-geist-sans);
 }
 
