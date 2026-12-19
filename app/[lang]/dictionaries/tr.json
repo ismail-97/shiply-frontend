@@ -126,7 +126,10 @@
     "payments": "Ödemeler",
     "reports": "Raporlar",
     "team": "Ekip",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "categories": "Kategoriler",
+    "airlines": "Havayolları",
+    "baggageTypes": "Bagaj türleri"
   },
   "shell": {
     "openMenu": "Menüyü aç",
@@ -244,6 +247,98 @@
     "saved": "Ayarlar kaydedildi",
     "readOnly": "Bu ayarları yalnızca sahipler ve yöneticiler değiştirebilir."
   },
+  "master": {
+    "name": "Ad",
+    "notes": "Notlar",
+    "create": "Oluştur",
+    "save": "Değişiklikleri kaydet",
+    "cancel": "Vazgeç",
+    "edit": "Düzenle",
+    "archive": "Arşivle",
+    "unarchive": "Geri yükle",
+    "status": "Durum",
+    "actions": "İşlemler",
+    "active": "Aktif",
+    "archived": "Arşivlendi",
+    "showActive": "Aktif",
+    "showArchived": "Arşivlenen",
+    "showAll": "Tümü",
+    "rowMenu": "{name} için işlemler",
+    "saved": "Kaydedildi",
+    "archivedToast": "{name} arşivlendi",
+    "restoredToast": "{name} geri yüklendi",
+    "archiveHint": "Arşivlenenler eski kayıtlarda kalır ancak yenilerinde seçilemez.",
+    "phones": "Telefonlar",
+    "addPhone": "Telefon ekle",
+    "phoneNumber": "Telefon numarası",
+    "phoneLabel": "Etiket",
+    "whatsapp": "WhatsApp",
+    "defaultItem": "Varsayılan",
+    "makeDefault": "Varsayılan yap",
+    "remove": "Kaldır",
+    "addresses": "Adresler",
+    "addAddress": "Adres ekle",
+    "addressLabel": "Etiket",
+    "country": "Ülke",
+    "city": "Şehir",
+    "addressLine": "Adres",
+    "chooseCountry": "Bir ülke seçin",
+    "readOnly": "Bu listeyi görüntüleyebilir ancak değiştiremezsiniz."
+  },
+  "categories": {
+    "title": "Kategoriler",
+    "subtitle": "Taşıdığınız eşya türleri: giyim, yiyecek, kozmetik gibi.",
+    "new": "Yeni kategori",
+    "editTitle": "Kategoriyi düzenle",
+    "empty": "Henüz kategori yok."
+  },
+  "airlines": {
+    "title": "Havayolları",
+    "subtitle": "Yolcularınızın uçtuğu havayolları.",
+    "new": "Yeni havayolu",
+    "editTitle": "Havayolunu düzenle",
+    "iata": "IATA kodu",
+    "iataHint": "2–3 harf veya rakam, örneğin TK.",
+    "empty": "Henüz havayolu yok."
+  },
+  "baggageTypes": {
+    "title": "Bagaj türleri",
+    "subtitle": "Biletin izin verdiği bagaj türleri. Hak, bu türlerin adedi olarak sayılır.",
+    "new": "Yeni bagaj türü",
+    "editTitle": "Bagaj türünü düzenle",
+    "maxWeight": "Varsayılan en yüksek ağırlık (kg)",
+    "emptyWeight": "Varsayılan boş ağırlık (kg)",
+    "empty": "Henüz bagaj türü yok."
+  },
+  "customers": {
+    "title": "Müşteriler",
+    "subtitle": "Yolcularınızla eşya gönderen kişiler.",
+    "new": "Yeni müşteri",
+    "editTitle": "Müşteriyi düzenle",
+    "empty": "Henüz müşteri yok.",
+    "phone": "Telefon",
+    "portal": {
+      "label": "Portal",
+      "none": "Erişim yok",
+      "invited": "Davet edildi",
+      "active": "Erişimi var",
+      "invite": "Portala davet et",
+      "inviteTitle": "{name} kişisini portala davet et",
+      "inviteBody": "Böylece kendi gönderilerini ve onları taşıyan uçuşları görebilir.",
+      "email": "E-posta adresi",
+      "send": "Davet gönder",
+      "sent": "{email} adresine portal daveti gönderildi"
+    }
+  },
+  "travelers": {
+    "title": "Yolcular",
+    "subtitle": "Bileti ve bagajı eşyaları taşıyan kişiler.",
+    "new": "Yeni yolcu",
+    "editTitle": "Yolcuyu düzenle",
+    "empty": "Henüz yolcu yok.",
+    "idNote": "Pasaport veya kimlik notu",
+    "phone": "Telefon"
+  },
   "accept": {
     "loading": "Davetiniz kontrol ediliyor…",
     "title": "{company} şirketine katılın",
@@ -281,7 +376,16 @@
     "EMAIL_MISMATCH": "Bu davet farklı bir e-posta adresine gönderilmiş.",
     "CANNOT_MODIFY_SELF": "Kendi erişiminizi değiştiremezsiniz.",
     "CANNOT_MODIFY_MEMBER": "Bu üyeyi değiştiremezsiniz.",
-    "CANNOT_GRANT_ROLE": "Bu rolü veremezsiniz."
+    "CANNOT_GRANT_ROLE": "Bu rolü veremezsiniz.",
+    "CATEGORY_NOT_FOUND": "Bu kategori artık yok.",
+    "AIRLINE_NOT_FOUND": "Bu havayolu artık yok.",
+    "BAGGAGE_TYPE_NOT_FOUND": "Bu bagaj türü artık yok.",
+    "CUSTOMER_NOT_FOUND": "Bu müşteri artık yok.",
+    "TRAVELER_NOT_FOUND": "Bu yolcu artık yok.",
+    "NAME_TAKEN": "Başka bir aktif kayıt bu adı zaten kullanıyor.",
+    "INVALID_DEFAULT": "Yalnızca bir kayıt varsayılan olabilir.",
+    "UNKNOWN_COUNTRY": "Listeden bir ülke seçin.",
+    "PORTAL_ALREADY_INVITED": "Bu müşterinin portal erişimi zaten var."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -289,6 +393,11 @@
     "passwordMin": "En az 10 karakter kullanın.",
     "passwordMax": "Bu parola çok uzun.",
     "nameMin": "En az 2 karakter girin.",
-    "role": "Bir rol seçin."
+    "role": "Bir rol seçin.",
+    "iata": "2–3 harf veya rakam kullanın.",
+    "number": "Geçerli bir sayı girin.",
+    "phone": "Bir telefon numarası girin.",
+    "addressLine": "Adresi girin.",
+    "country": "Bir ülke seçin."
   }
 }

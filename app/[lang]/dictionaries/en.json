@@ -126,7 +126,10 @@
     "payments": "Payments",
     "reports": "Reports",
     "team": "Team",
-    "settings": "Settings"
+    "settings": "Settings",
+    "categories": "Categories",
+    "airlines": "Airlines",
+    "baggageTypes": "Baggage types"
   },
   "shell": {
     "openMenu": "Open menu",
@@ -244,6 +247,98 @@
     "saved": "Settings saved",
     "readOnly": "Only owners and admins can change these settings."
   },
+  "master": {
+    "name": "Name",
+    "notes": "Notes",
+    "create": "Create",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "status": "Status",
+    "actions": "Actions",
+    "active": "Active",
+    "archived": "Archived",
+    "showActive": "Active",
+    "showArchived": "Archived",
+    "showAll": "All",
+    "rowMenu": "Actions for {name}",
+    "saved": "Saved",
+    "archivedToast": "{name} archived",
+    "restoredToast": "{name} restored",
+    "archiveHint": "Archived items stay on old records but can’t be picked for new ones.",
+    "phones": "Phones",
+    "addPhone": "Add phone",
+    "phoneNumber": "Phone number",
+    "phoneLabel": "Label",
+    "whatsapp": "WhatsApp",
+    "defaultItem": "Default",
+    "makeDefault": "Make default",
+    "remove": "Remove",
+    "addresses": "Addresses",
+    "addAddress": "Add address",
+    "addressLabel": "Label",
+    "country": "Country",
+    "city": "City",
+    "addressLine": "Address",
+    "chooseCountry": "Choose a country",
+    "readOnly": "You can view this list but not change it."
+  },
+  "categories": {
+    "title": "Categories",
+    "subtitle": "Kinds of goods you ship, such as clothes, food or cosmetics.",
+    "new": "New category",
+    "editTitle": "Edit category",
+    "empty": "No categories yet."
+  },
+  "airlines": {
+    "title": "Airlines",
+    "subtitle": "Airlines your travelers fly with.",
+    "new": "New airline",
+    "editTitle": "Edit airline",
+    "iata": "IATA code",
+    "iataHint": "2–3 letters or digits, for example TK.",
+    "empty": "No airlines yet."
+  },
+  "baggageTypes": {
+    "title": "Baggage types",
+    "subtitle": "The kinds of bag a ticket allows. Allowance is counted in pieces of these types.",
+    "new": "New baggage type",
+    "editTitle": "Edit baggage type",
+    "maxWeight": "Default max weight (kg)",
+    "emptyWeight": "Default empty weight (kg)",
+    "empty": "No baggage types yet."
+  },
+  "customers": {
+    "title": "Customers",
+    "subtitle": "People who send goods with your travelers.",
+    "new": "New customer",
+    "editTitle": "Edit customer",
+    "empty": "No customers yet.",
+    "phone": "Phone",
+    "portal": {
+      "label": "Portal",
+      "none": "No access",
+      "invited": "Invited",
+      "active": "Has access",
+      "invite": "Invite to portal",
+      "inviteTitle": "Invite {name} to the portal",
+      "inviteBody": "They can then see their own shipments and the flights that carry them.",
+      "email": "Their email address",
+      "send": "Send invitation",
+      "sent": "Portal invitation sent to {email}"
+    }
+  },
+  "travelers": {
+    "title": "Travelers",
+    "subtitle": "People whose ticket and baggage carry the goods.",
+    "new": "New traveler",
+    "editTitle": "Edit traveler",
+    "empty": "No travelers yet.",
+    "idNote": "Passport or ID note",
+    "phone": "Phone"
+  },
   "accept": {
     "loading": "Checking your invitation…",
     "title": "Join {company}",
@@ -281,7 +376,16 @@
     "EMAIL_MISMATCH": "This invitation was sent to a different email address.",
     "CANNOT_MODIFY_SELF": "You can’t change your own access.",
     "CANNOT_MODIFY_MEMBER": "You can’t change this member.",
-    "CANNOT_GRANT_ROLE": "You can’t give that role."
+    "CANNOT_GRANT_ROLE": "You can’t give that role.",
+    "CATEGORY_NOT_FOUND": "That category no longer exists.",
+    "AIRLINE_NOT_FOUND": "That airline no longer exists.",
+    "BAGGAGE_TYPE_NOT_FOUND": "That baggage type no longer exists.",
+    "CUSTOMER_NOT_FOUND": "That customer no longer exists.",
+    "TRAVELER_NOT_FOUND": "That traveler no longer exists.",
+    "NAME_TAKEN": "Another active item already has this name.",
+    "INVALID_DEFAULT": "Only one item can be the default.",
+    "UNKNOWN_COUNTRY": "Choose a country from the list.",
+    "PORTAL_ALREADY_INVITED": "This customer already has portal access."
   },
   "validation": {
     "required": "This field is required.",
@@ -289,6 +393,11 @@
     "passwordMin": "Use at least 10 characters.",
     "passwordMax": "That password is too long.",
     "nameMin": "Enter at least 2 characters.",
-    "role": "Choose a role."
+    "role": "Choose a role.",
+    "iata": "Use 2–3 letters or digits.",
+    "number": "Enter a valid number.",
+    "phone": "Enter a phone number.",
+    "addressLine": "Enter the address.",
+    "country": "Choose a country."
   }
 }
