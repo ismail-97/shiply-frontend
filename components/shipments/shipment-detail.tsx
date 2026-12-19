@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { PaymentBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { PriceSection } from "@/components/money/price-section";
 import { format } from "@/lib/i18n/format";
 import { flightLine, formatWhen } from "@/lib/shipments/format";
 import { BADGE_KEY } from "@/lib/shipments/status";
@@ -97,6 +98,14 @@ export function ShipmentDetail({
           </section>
 
           <ItemsList dict={dict} lang={lang} items={shipment.items} totalKg={shipment.weightKg} />
+
+          <PriceSection
+            dict={dict}
+            lang={lang}
+            shipmentId={shipment.id}
+            version={version}
+            onChanged={reload}
+          />
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <h2 className="mb-2 font-semibold">{t.history}</h2>

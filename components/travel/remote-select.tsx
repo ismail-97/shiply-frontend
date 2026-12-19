@@ -17,6 +17,7 @@ interface Props<T extends { id: string }> {
   toLabel: (item: T) => string;
   /** `item` is missing when the current value is re-picked outside the search results. */
   onChange: (id: string, label: string, item?: T) => void;
+  disabled?: boolean;
 }
 
 /** A select over a paginated endpoint: type to narrow, the server returns the first 20 matches. */
@@ -29,6 +30,7 @@ export function RemoteSelect<T extends { id: string }>({
   placeholder,
   toLabel,
   onChange,
+  disabled,
 }: Props<T>) {
   const [q, setQ] = useState("");
   const [items, setItems] = useState<T[]>([]);
@@ -57,6 +59,7 @@ export function RemoteSelect<T extends { id: string }>({
       <Select
         label={label}
         value={value}
+        disabled={disabled}
         onChange={(e) =>
           onChange(
             e.target.value,
@@ -74,6 +77,7 @@ export function RemoteSelect<T extends { id: string }>({
       </Select>
       <input
         type="search"
+        disabled={disabled}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         aria-label={`${searchLabel}: ${label}`}

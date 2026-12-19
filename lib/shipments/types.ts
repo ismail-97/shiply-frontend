@@ -2,7 +2,7 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 import type { MasterDict } from "@/components/master/types";
 
 export type ShipmentsDict = MasterDict &
-  Pick<Dictionary, "shipments" | "status" | "payment" | "flights">;
+  Pick<Dictionary, "shipments" | "status" | "payment" | "flights" | "money">;
 
 export type BackendStatus =
   "drafted" | "prepared" | "on_way" | "arrived" | "ready_to_deliver" | "delivered";
@@ -48,6 +48,8 @@ export interface Shipment {
   number: number;
   status: BackendStatus;
   paymentStatus: PaymentState;
+  /** An invoice exists, so items, customer and price are fixed. */
+  priceLocked: boolean;
   customer: { id: string; name: string };
   leg: LegOption;
   delivery: Delivery;

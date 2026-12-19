@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { translateFieldErrors } from "@/components/auth/types";
+import { CustomerPriceList } from "@/components/pricing/customer-price-list";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { Alert } from "@/components/ui/alert";
@@ -37,7 +38,7 @@ import {
   type PhoneItem,
 } from "./types";
 
-type Dict = MasterDict & Pick<Dictionary, "customers">;
+type Dict = MasterDict & Pick<Dictionary, "customers" | "pricing">;
 type Portal = "none" | "invited" | "active";
 
 interface Customer extends Archivable {
@@ -131,6 +132,14 @@ export function CustomersPage({ lang, dict }: { lang: string; dict: Dict }) {
               { label: dict.master.addresses, value: <AddressList addresses={c.addresses} /> },
               { label: t.portal.label, value: t.portal[c.portal] },
               { label: dict.master.notes, value: c.notes },
+              ...(canEdit
+                ? [
+                    {
+                      label: dict.pricing.customerList,
+                      value: <CustomerPriceList key={c.id} dict={dict} customerId={c.id} />,
+                    },
+                  ]
+                : []),
             ]}
           />
         )}

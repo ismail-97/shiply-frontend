@@ -63,7 +63,12 @@ export function DataTable<T>({
 
   return (
     <section className="rounded-xl border border-line bg-background">
-      <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-3 border-b border-line p-3",
+          hideSearch && !toolbar && "hidden",
+        )}
+      >
         {!hideSearch && (
           <label className="relative w-full max-w-xs">
             <span className="sr-only">{dict.search}</span>

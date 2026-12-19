@@ -47,6 +47,7 @@ export function ShipmentForm({
   const [submitting, setSubmitting] = useState(false);
 
   const originalCustomerId = shipment?.customer.id;
+  const locked = !!shipment?.priceLocked;
 
   useEffect(() => {
     authedApi<Paginated<Category>>("/categories?sort=name&limit=100")
@@ -91,18 +92,21 @@ export function ShipmentForm({
     if (!rows.every(isValidItem)) return setError(t.invalidItems);
 
     const body = {
-      customerId: customer.id,
+      // A paid shipment refuses changes to these, so they are not sent at all.
+      ...(!locked && { customerId: customer.id }),
       ticketLegId: leg.id,
       // Leaving a key out keeps the shipment's copy.
       ...(addressId !== KEEP && { addressId: addressId || null }),
       ...(phoneId !== KEEP && { phoneId: phoneId || null }),
       notes: notes.trim() || null,
-      items: rows.map((r) => ({
-        categoryId: r.categoryId,
-        description: r.description.trim() || null,
-        quantity: Number(r.quantity),
-        weightKg: Math.round(Number(r.weightKg) * 100) / 100,
-      })),
+      ...(!locked && {
+        items: rows.map((r) => ({
+          categoryId: r.categoryId,
+          description: r.description.trim() || null,
+          quantity: Number(r.quantity),
+          weightKg: Math.round(Number(r.weightKg) * 100) / 100,
+        })),
+      }),
     };
 
     setSubmitting(true);
@@ -121,6 +125,7 @@ export function ShipmentForm({
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       {error && <Alert>{error}</Alert>}
+      {locked && <Alert tone="info">{dict.money.locked}</Alert>}
       <div className="grid gap-3 sm:grid-cols-2">
         <RemoteSelect<{ id: string; name: string }>
           label={t.customer}
@@ -131,6 +136,7 @@ export function ShipmentForm({
           placeholder={t.chooseCustomer}
           toLabel={(x) => x.name}
           onChange={chooseCustomer}
+          disabled={locked}
         />
         <RemoteSelect<LegOption>
           label={t.flight}
@@ -168,7 +174,9 @@ export function ShipmentForm({
         onPhone={setPhoneId}
       />
 
-      <ItemsEditor dict={dict} rows={rows} categories={categories} onChange={setRows} />
+      {!locked && (
+        <ItemsEditor dict={dict} rows={rows} categories={categories} onChange={setRows} />
+      )}
 
       <Field label={dict.master.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
 

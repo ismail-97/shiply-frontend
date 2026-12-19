@@ -1,11 +1,13 @@
 "use client";
 
+import { QuoteCard } from "@/components/money/quote-card";
 import { ItemsList } from "@/components/shipments/items-list";
 import { Alert } from "@/components/ui/alert";
 import { PaymentBadge, StatusBadge } from "@/components/ui/badge";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { flightLine, formatWhen } from "@/lib/shipments/format";
 import { BADGE_KEY } from "@/lib/shipments/status";
+import type { Quote } from "@/lib/money/types";
 import type { PortalShipment, ShipmentsDict } from "@/lib/shipments/types";
 
 export function PortalShipmentDetail({
@@ -22,6 +24,7 @@ export function PortalShipmentDetail({
     `/portal/shipments/${id}`,
     dict.errors,
   );
+  const { data: quote } = useApiResource<Quote>(`/portal/shipments/${id}/price`, dict.errors);
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,6 +59,8 @@ export function PortalShipmentDetail({
           </section>
 
           <ItemsList dict={dict} lang={lang} items={shipment.items} totalKg={shipment.weightKg} />
+
+          {quote && <QuoteCard dict={dict} lang={lang} quote={quote} />}
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <h2 className="mb-2 font-semibold">{t.history}</h2>

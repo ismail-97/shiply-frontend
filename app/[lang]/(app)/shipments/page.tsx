@@ -17,6 +17,7 @@ export default async function Page({ params }: PageProps<"/[lang]/shipments">) {
       shipments: dict.shipments,
       status: dict.status,
       payment: dict.payment,
+      money: dict.money,
     },
   };
   return (

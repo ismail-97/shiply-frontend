@@ -13,6 +13,7 @@ export default async function Page({ params }: PageProps<"/[lang]/customers">) {
         table: dict.table,
         master: dict.master,
         customers: dict.customers,
+        pricing: dict.pricing,
       }}
     />
   );

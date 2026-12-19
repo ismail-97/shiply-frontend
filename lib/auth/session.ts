@@ -125,7 +125,11 @@ function ensureBootstrapped() {
 /** Calls the backend with the access token; on 401 refreshes once and retries. */
 export async function authedApi<T = void>(
   path: string,
-  opts: { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown; signal?: AbortSignal } = {},
+  opts: {
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+    body?: unknown;
+    signal?: AbortSignal;
+  } = {},
 ): Promise<T> {
   try {
     return await request<T>(path, { ...opts, token: accessToken });
