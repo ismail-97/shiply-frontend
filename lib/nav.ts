@@ -25,8 +25,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "pricing", path: "/pricing", icon: Tag, roles: MONEY_ROLES, available: false },
   { key: "payments", path: "/payments", icon: CreditCard, roles: MONEY_ROLES, available: false },
   { key: "reports", path: "/reports", icon: BarChart3, roles: MONEY_ROLES, available: false },
-  { key: "team", path: "/team", icon: UserRound, roles: MONEY_ROLES, available: false },
-  { key: "settings", path: "/settings", icon: Settings, roles: MONEY_ROLES, available: false },
+  { key: "team", path: "/team", icon: UserRound, roles: MONEY_ROLES, available: true },
+  { key: "settings", path: "/settings", icon: Settings, roles: MONEY_ROLES, available: true },
 ];
 
 /** The items this role should see. The backend still enforces access; this only keeps the menu honest. */

@@ -141,6 +141,101 @@
     "partial": "Kısmen ödendi",
     "paid": "Ödendi"
   },
+  "team": {
+    "title": "Ekip",
+    "subtitle": "Kişileri davet edin ve yapabileceklerini belirleyin.",
+    "members": "Üyeler",
+    "invitations": "Davetler",
+    "invite": "Biri davet et",
+    "search": "Ad veya e-posta ile ara",
+    "searchInvitations": "E-posta ile ara",
+    "columns": {
+      "name": "Ad",
+      "email": "E-posta",
+      "role": "Rol",
+      "status": "Durum",
+      "joined": "Katılma",
+      "actions": "İşlemler",
+      "invitedBy": "Davet eden",
+      "sent": "Gönderildi",
+      "expires": "Bitiş"
+    },
+    "status": {
+      "active": "Aktif",
+      "suspended": "Askıda",
+      "pending": "Bekliyor",
+      "expired": "Süresi doldu",
+      "accepted": "Kabul edildi",
+      "revoked": "İptal edildi"
+    },
+    "filters": {
+      "allRoles": "Tüm roller",
+      "allStatuses": "Tüm durumlar"
+    },
+    "actions": {
+      "menu": "{name} için işlemler",
+      "changeRole": "Rolü değiştir…",
+      "suspend": "Askıya al",
+      "reactivate": "Yeniden etkinleştir",
+      "remove": "Şirketten çıkar…",
+      "resend": "Tekrar gönder",
+      "revoke": "Daveti iptal et"
+    },
+    "inviteDialog": {
+      "title": "Biri davet et",
+      "description": "Kişiye 7 gün geçerli bir bağlantı içeren e-posta gider.",
+      "email": "E-posta adresi",
+      "role": "Rol",
+      "send": "Davet gönder"
+    },
+    "roleDialog": {
+      "title": "Rolü değiştir",
+      "description": "{name} için yeni rol. Hemen geçerli olur.",
+      "save": "Rolü kaydet"
+    },
+    "removeDialog": {
+      "title": "{name} çıkarılsın mı?",
+      "body": "{name}, {company} şirketine erişimini hemen kaybeder. Hesabı silinmez.",
+      "confirm": "Çıkar"
+    },
+    "cancel": "Vazgeç",
+    "toasts": {
+      "invited": "{email} adresine davet gönderildi",
+      "resent": "{email} adresine davet tekrar gönderildi",
+      "revoked": "Davet iptal edildi",
+      "roleChanged": "Rol güncellendi",
+      "suspended": "{name} askıya alındı",
+      "reactivated": "{name} yeniden giriş yapabilir",
+      "removed": "{name} çıkarıldı"
+    },
+    "emptyMembers": "Eşleşen üye yok.",
+    "emptyInvitations": "Henüz davet yok.",
+    "you": "Siz"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "subtitle": "Shiply genelinde kullanılan şirket bilgileri.",
+    "companyName": "Şirket adı",
+    "baseCurrency": "Raporlama para birimi",
+    "baseCurrencyHint": "Kâr ve toplamlar bu para biriminde raporlanır. Dönüşüm gerektiğinde döviz kurunu her seferinde siz onaylarsınız.",
+    "save": "Değişiklikleri kaydet",
+    "saved": "Ayarlar kaydedildi",
+    "readOnly": "Bu ayarları yalnızca sahipler ve yöneticiler değiştirebilir."
+  },
+  "accept": {
+    "loading": "Davetiniz kontrol ediliyor…",
+    "title": "{company} şirketine katılın",
+    "intro": "{inviter}, {email} adresini {company} şirketine {role} olarak davet etti.",
+    "invalidTitle": "Bu davet geçerli değil",
+    "invalidBody": "Süresi dolmuş, iptal edilmiş ya da kullanılmış olabilir. Yöneticinizden yeni bir davet isteyin.",
+    "createTitle": "Hesabınızı oluşturun",
+    "submit": "Hesap oluştur ve katıl",
+    "haveAccount": "Bu e-posta ile zaten bir hesabınız var.",
+    "signInToJoin": "Katılmak için giriş yapın",
+    "join": "{company} şirketine katıl",
+    "wrongAccount": "{current} olarak giriş yaptınız ancak bu davet {email} adresine gönderildi. Çıkış yapıp o hesabı kullanın.",
+    "joinedTitle": "Aramıza hoş geldiniz"
+  },
   "errors": {
     "INVALID_CREDENTIALS": "E-posta veya parola hatalı.",
     "EMAIL_NOT_VERIFIED": "Lütfen önce e-postanızı doğrulayın. Gelen kutunuzu kontrol edin.",
@@ -154,13 +249,24 @@
     "TOO_MANY_REQUESTS": "Çok fazla deneme. Lütfen birkaç dakika bekleyip tekrar deneyin.",
     "VALIDATION": "Lütfen işaretli alanları kontrol edin.",
     "NETWORK": "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
-    "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+    "UNKNOWN": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+    "FORBIDDEN": "Bunu yapma izniniz yok.",
+    "MEMBER_NOT_FOUND": "Bu üye artık mevcut değil.",
+    "INVITATION_NOT_FOUND": "Bu davet artık açık değil.",
+    "INVALID_INVITATION": "Bu davet geçersiz, süresi dolmuş ya da kullanılmış.",
+    "ALREADY_MEMBER": "Bu kişi zaten bu şirketin üyesi.",
+    "ACCOUNT_EXISTS": "Bu e-posta ile bir hesap zaten var. Katılmak için giriş yapın.",
+    "EMAIL_MISMATCH": "Bu davet farklı bir e-posta adresine gönderilmiş.",
+    "CANNOT_MODIFY_SELF": "Kendi erişiminizi değiştiremezsiniz.",
+    "CANNOT_MODIFY_MEMBER": "Bu üyeyi değiştiremezsiniz.",
+    "CANNOT_GRANT_ROLE": "Bu rolü veremezsiniz."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
     "email": "Geçerli bir e-posta adresi girin.",
     "passwordMin": "En az 10 karakter kullanın.",
     "passwordMax": "Bu parola çok uzun.",
-    "nameMin": "En az 2 karakter girin."
+    "nameMin": "En az 2 karakter girin.",
+    "role": "Bir rol seçin."
   }
 }

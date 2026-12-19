@@ -141,6 +141,101 @@
     "partial": "Partially paid",
     "paid": "Paid"
   },
+  "team": {
+    "title": "Team",
+    "subtitle": "Invite people and control what they can do.",
+    "members": "Members",
+    "invitations": "Invitations",
+    "invite": "Invite someone",
+    "search": "Search by name or email",
+    "searchInvitations": "Search by email",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions",
+      "invitedBy": "Invited by",
+      "sent": "Sent",
+      "expires": "Expires"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "pending": "Pending",
+      "expired": "Expired",
+      "accepted": "Accepted",
+      "revoked": "Revoked"
+    },
+    "filters": {
+      "allRoles": "All roles",
+      "allStatuses": "All statuses"
+    },
+    "actions": {
+      "menu": "Actions for {name}",
+      "changeRole": "Change role…",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "remove": "Remove from company…",
+      "resend": "Send again",
+      "revoke": "Cancel invitation"
+    },
+    "inviteDialog": {
+      "title": "Invite someone",
+      "description": "They get an email with a link that works for 7 days.",
+      "email": "Email address",
+      "role": "Role",
+      "send": "Send invitation"
+    },
+    "roleDialog": {
+      "title": "Change role",
+      "description": "New role for {name}. It applies immediately.",
+      "save": "Save role"
+    },
+    "removeDialog": {
+      "title": "Remove {name}?",
+      "body": "{name} will lose access to {company} right away. Their account is not deleted.",
+      "confirm": "Remove"
+    },
+    "cancel": "Cancel",
+    "toasts": {
+      "invited": "Invitation sent to {email}",
+      "resent": "Invitation sent again to {email}",
+      "revoked": "Invitation cancelled",
+      "roleChanged": "Role updated",
+      "suspended": "{name} was suspended",
+      "reactivated": "{name} can sign in again",
+      "removed": "{name} was removed"
+    },
+    "emptyMembers": "No members match.",
+    "emptyInvitations": "No invitations yet.",
+    "you": "You"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Company details used across Shiply.",
+    "companyName": "Company name",
+    "baseCurrency": "Reporting currency",
+    "baseCurrencyHint": "Profit and totals are reported in this currency. You confirm an exchange rate whenever a conversion is needed.",
+    "save": "Save changes",
+    "saved": "Settings saved",
+    "readOnly": "Only owners and admins can change these settings."
+  },
+  "accept": {
+    "loading": "Checking your invitation…",
+    "title": "Join {company}",
+    "intro": "{inviter} invited {email} to join {company} as {role}.",
+    "invalidTitle": "This invitation isn’t valid",
+    "invalidBody": "It may have expired, been cancelled or already been used. Ask your administrator to send a new one.",
+    "createTitle": "Create your account",
+    "submit": "Create account and join",
+    "haveAccount": "You already have an account with this email.",
+    "signInToJoin": "Sign in to join",
+    "join": "Join {company}",
+    "wrongAccount": "You are signed in as {current}, but this invitation was sent to {email}. Sign out and use that account.",
+    "joinedTitle": "Welcome aboard"
+  },
   "errors": {
     "INVALID_CREDENTIALS": "Incorrect email or password.",
     "EMAIL_NOT_VERIFIED": "Please verify your email first. Check your inbox.",
@@ -154,13 +249,24 @@
     "TOO_MANY_REQUESTS": "Too many attempts. Please wait a few minutes and try again.",
     "VALIDATION": "Please check the highlighted fields.",
     "NETWORK": "Can't reach the server. Check your connection and try again.",
-    "UNKNOWN": "Something went wrong. Please try again."
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "FORBIDDEN": "You don’t have permission to do that.",
+    "MEMBER_NOT_FOUND": "That member no longer exists.",
+    "INVITATION_NOT_FOUND": "That invitation is no longer open.",
+    "INVALID_INVITATION": "This invitation is invalid, expired or already used.",
+    "ALREADY_MEMBER": "That person is already a member of this company.",
+    "ACCOUNT_EXISTS": "An account with this email already exists. Sign in to join.",
+    "EMAIL_MISMATCH": "This invitation was sent to a different email address.",
+    "CANNOT_MODIFY_SELF": "You can’t change your own access.",
+    "CANNOT_MODIFY_MEMBER": "You can’t change this member.",
+    "CANNOT_GRANT_ROLE": "You can’t give that role."
   },
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid email address.",
     "passwordMin": "Use at least 10 characters.",
     "passwordMax": "That password is too long.",
-    "nameMin": "Enter at least 2 characters."
+    "nameMin": "Enter at least 2 characters.",
+    "role": "Choose a role."
   }
 }

@@ -122,7 +122,7 @@ function ensureBootstrapped() {
 // Authenticated calls
 // ---------------------------------------------------------------------------------------------
 /** Calls the backend with the access token; on 401 refreshes once and retries. */
-export async function authedApi<T = void>(path: string, opts: { method?: "GET" | "POST"; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+export async function authedApi<T = void>(path: string, opts: { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   try {
     return await request<T>(path, { ...opts, token: accessToken });
   } catch (err) {
@@ -148,6 +148,17 @@ export async function selectTenant(selectionToken: string, tenantId: string): Pr
 
 export async function switchTenant(tenantId: string): Promise<void> {
   applySession(await authedApi<AuthenticatedBody>("/auth/switch-tenant", { body: { tenantId } }));
+}
+
+/** Accepting an invitation as a new user: creates the account and signs in. */
+export async function registerWithInvitation(body: { token: string; fullName: string; password: string; locale: string }): Promise<void> {
+  applySession(await request<AuthenticatedBody>("/invitations/register", { body }));
+}
+
+/** Accepting as an existing, signed-in user: joins the company, then switches to it. */
+export async function acceptInvitation(token: string): Promise<void> {
+  const { tenant } = await authedApi<{ tenant: Company }>("/invitations/accept", { body: { token } });
+  await switchTenant(tenant.id);
 }
 
 export async function logout(): Promise<void> {
