@@ -37,12 +37,26 @@ export function DataTablePagination({ meta, dict, count, disabled, onPage, onLim
             ))}
           </select>
         </label>
-        <span aria-live="polite">{format(dict.pageOf, { page: meta.page, total: meta.totalPages })}</span>
+        <span aria-live="polite">
+          {format(dict.pageOf, { page: meta.page, total: meta.totalPages })}
+        </span>
         <div className="flex gap-1">
-          <Button variant="outline" size="icon" aria-label={dict.previous} disabled={disabled || meta.page <= 1} onClick={() => onPage(meta.page - 1)}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={dict.previous}
+            disabled={disabled || meta.page <= 1}
+            onClick={() => onPage(meta.page - 1)}
+          >
             <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
           </Button>
-          <Button variant="outline" size="icon" aria-label={dict.next} disabled={disabled || !meta.hasMore} onClick={() => onPage(meta.page + 1)}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={dict.next}
+            disabled={disabled || !meta.hasMore}
+            onClick={() => onPage(meta.page + 1)}
+          >
             <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
           </Button>
         </div>

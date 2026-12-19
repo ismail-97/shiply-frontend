@@ -18,7 +18,12 @@ interface Props {
   onDone: () => void;
 }
 
-function useAction(dict: TeamDict, run: () => Promise<void>, onDone: () => void, onClose: () => void) {
+function useAction(
+  dict: TeamDict,
+  run: () => Promise<void>,
+  onDone: () => void,
+  onClose: () => void,
+) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function go() {
@@ -37,10 +42,20 @@ function useAction(dict: TeamDict, run: () => Promise<void>, onDone: () => void,
   return { pending, error, go };
 }
 
-export function RoleDialog({ dict, member, actorRole, onClose, onDone }: Props & { actorRole: string }) {
+export function RoleDialog({
+  dict,
+  member,
+  actorRole,
+  onClose,
+  onDone,
+}: Props & { actorRole: string }) {
   const roles = grantableRoles(actorRole);
   const [role, setRole] = useState<InvitableRole | null>(null);
-  const current = role ?? (member && roles.includes(member.role as InvitableRole) ? (member.role as InvitableRole) : roles[0]);
+  const current =
+    role ??
+    (member && roles.includes(member.role as InvitableRole)
+      ? (member.role as InvitableRole)
+      : roles[0]);
   const { pending, error, go } = useAction(
     dict,
     async () => {
@@ -54,10 +69,17 @@ export function RoleDialog({ dict, member, actorRole, onClose, onDone }: Props &
   return (
     <Dialog open={!!member} onOpenChange={(o) => !o && onClose()}>
       {member && (
-        <DialogContent title={dict.team.roleDialog.title} description={format(dict.team.roleDialog.description, { name: member.fullName })}>
+        <DialogContent
+          title={dict.team.roleDialog.title}
+          description={format(dict.team.roleDialog.description, { name: member.fullName })}
+        >
           <div className="flex flex-col gap-4">
             {error && <Alert>{error}</Alert>}
-            <Select value={current} onChange={(e) => setRole(e.target.value as InvitableRole)} aria-label={dict.team.columns.role}>
+            <Select
+              value={current}
+              onChange={(e) => setRole(e.target.value as InvitableRole)}
+              aria-label={dict.team.columns.role}
+            >
               {roles.map((r) => (
                 <option key={r} value={r}>
                   {dict.roles[r]}
@@ -79,7 +101,13 @@ export function RoleDialog({ dict, member, actorRole, onClose, onDone }: Props &
   );
 }
 
-export function RemoveDialog({ dict, member, company, onClose, onDone }: Props & { company: string }) {
+export function RemoveDialog({
+  dict,
+  member,
+  company,
+  onClose,
+  onDone,
+}: Props & { company: string }) {
   const { pending, error, go } = useAction(
     dict,
     async () => {
@@ -93,7 +121,10 @@ export function RemoveDialog({ dict, member, company, onClose, onDone }: Props &
   return (
     <Dialog open={!!member} onOpenChange={(o) => !o && onClose()}>
       {member && (
-        <DialogContent title={format(dict.team.removeDialog.title, { name: member.fullName })} description={format(dict.team.removeDialog.body, { name: member.fullName, company })}>
+        <DialogContent
+          title={format(dict.team.removeDialog.title, { name: member.fullName })}
+          description={format(dict.team.removeDialog.body, { name: member.fullName, company })}
+        >
           <div className="flex flex-col gap-4">
             {error && <Alert>{error}</Alert>}
             <div className="flex justify-end gap-2">

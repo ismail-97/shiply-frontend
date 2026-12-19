@@ -2,7 +2,14 @@
 
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { logout, useSession } from "@/lib/auth/session";
 import type { Locale } from "@/lib/i18n/config";
 import type { ShellDict } from "./types";
@@ -39,7 +46,9 @@ export function UserMenu({ lang, dict }: { lang: Locale; dict: ShellDict }) {
         <DropdownMenuLabel className="flex flex-col gap-0.5 normal-case">
           <span className="text-sm font-semibold text-foreground">{user.fullName}</span>
           <span className="font-normal">{user.email}</span>
-          <span className="font-normal">{dict.roles[role as keyof ShellDict["roles"]] ?? role}</span>
+          <span className="font-normal">
+            {dict.roles[role as keyof ShellDict["roles"]] ?? role}
+          </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onLogout}>

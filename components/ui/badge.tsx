@@ -1,6 +1,13 @@
 import { cn } from "@/lib/utils";
 
-export const SHIPMENT_STATUSES = ["drafted", "prepared", "onway", "arrived", "ready", "delivered"] as const;
+export const SHIPMENT_STATUSES = [
+  "drafted",
+  "prepared",
+  "onway",
+  "arrived",
+  "ready",
+  "delivered",
+] as const;
 export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
 export const PAYMENT_STATUSES = ["unpaid", "partial", "paid"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
@@ -28,18 +35,46 @@ const PAYMENT: Record<PaymentStatus, string> = {
   paid: "border-pay-paid-bd bg-pay-paid-bg text-pay-paid-fg",
 };
 
-export function StatusBadge({ status, label, className }: { status: ShipmentStatus; label: string; className?: string }) {
+export function StatusBadge({
+  status,
+  label,
+  className,
+}: {
+  status: ShipmentStatus;
+  label: string;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium", STATUS[status], className)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+        STATUS[status],
+        className,
+      )}
+    >
       <span aria-hidden className={cn("size-1.5 rounded-full", DOT[status])} />
       {label}
     </span>
   );
 }
 
-export function PaymentBadge({ status, label, className }: { status: PaymentStatus; label: string; className?: string }) {
+export function PaymentBadge({
+  status,
+  label,
+  className,
+}: {
+  status: PaymentStatus;
+  label: string;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border px-2 py-px text-xs font-medium", PAYMENT[status], className)}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-2 py-px text-xs font-medium",
+        PAYMENT[status],
+        className,
+      )}
+    >
       {label}
     </span>
   );

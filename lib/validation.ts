@@ -23,9 +23,10 @@ export const forgotSchema = z.object({ email: emailField });
 export const resetSchema = z.object({ password: newPasswordField });
 
 /** Runs a schema and returns { ok, data } or { ok: false, errors: { field: messageKey } }. */
-export function validate<T extends z.ZodType>(schema: T, input: unknown):
-  | { ok: true; data: z.infer<T> }
-  | { ok: false; errors: Record<string, string> } {
+export function validate<T extends z.ZodType>(
+  schema: T,
+  input: unknown,
+): { ok: true; data: z.infer<T> } | { ok: false; errors: Record<string, string> } {
   const result = schema.safeParse(input);
   if (result.success) return { ok: true, data: result.data };
   const errors: Record<string, string> = {};

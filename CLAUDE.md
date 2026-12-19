@@ -46,3 +46,7 @@ lib/i18n/dictionaries/{en,ar,tr}.json
 - Comments only for non-obvious "why", one or two lines.
 - Accessible by default: labels, focus states, keyboard support, `aria-*` for dynamic content.
 - No `any`; no dead code.
+
+## Formatting
+
+Prettier owns formatting (`printWidth` 100, see `.prettierrc`). Do not hand-wrap or fight it: staged files are formatted on commit, `pnpm format` formats everything, and CI runs `pnpm format:check`. Keep lines under 100 characters.

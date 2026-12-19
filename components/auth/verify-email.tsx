@@ -43,7 +43,10 @@ export function VerifyEmail({ lang, dict }: { lang: string; dict: Dict }) {
   if (phase === "verifying") {
     return (
       <div role="status" className="flex items-center gap-3 text-sm">
-        <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+        <span
+          aria-hidden
+          className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent"
+        />
         {t.verifying}
       </div>
     );

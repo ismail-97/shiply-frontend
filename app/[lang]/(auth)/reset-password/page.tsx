@@ -7,7 +7,15 @@ export default async function ResetPasswordPage({ params }: PageProps<"/[lang]/r
   // useSearchParams (the token) needs a Suspense boundary so the rest of the page can prerender.
   return (
     <Suspense fallback={<p className="text-sm">{dict.common.loading}</p>}>
-      <ResetForm lang={lang} dict={{ common: dict.common, errors: dict.errors, validation: dict.validation, reset: dict.reset }} />
+      <ResetForm
+        lang={lang}
+        dict={{
+          common: dict.common,
+          errors: dict.errors,
+          validation: dict.validation,
+          reset: dict.reset,
+        }}
+      />
     </Suspense>
   );
 }

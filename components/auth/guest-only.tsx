@@ -5,7 +5,15 @@ import { useEffect, type ReactNode } from "react";
 import { useSession } from "@/lib/auth/session";
 
 /** Sign-in / sign-up pages: someone who already has a session is sent to the dashboard instead. */
-export function GuestOnly({ lang, loadingLabel, children }: { lang: string; loadingLabel: string; children: ReactNode }) {
+export function GuestOnly({
+  lang,
+  loadingLabel,
+  children,
+}: {
+  lang: string;
+  loadingLabel: string;
+  children: ReactNode;
+}) {
   const session = useSession();
   const router = useRouter();
 

@@ -78,12 +78,23 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
                   onClick={() => change(l)}
                   className={
                     "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors " +
-                    (active ? "bg-accent/10 font-semibold text-accent-text" : "text-foreground hover:bg-black/5")
+                    (active
+                      ? "bg-accent/10 font-semibold text-accent-text"
+                      : "text-foreground hover:bg-black/5")
                   }
                 >
                   <span>{localeNames[l]}</span>
                   {active ? (
-                    <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 24 24"
+                      className="size-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <path d="m5 12.5 4.5 4.5L19 7.5" />
                     </svg>
                   ) : (
@@ -101,7 +112,16 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
 
 function Globe() {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-[18px] text-accent-text" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-[18px] text-accent-text"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18" />
       <path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />

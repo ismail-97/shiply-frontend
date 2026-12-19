@@ -18,19 +18,26 @@ function subscribeReducedMotion(onChange: () => void) {
 export function BatchShowcase({ dict }: { dict: Dict }) {
   const [scenario, setScenario] = useState(0);
   const [step, setStep] = useState(0);
-  const reduced = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
+  const reduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  );
   const sc = dict.scenarios[scenario];
   const n = sc.items.length;
   const last = n + 3; // draft, n items, in progress, done, hold
 
   useEffect(() => {
     if (reduced) return;
-    const id = setTimeout(() => {
-      if (step >= last) {
-        setScenario((s) => (s + 1) % dict.scenarios.length);
-        setStep(0);
-      } else setStep(step + 1);
-    }, step === last ? TICK_MS * 2.2 : TICK_MS);
+    const id = setTimeout(
+      () => {
+        if (step >= last) {
+          setScenario((s) => (s + 1) % dict.scenarios.length);
+          setStep(0);
+        } else setStep(step + 1);
+      },
+      step === last ? TICK_MS * 2.2 : TICK_MS,
+    );
     return () => clearTimeout(id);
   }, [step, last, reduced, dict.scenarios.length]);
 
@@ -62,7 +69,11 @@ export function BatchShowcase({ dict }: { dict: Dict }) {
           <span
             className={
               "rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-500 " +
-              (done ? "bg-[#7FA3FF] text-[#0B1B3F]" : active ? "bg-amber-300/90 text-[#33260a]" : "bg-white/10 text-white/70")
+              (done
+                ? "bg-[#7FA3FF] text-[#0B1B3F]"
+                : active
+                  ? "bg-amber-300/90 text-[#33260a]"
+                  : "bg-white/10 text-white/70")
             }
           >
             {status}
@@ -99,7 +110,10 @@ export function BatchShowcase({ dict }: { dict: Dict }) {
 
         <div className="flex flex-col gap-2">
           <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-[#7FA3FF] transition-all duration-700 ease-out" style={{ width: `${progress}%` }} />
+            <div
+              className="h-full rounded-full bg-[#7FA3FF] transition-all duration-700 ease-out"
+              style={{ width: `${progress}%` }}
+            />
           </div>
           <p className="text-xs text-white/50">
             {shown}/{n} {dict.items}
@@ -112,7 +126,9 @@ export function BatchShowcase({ dict }: { dict: Dict }) {
 
 function Icon({ name, className }: { name: string; className: string }) {
   const paths: Record<string, ReactNode> = {
-    plane: <path d="M10.5 13.5 3 11l1-1.6 8 .6 4-5a1.6 1.6 0 0 1 2.6 1.8l-2.6 6.4 2 5.3-1.6 1-3.4-4.7-4 1.3z" />,
+    plane: (
+      <path d="M10.5 13.5 3 11l1-1.6 8 .6 4-5a1.6 1.6 0 0 1 2.6 1.8l-2.6 6.4 2 5.3-1.6 1-3.4-4.7-4 1.3z" />
+    ),
     bus: (
       <>
         <rect x="4" y="4" width="16" height="13" rx="2.5" />
@@ -138,7 +154,15 @@ function Icon({ name, className }: { name: string; className: string }) {
     check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   };
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       {paths[name] ?? paths.box}
     </svg>
   );

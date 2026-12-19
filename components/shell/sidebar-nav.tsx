@@ -8,7 +8,15 @@ import { navFor } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import type { ShellDict } from "./types";
 
-export function SidebarContent({ lang, dict, onNavigate }: { lang: Locale; dict: ShellDict; onNavigate?: () => void }) {
+export function SidebarContent({
+  lang,
+  dict,
+  onNavigate,
+}: {
+  lang: Locale;
+  dict: ShellDict;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   const state = useSession();
   const role = state.status === "authenticated" ? state.session.role : "";
@@ -16,8 +24,15 @@ export function SidebarContent({ lang, dict, onNavigate }: { lang: Locale; dict:
 
   return (
     <div className="flex h-full flex-col gap-6 px-3 py-5">
-      <Link href={`/${lang}/dashboard`} onClick={onNavigate} className="flex items-center gap-2.5 px-2 text-lg font-semibold tracking-tight text-white">
-        <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-[#4C7DFF] text-sm font-bold text-white">
+      <Link
+        href={`/${lang}/dashboard`}
+        onClick={onNavigate}
+        className="flex items-center gap-2.5 px-2 text-lg font-semibold tracking-tight text-white"
+      >
+        <span
+          aria-hidden
+          className="grid size-8 place-items-center rounded-lg bg-[#4C7DFF] text-sm font-bold text-white"
+        >
           S
         </span>
         {dict.common.appName}
@@ -35,7 +50,9 @@ export function SidebarContent({ lang, dict, onNavigate }: { lang: Locale; dict:
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
-                active ? "bg-white/12 text-white" : "text-sidebar-foreground hover:bg-white/8 hover:text-white",
+                active
+                  ? "bg-white/12 text-white"
+                  : "text-sidebar-foreground hover:bg-white/8 hover:text-white",
               )}
             >
               <Icon aria-hidden className="size-[18px] shrink-0" />
@@ -46,7 +63,10 @@ export function SidebarContent({ lang, dict, onNavigate }: { lang: Locale; dict:
       </nav>
       {state.status === "authenticated" && (
         <p className="mt-auto rounded-lg bg-white/6 px-3 py-2.5 text-xs leading-relaxed">
-          {dict.shell.signedInAs} <span className="font-medium text-white">{dict.roles[role as keyof ShellDict["roles"]] ?? role}</span>
+          {dict.shell.signedInAs}{" "}
+          <span className="font-medium text-white">
+            {dict.roles[role as keyof ShellDict["roles"]] ?? role}
+          </span>
         </p>
       )}
     </div>

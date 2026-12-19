@@ -26,7 +26,12 @@ interface Result<T> {
  * the previous rows stay on screen until the new ones arrive, and a stale response never overwrites a newer one.
  * The key includes the active company, so switching company reloads the list.
  */
-export function usePaginatedQuery<T>({ path, pageSize = 20, initialSort, initialFilters = {} }: Options) {
+export function usePaginatedQuery<T>({
+  path,
+  pageSize = 20,
+  initialSort,
+  initialFilters = {},
+}: Options) {
   const session = useSession();
   const tenantId = session.status === "authenticated" ? session.session.tenant.id : null;
 
@@ -61,7 +66,11 @@ export function usePaginatedQuery<T>({ path, pageSize = 20, initialSort, initial
       .then((data) => setResult({ key, data }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
-        setResult((prev) => ({ key, data: prev.data, error: err instanceof ApiError ? err : new ApiError(0, "UNKNOWN") }));
+        setResult((prev) => ({
+          key,
+          data: prev.data,
+          error: err instanceof ApiError ? err : new ApiError(0, "UNKNOWN"),
+        }));
       });
     return () => controller.abort();
   }, [key, tenantId, path, query]);
@@ -80,7 +89,11 @@ export function usePaginatedQuery<T>({ path, pageSize = 20, initialSort, initial
   }, []);
   /** Clicking the active column flips the direction; a new column starts ascending. */
   const toggleSort = useCallback((column: string) => {
-    setSortState((s) => (s?.sort === column ? { sort: column, order: s.order === "asc" ? "desc" : "asc" } : { sort: column, order: "asc" }));
+    setSortState((s) =>
+      s?.sort === column
+        ? { sort: column, order: s.order === "asc" ? "desc" : "asc" }
+        : { sort: column, order: "asc" },
+    );
     setPage(1);
   }, []);
   const refetch = useCallback(() => setNonce((n) => n + 1), []);

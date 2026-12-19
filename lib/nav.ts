@@ -1,4 +1,16 @@
-import { Briefcase, CreditCard, LayoutDashboard, Package, Plane, Settings, Tag, UserRound, Users, BarChart3, type LucideIcon } from "lucide-react";
+import {
+  Briefcase,
+  CreditCard,
+  LayoutDashboard,
+  Package,
+  Plane,
+  Settings,
+  Tag,
+  UserRound,
+  Users,
+  BarChart3,
+  type LucideIcon,
+} from "lucide-react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 const MONEY_ROLES = ["owner", "admin"] as const;

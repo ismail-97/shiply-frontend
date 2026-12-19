@@ -4,7 +4,14 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { PaginatedQuery } from "@/hooks/use-paginated-query";
 import { cn } from "@/lib/utils";
 import { DataTablePagination } from "./data-table-pagination";
@@ -30,7 +37,10 @@ export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTit
       <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
         <label className="relative w-full max-w-xs">
           <span className="sr-only">{dict.search}</span>
-          <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted"
+          />
           <input
             type="search"
             value={query.q}
@@ -43,14 +53,20 @@ export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTit
       </div>
 
       {error && !meta ? (
-        <div role="alert" className="flex flex-col items-center gap-3 px-4 py-12 text-center text-sm">
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 px-4 py-12 text-center text-sm"
+        >
           <p className="text-muted">{dict.loadError}</p>
           <Button variant="outline" size="sm" onClick={query.refetch}>
             {dict.retry}
           </Button>
         </div>
       ) : (
-        <div className={cn("transition-opacity", loading && !firstLoad && "opacity-60")} aria-busy={loading}>
+        <div
+          className={cn("transition-opacity", loading && !firstLoad && "opacity-60")}
+          aria-busy={loading}
+        >
           <Table>
             <TableHeader>
               <TableRow>
@@ -58,9 +74,19 @@ export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTit
                   const active = c.sortKey && sort?.sort === c.sortKey;
                   const Icon = !active ? ArrowUpDown : sort?.order === "asc" ? ArrowUp : ArrowDown;
                   return (
-                    <TableHead key={c.key} aria-sort={active ? (sort?.order === "asc" ? "ascending" : "descending") : undefined} className={c.className}>
+                    <TableHead
+                      key={c.key}
+                      aria-sort={
+                        active ? (sort?.order === "asc" ? "ascending" : "descending") : undefined
+                      }
+                      className={c.className}
+                    >
                       {c.sortKey ? (
-                        <button type="button" onClick={() => query.toggleSort(c.sortKey!)} className="inline-flex items-center gap-1 rounded hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent">
+                        <button
+                          type="button"
+                          onClick={() => query.toggleSort(c.sortKey!)}
+                          className="inline-flex items-center gap-1 rounded hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+                        >
                           {c.header}
                           <Icon aria-hidden className={cn("size-3.5", !active && "opacity-40")} />
                         </button>
@@ -95,17 +121,31 @@ export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTit
             </TableBody>
           </Table>
           {!firstLoad && items.length === 0 && (
-            <p className="px-4 py-12 text-center text-sm text-muted">{query.q ? dict.noResults : (emptyTitle ?? dict.emptyTitle)}</p>
+            <p className="px-4 py-12 text-center text-sm text-muted">
+              {query.q ? dict.noResults : (emptyTitle ?? dict.emptyTitle)}
+            </p>
           )}
           {error && meta && (
-            <p role="alert" className="border-t border-line px-4 py-2 text-center text-sm text-danger">
+            <p
+              role="alert"
+              className="border-t border-line px-4 py-2 text-center text-sm text-danger"
+            >
               {dict.loadError}
             </p>
           )}
         </div>
       )}
 
-      {meta && <DataTablePagination meta={meta} dict={dict} count={items.length} disabled={loading} onPage={query.setPage} onLimit={query.setLimit} />}
+      {meta && (
+        <DataTablePagination
+          meta={meta}
+          dict={dict}
+          count={items.length}
+          disabled={loading}
+          onPage={query.setPage}
+          onLimit={query.setLimit}
+        />
+      )}
     </section>
   );
 }

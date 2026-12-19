@@ -69,7 +69,8 @@ export function LoginForm({ lang, dict }: { lang: string; dict: Dict }) {
     } catch (err) {
       setFormError(errorMessage(err, dict.errors));
       // An expired selection token can't be retried: start over.
-      if (err instanceof ApiError && err.code === "INVALID_SELECTION_TOKEN") setStep({ kind: "credentials" });
+      if (err instanceof ApiError && err.code === "INVALID_SELECTION_TOKEN")
+        setStep({ kind: "credentials" });
     } finally {
       setPending(false);
     }
@@ -98,7 +99,9 @@ export function LoginForm({ lang, dict }: { lang: string; dict: Dict }) {
                 className="flex w-full items-center justify-between gap-3 rounded-lg border border-black/10 px-4 py-3 text-start transition-colors hover:border-accent hover:bg-accent/5 disabled:opacity-60 dark:border-white/15"
               >
                 <span className="font-medium">{c.name}</span>
-                <span className="text-xs text-black/60 dark:text-white/60">{dict.roles[c.role as keyof Dictionary["roles"]] ?? c.role}</span>
+                <span className="text-xs text-black/60 dark:text-white/60">
+                  {dict.roles[c.role as keyof Dictionary["roles"]] ?? c.role}
+                </span>
               </button>
             </li>
           ))}
@@ -121,7 +124,11 @@ export function LoginForm({ lang, dict }: { lang: string; dict: Dict }) {
             ) : (
               <p>
                 {t.unverifiedHint}{" "}
-                <button type="button" onClick={resend} className="font-medium text-accent-text hover:underline">
+                <button
+                  type="button"
+                  onClick={resend}
+                  className="font-medium text-accent-text hover:underline"
+                >
                   {t.resend}
                 </button>
               </p>

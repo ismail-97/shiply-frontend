@@ -4,7 +4,14 @@ import { Building2, ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { fetchMe, switchTenant, useSession, type TenantChoice } from "@/lib/auth/session";
 import type { ShellDict } from "./types";
 
@@ -47,12 +54,18 @@ export function TenantSwitcher({ dict }: { dict: ShellDict }) {
     </>
   );
 
-  if (tenants.length < 2) return <span className="inline-flex items-center gap-2 text-sm font-medium">{label}</span>;
+  if (tenants.length < 2)
+    return <span className="inline-flex items-center gap-2 text-sm font-medium">{label}</span>;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={switching} aria-label={dict.shell.switchCompany}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={switching}
+          aria-label={dict.shell.switchCompany}
+        >
           {label}
           <ChevronDown aria-hidden className="size-3.5 text-muted" />
         </Button>

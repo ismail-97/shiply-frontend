@@ -17,7 +17,12 @@ export function Topbar({ lang, dict }: { lang: Locale; dict: ShellDict }) {
     <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-background px-4 py-2.5 sm:px-6">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="md:hidden" aria-label={dict.shell.openMenu}>
+          <Button
+            variant="outline"
+            size="icon"
+            className="md:hidden"
+            aria-label={dict.shell.openMenu}
+          >
             <Menu aria-hidden className="size-5" />
           </Button>
         </SheetTrigger>

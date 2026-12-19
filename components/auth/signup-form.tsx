@@ -74,7 +74,10 @@ export function SignupForm({ lang, dict }: { lang: string; dict: Dict }) {
         <Button variant="ghost" type="button" onClick={resend} disabled={cooldown > 0}>
           {cooldown > 0 ? format(t.resendIn, { seconds: cooldown }) : t.resend}
         </Button>
-        <Link href={`/${lang}/login`} className="text-center text-sm text-accent-text hover:underline">
+        <Link
+          href={`/${lang}/login`}
+          className="text-center text-sm text-accent-text hover:underline"
+        >
           {dict.common.backToLogin}
         </Link>
       </AuthCard>
@@ -85,9 +88,30 @@ export function SignupForm({ lang, dict }: { lang: string; dict: Dict }) {
     <AuthCard title={t.title} subtitle={t.subtitle}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {formError && <Alert>{formError}</Alert>}
-        <Field label={dict.common.fullName} autoComplete="name" value={values.fullName} onChange={set("fullName")} error={fieldErrors.fullName} />
-        <Field label={dict.common.companyName} autoComplete="organization" value={values.companyName} onChange={set("companyName")} error={fieldErrors.companyName} />
-        <Field label={dict.common.email} type="email" autoComplete="email" inputMode="email" dir="ltr" value={values.email} onChange={set("email")} error={fieldErrors.email} />
+        <Field
+          label={dict.common.fullName}
+          autoComplete="name"
+          value={values.fullName}
+          onChange={set("fullName")}
+          error={fieldErrors.fullName}
+        />
+        <Field
+          label={dict.common.companyName}
+          autoComplete="organization"
+          value={values.companyName}
+          onChange={set("companyName")}
+          error={fieldErrors.companyName}
+        />
+        <Field
+          label={dict.common.email}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          dir="ltr"
+          value={values.email}
+          onChange={set("email")}
+          error={fieldErrors.email}
+        />
         <Field
           label={dict.common.password}
           autoComplete="new-password"

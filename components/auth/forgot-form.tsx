@@ -59,7 +59,16 @@ export function ForgotForm({ lang, dict }: { lang: string; dict: Dict }) {
     <AuthCard title={t.title} subtitle={t.subtitle}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {formError && <Alert>{formError}</Alert>}
-        <Field label={dict.common.email} type="email" autoComplete="email" inputMode="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email} />
+        <Field
+          label={dict.common.email}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          dir="ltr"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+        />
         <Button type="submit" loading={pending}>
           {t.submit}
         </Button>

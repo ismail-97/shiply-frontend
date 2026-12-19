@@ -4,7 +4,15 @@ import { SidebarContent } from "./sidebar-nav";
 import { Topbar } from "./topbar";
 import type { ShellDict } from "./types";
 
-export function AppShell({ lang, dict, children }: { lang: Locale; dict: ShellDict; children: ReactNode }) {
+export function AppShell({
+  lang,
+  dict,
+  children,
+}: {
+  lang: Locale;
+  dict: ShellDict;
+  children: ReactNode;
+}) {
   return (
     <div className="flex min-h-dvh bg-surface">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 bg-sidebar text-sidebar-foreground md:block">

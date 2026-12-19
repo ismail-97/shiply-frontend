@@ -26,9 +26,13 @@ interface Preview {
   inviterName: string;
   accountExists: boolean;
 }
-type PreviewState = { status: "loading" } | { status: "invalid" } | { status: "ready"; preview: Preview };
+type PreviewState =
+  { status: "loading" } | { status: "invalid" } | { status: "ready"; preview: Preview };
 
-const registerSchema = z.object({ fullName: z.string().trim().min(2, "nameMin"), password: newPasswordField });
+const registerSchema = z.object({
+  fullName: z.string().trim().min(2, "nameMin"),
+  password: newPasswordField,
+});
 
 export function AcceptInvitation({ lang, dict }: { lang: string; dict: Dict }) {
   const token = useSearchParams().get("token") ?? "";
@@ -38,7 +42,9 @@ export function AcceptInvitation({ lang, dict }: { lang: string; dict: Dict }) {
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    request<Preview>(`/invitations/preview?token=${encodeURIComponent(token)}`, { signal: controller.signal })
+    request<Preview>(`/invitations/preview?token=${encodeURIComponent(token)}`, {
+      signal: controller.signal,
+    })
       .then((preview) => setState({ status: "ready", preview }))
       .catch(() => {
         if (!controller.signal.aborted) setState({ status: "invalid" });
@@ -51,7 +57,10 @@ export function AcceptInvitation({ lang, dict }: { lang: string; dict: Dict }) {
   if (state.status === "invalid") {
     return (
       <AuthCard title={t.invalidTitle} subtitle={t.invalidBody}>
-        <Link href={`/${lang}/login`} className="text-center text-sm text-accent-text hover:underline">
+        <Link
+          href={`/${lang}/login`}
+          className="text-center text-sm text-accent-text hover:underline"
+        >
           {dict.common.backToLogin}
         </Link>
       </AuthCard>
@@ -60,7 +69,12 @@ export function AcceptInvitation({ lang, dict }: { lang: string; dict: Dict }) {
 
   const { preview } = state;
   const title = format(t.title, { company: preview.companyName });
-  const intro = format(t.intro, { inviter: preview.inviterName, email: preview.email, company: preview.companyName, role: dict.roles[preview.role as keyof typeof dict.roles] ?? preview.role });
+  const intro = format(t.intro, {
+    inviter: preview.inviterName,
+    email: preview.email,
+    company: preview.companyName,
+    role: dict.roles[preview.role as keyof typeof dict.roles] ?? preview.role,
+  });
 
   return (
     <AuthCard title={title} subtitle={intro}>
@@ -87,7 +101,13 @@ function NewAccount({ lang, dict, token }: { lang: string; dict: Dict; token: st
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <p className="text-sm font-medium">{dict.accept.createTitle}</p>
       {form.formError && <Alert>{form.formError}</Alert>}
-      <Field label={dict.common.fullName} autoComplete="name" value={form.values.fullName} onChange={(e) => form.setValue("fullName", e.target.value)} error={errors.fullName} />
+      <Field
+        label={dict.common.fullName}
+        autoComplete="name"
+        value={form.values.fullName}
+        onChange={(e) => form.setValue("fullName", e.target.value)}
+        error={errors.fullName}
+      />
       <Field
         label={dict.common.password}
         autoComplete="new-password"
@@ -104,7 +124,17 @@ function NewAccount({ lang, dict, token }: { lang: string; dict: Dict; token: st
   );
 }
 
-function ExistingAccount({ lang, dict, token, preview }: { lang: string; dict: Dict; token: string; preview: Preview }) {
+function ExistingAccount({
+  lang,
+  dict,
+  token,
+  preview,
+}: {
+  lang: string;
+  dict: Dict;
+  token: string;
+  preview: Preview;
+}) {
   const t = dict.accept;
   const router = useRouter();
   const session = useSession();
@@ -114,11 +144,16 @@ function ExistingAccount({ lang, dict, token, preview }: { lang: string; dict: D
   if (session.status === "loading") return <p className="text-sm">{dict.common.loading}</p>;
 
   if (session.status === "anonymous") {
-    const next = encodeURIComponent(`/${lang}/accept-invitation?token=${encodeURIComponent(token)}`);
+    const next = encodeURIComponent(
+      `/${lang}/accept-invitation?token=${encodeURIComponent(token)}`,
+    );
     return (
       <>
         <Alert tone="info">{t.haveAccount}</Alert>
-        <Link href={`/${lang}/login?next=${next}`} className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover">
+        <Link
+          href={`/${lang}/login?next=${next}`}
+          className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"
+        >
           {t.signInToJoin}
         </Link>
       </>

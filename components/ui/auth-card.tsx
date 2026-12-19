@@ -1,7 +1,15 @@
 import type { ReactNode } from "react";
 
 /** Title block + body used by every auth screen. */
-export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function AuthCard({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1.5">

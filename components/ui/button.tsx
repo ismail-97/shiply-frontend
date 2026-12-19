@@ -10,7 +10,8 @@ const buttonVariants = cva(
       variant: {
         primary: "bg-accent text-white hover:bg-accent-hover",
         outline: "border border-line bg-background hover:bg-surface",
-        ghost: "border border-black/10 bg-transparent hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10",
+        ghost:
+          "border border-black/10 bg-transparent hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10",
         danger: "bg-danger text-white hover:opacity-90",
       },
       size: { sm: "h-8 px-3", md: "h-10 px-4", icon: "size-9 p-0" },
@@ -19,13 +20,21 @@ const buttonVariants = cva(
   },
 );
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants> & { loading?: boolean };
+type Props = ButtonHTMLAttributes<HTMLButtonElement> &
+  VariantProps<typeof buttonVariants> & { loading?: boolean };
 
 export function Button({ variant, size, loading, disabled, className, children, ...rest }: Props) {
   return (
-    <button className={cn(buttonVariants({ variant, size }), className)} disabled={disabled || loading} {...rest}>
+    <button
+      className={cn(buttonVariants({ variant, size }), className)}
+      disabled={disabled || loading}
+      {...rest}
+    >
       {loading && (
-        <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        <span
+          aria-hidden
+          className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+        />
       )}
       {children}
     </button>

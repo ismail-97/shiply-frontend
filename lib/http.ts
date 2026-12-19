@@ -46,6 +46,11 @@ export async function request<T = void>(path: string, opts: RequestOptions = {})
 
   const body = (json ?? {}) as { code?: string; message?: unknown };
   const code =
-    body.code ?? (res.status === 429 ? "TOO_MANY_REQUESTS" : res.status === 400 ? "VALIDATION" : "UNKNOWN");
-  throw new ApiError(res.status, code, Array.isArray(body.message) ? (body.message as string[]) : []);
+    body.code ??
+    (res.status === 429 ? "TOO_MANY_REQUESTS" : res.status === 400 ? "VALIDATION" : "UNKNOWN");
+  throw new ApiError(
+    res.status,
+    code,
+    Array.isArray(body.message) ? (body.message as string[]) : [],
+  );
 }

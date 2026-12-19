@@ -1,5 +1,8 @@
 {
-  "meta": { "title": "Shiply", "description": "Track cargo carried in travelers' baggage: tickets, flights, shipments and payments in one place" },
+  "meta": {
+    "title": "Shiply",
+    "description": "Track cargo carried in travelers' baggage: tickets, flights, shipments and payments in one place"
+  },
   "common": {
     "appName": "Shiply",
     "tagline": "Cargo, tracked from drafted to delivered",
@@ -17,11 +20,32 @@
     "hide": "Hide"
   },
   "showcase": {
-    "draft": "Draft", "active": "In progress", "done": "Completed", "items": "items",
+    "draft": "Draft",
+    "active": "In progress",
+    "done": "Completed",
+    "items": "items",
     "scenarios": [
-      { "kind": "Flight", "title": "Istanbul → Dubai", "icon": "plane", "itemIcon": "box", "items": ["Electronics · 12 boxes", "Textiles · 40 rolls", "Spare parts · 6 crates"] },
-      { "kind": "Trip", "title": "Antalya weekend", "icon": "bus", "itemIcon": "user", "items": ["Layla Hassan", "Mert Yılmaz", "Sara Ahmed"] },
-      { "kind": "Delivery run", "title": "Route 7 · Morning", "icon": "truck", "itemIcon": "box", "items": ["Order #1042", "Order #1043", "Order #1044"] }
+      {
+        "kind": "Flight",
+        "title": "Istanbul → Dubai",
+        "icon": "plane",
+        "itemIcon": "box",
+        "items": ["Electronics · 12 boxes", "Textiles · 40 rolls", "Spare parts · 6 crates"]
+      },
+      {
+        "kind": "Trip",
+        "title": "Antalya weekend",
+        "icon": "bus",
+        "itemIcon": "user",
+        "items": ["Layla Hassan", "Mert Yılmaz", "Sara Ahmed"]
+      },
+      {
+        "kind": "Delivery run",
+        "title": "Route 7 · Morning",
+        "icon": "truck",
+        "itemIcon": "box",
+        "items": ["Order #1042", "Order #1043", "Order #1044"]
+      }
     ]
   },
   "login": {

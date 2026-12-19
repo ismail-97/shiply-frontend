@@ -15,8 +15,14 @@ export default async function AuthLayout({ children, params }: LayoutProps<"/[la
     <div className="flex h-dvh flex-col gap-5 cramped:gap-3 overflow-y-auto px-6 pb-6 sm:px-14 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0 lg:p-0">
       <aside className="contents lg:flex lg:flex-col lg:gap-10 lg:short:gap-4 lg:bg-panel lg:py-6 lg:cramped:py-4 lg:ps-20 lg:pe-10 lg:text-panel-foreground xl:ps-28 xl:pe-10">
         <div className="order-1 flex items-center justify-between pt-4 cramped:pt-2 lg:order-none lg:justify-start lg:pt-0">
-          <Link href={`/${lang}/login`} className="inline-flex w-fit items-center gap-2.5 rounded-md py-1 text-xl font-semibold tracking-tight">
-            <span aria-hidden className="grid size-8 place-items-center rounded-md bg-accent text-sm font-bold text-white">
+          <Link
+            href={`/${lang}/login`}
+            className="inline-flex w-fit items-center gap-2.5 rounded-md py-1 text-xl font-semibold tracking-tight"
+          >
+            <span
+              aria-hidden
+              className="grid size-8 place-items-center rounded-md bg-accent text-sm font-bold text-white"
+            >
               S
             </span>
             {dict.common.appName}
@@ -29,7 +35,10 @@ export default async function AuthLayout({ children, params }: LayoutProps<"/[la
 
         <div className="contents lg:my-auto lg:flex lg:max-w-md lg:flex-col lg:gap-4 lg:pb-4 lg:cramped:gap-3 lg:cramped:pb-0">
           <p className="order-4 mt-1 whitespace-nowrap border-t border-black/10 pt-5 cramped:pt-3 text-start md:order-2 md:mt-4 md:border-0 md:pt-0 text-xl font-semibold leading-snug tracking-tight sm:text-3xl lg:order-none lg:mt-0 lg:whitespace-normal lg:border-0 lg:pt-0">
-            <span aria-hidden className="mb-4 block h-1 w-10 rounded-full bg-accent lg:bg-[#7FA3FF]" />
+            <span
+              aria-hidden
+              className="mb-4 block h-1 w-10 rounded-full bg-accent lg:bg-[#7FA3FF]"
+            />
             {dict.common.tagline}
           </p>
           <p className="order-5 -mt-3 text-start md:order-3 md:-mt-4 md:max-w-xl text-sm leading-relaxed text-foreground/65 sm:text-base lg:order-none lg:mt-0 lg:text-start lg:text-panel-foreground/70">
@@ -47,7 +56,9 @@ export default async function AuthLayout({ children, params }: LayoutProps<"/[la
           <LanguageSwitcher current={lang} label={dict.common.language} />
         </div>
         <main className="relative flex justify-center lg:flex-1 lg:items-center lg:px-20 lg:pb-8 lg:pt-0 xl:px-28">
-          <div className="w-full max-w-md lg:rounded-2xl lg:border lg:border-black/[0.04] lg:bg-background lg:p-10 lg:shadow-[0_2px_6px_rgba(20,30,25,0.06),0_24px_56px_-12px_rgba(20,30,25,0.28)]">{children}</div>
+          <div className="w-full max-w-md lg:rounded-2xl lg:border lg:border-black/[0.04] lg:bg-background lg:p-10 lg:shadow-[0_2px_6px_rgba(20,30,25,0.06),0_24px_56px_-12px_rgba(20,30,25,0.28)]">
+            {children}
+          </div>
         </main>
       </div>
     </div>

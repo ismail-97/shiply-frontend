@@ -10,7 +10,15 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   toggle?: { show: string; hide: string };
 };
 
-export function Field({ label, error, hint, toggle, type = "text", className = "", ...rest }: Props) {
+export function Field({
+  label,
+  error,
+  hint,
+  toggle,
+  type = "text",
+  className = "",
+  ...rest
+}: Props) {
   const id = useId();
   const [revealed, setRevealed] = useState(false);
   const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined;

@@ -16,7 +16,11 @@ export function Select({ label, error, className, children, ...rest }: Props) {
       <select
         id={id}
         aria-invalid={error ? true : undefined}
-        className={cn("h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/25", error ? "border-red-500" : "border-line", className)}
+        className={cn(
+          "h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/25",
+          error ? "border-red-500" : "border-line",
+          className,
+        )}
         {...rest}
       >
         {children}

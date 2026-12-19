@@ -4,8 +4,14 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 export type FormDict = Pick<Dictionary, "common" | "errors" | "validation">;
 export type FieldErrors = Record<string, string>;
 
-export function translateFieldErrors(errors: FieldErrors, validation: Dictionary["validation"]): FieldErrors {
+export function translateFieldErrors(
+  errors: FieldErrors,
+  validation: Dictionary["validation"],
+): FieldErrors {
   return Object.fromEntries(
-    Object.entries(errors).map(([field, key]) => [field, validation[key as keyof typeof validation] ?? key]),
+    Object.entries(errors).map(([field, key]) => [
+      field,
+      validation[key as keyof typeof validation] ?? key,
+    ]),
   );
 }

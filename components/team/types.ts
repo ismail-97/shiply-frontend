@@ -1,6 +1,9 @@
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
-export type TeamDict = Pick<Dictionary, "common" | "errors" | "validation" | "table" | "roles" | "team">;
+export type TeamDict = Pick<
+  Dictionary,
+  "common" | "errors" | "validation" | "table" | "roles" | "team"
+>;
 
 export type Role = "owner" | "admin" | "dispatcher" | "warehouse" | "courier" | "viewer";
 export const INVITABLE_ROLES = ["admin", "dispatcher", "warehouse", "courier", "viewer"] as const;

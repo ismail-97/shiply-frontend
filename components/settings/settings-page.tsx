@@ -16,7 +16,10 @@ import { authedApi, refreshSession, useSession } from "@/lib/auth/session";
 export type SettingsDict = Pick<Dictionary, "errors" | "validation" | "settings">;
 
 const CURRENCIES = ["EGP", "TRY", "USD", "EUR", "GBP", "SAR", "AED", "KWD", "QAR"] as const;
-const schema = z.object({ name: z.string().trim().min(2, "nameMin").max(100), baseCurrency: z.enum(CURRENCIES) });
+const schema = z.object({
+  name: z.string().trim().min(2, "nameMin").max(100),
+  baseCurrency: z.enum(CURRENCIES),
+});
 
 interface Settings {
   id: string;
@@ -54,13 +57,26 @@ export function SettingsPage({ dict }: { dict: SettingsDict }) {
           <Skeleton className="h-10 w-full" />
         </div>
       ) : (
-        <SettingsForm key={settings.id} dict={dict} settings={settings} canEdit={role === "owner" || role === "admin"} />
+        <SettingsForm
+          key={settings.id}
+          dict={dict}
+          settings={settings}
+          canEdit={role === "owner" || role === "admin"}
+        />
       )}
     </div>
   );
 }
 
-function SettingsForm({ dict, settings, canEdit }: { dict: SettingsDict; settings: Settings; canEdit: boolean }) {
+function SettingsForm({
+  dict,
+  settings,
+  canEdit,
+}: {
+  dict: SettingsDict;
+  settings: Settings;
+  canEdit: boolean;
+}) {
   const t = dict.settings;
   const form = useZodForm(schema, { name: settings.name, baseCurrency: settings.baseCurrency });
   const errors = translateFieldErrors(form.errors, dict.validation);
@@ -72,12 +88,27 @@ function SettingsForm({ dict, settings, canEdit }: { dict: SettingsDict; setting
   }, dict.errors);
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5 rounded-xl border border-line bg-background p-6">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="flex flex-col gap-5 rounded-xl border border-line bg-background p-6"
+    >
       {!canEdit && <Alert tone="info">{t.readOnly}</Alert>}
       {form.formError && <Alert>{form.formError}</Alert>}
-      <Field label={t.companyName} value={form.values.name} onChange={(e) => form.setValue("name", e.target.value)} error={errors.name} disabled={!canEdit} />
+      <Field
+        label={t.companyName}
+        value={form.values.name}
+        onChange={(e) => form.setValue("name", e.target.value)}
+        error={errors.name}
+        disabled={!canEdit}
+      />
       <div className="flex flex-col gap-1.5">
-        <Select label={t.baseCurrency} value={form.values.baseCurrency} onChange={(e) => form.setValue("baseCurrency", e.target.value)} disabled={!canEdit}>
+        <Select
+          label={t.baseCurrency}
+          value={form.values.baseCurrency}
+          onChange={(e) => form.setValue("baseCurrency", e.target.value)}
+          disabled={!canEdit}
+        >
           {CURRENCIES.map((c) => (
             <option key={c} value={c}>
               {c}

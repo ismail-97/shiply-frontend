@@ -15,7 +15,10 @@ export const TableRow = ({ className, ...rest }: HTMLAttributes<HTMLTableRowElem
   <tr className={cn("border-t border-line first:border-t-0", className)} {...rest} />
 );
 export const TableHead = ({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) => (
-  <th className={cn("px-3 py-2.5 text-start text-xs font-medium text-muted", className)} {...rest} />
+  <th
+    className={cn("px-3 py-2.5 text-start text-xs font-medium text-muted", className)}
+    {...rest}
+  />
 );
 export const TableCell = ({ className, ...rest }: TdHTMLAttributes<HTMLTableCellElement>) => (
   <td className={cn("px-3 py-3 align-middle", className)} {...rest} />

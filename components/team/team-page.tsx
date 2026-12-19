@@ -12,8 +12,15 @@ import type { Invitation, Member, TeamDict } from "./types";
 export function TeamPage({ lang, dict }: { lang: string; dict: TeamDict }) {
   const session = useSession();
   const [tab, setTab] = useState<"members" | "invitations">("members");
-  const members = usePaginatedQuery<Member>({ path: "/team/members", initialSort: { sort: "name", order: "asc" } });
-  const invitations = usePaginatedQuery<Invitation>({ path: "/team/invitations", initialSort: { sort: "created", order: "desc" }, initialFilters: { status: "pending" } });
+  const members = usePaginatedQuery<Member>({
+    path: "/team/members",
+    initialSort: { sort: "name", order: "asc" },
+  });
+  const invitations = usePaginatedQuery<Invitation>({
+    path: "/team/invitations",
+    initialSort: { sort: "created", order: "desc" },
+    initialFilters: { status: "pending" },
+  });
   if (session.status !== "authenticated") return null;
   const { role, user, tenant } = session.session;
   const t = dict.team;
@@ -36,7 +43,12 @@ export function TeamPage({ lang, dict }: { lang: string; dict: TeamDict }) {
             type="button"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={cn("-mb-px border-b-2 px-4 py-2 text-sm font-medium", tab === k ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground")}
+            className={cn(
+              "-mb-px border-b-2 px-4 py-2 text-sm font-medium",
+              tab === k
+                ? "border-accent text-foreground"
+                : "border-transparent text-muted hover:text-foreground",
+            )}
           >
             {t[k]}
           </button>
@@ -44,7 +56,14 @@ export function TeamPage({ lang, dict }: { lang: string; dict: TeamDict }) {
       </div>
 
       {tab === "members" ? (
-        <MembersTable dict={dict} lang={lang} actorRole={role} actorUserId={user.id} company={tenant.name} query={members} />
+        <MembersTable
+          dict={dict}
+          lang={lang}
+          actorRole={role}
+          actorUserId={user.id}
+          company={tenant.name}
+          query={members}
+        />
       ) : (
         <InvitationsTable dict={dict} lang={lang} query={invitations} />
       )}

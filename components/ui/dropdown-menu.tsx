@@ -8,7 +8,11 @@ export const DropdownMenu = Menu.Root;
 export const DropdownMenuTrigger = Menu.Trigger;
 export const DropdownMenuRadioGroup = Menu.RadioGroup;
 
-export function DropdownMenuContent({ className, sideOffset = 6, ...rest }: ComponentProps<typeof Menu.Content>) {
+export function DropdownMenuContent({
+  className,
+  sideOffset = 6,
+  ...rest
+}: ComponentProps<typeof Menu.Content>) {
   return (
     <Menu.Portal>
       <Menu.Content
@@ -31,12 +35,28 @@ export function DropdownMenuItem({ className, ...rest }: ComponentProps<typeof M
   return <Menu.Item className={cn(item, className)} {...rest} />;
 }
 
-export function DropdownMenuRadioItem({ className, children, ...rest }: ComponentProps<typeof Menu.RadioItem>) {
+export function DropdownMenuRadioItem({
+  className,
+  children,
+  ...rest
+}: ComponentProps<typeof Menu.RadioItem>) {
   return (
-    <Menu.RadioItem className={cn(item, "justify-between data-[state=checked]:font-semibold", className)} {...rest}>
+    <Menu.RadioItem
+      className={cn(item, "justify-between data-[state=checked]:font-semibold", className)}
+      {...rest}
+    >
       {children}
       <Menu.ItemIndicator>
-        <svg aria-hidden viewBox="0 0 24 24" className="size-4 text-accent" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="size-4 text-accent"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="m5 12.5 4.5 4.5L19 7.5" />
         </svg>
       </Menu.ItemIndicator>
@@ -45,9 +65,14 @@ export function DropdownMenuRadioItem({ className, children, ...rest }: Componen
 }
 
 export function DropdownMenuLabel({ className, ...rest }: ComponentProps<typeof Menu.Label>) {
-  return <Menu.Label className={cn("px-3 py-1.5 text-xs font-medium text-muted", className)} {...rest} />;
+  return (
+    <Menu.Label className={cn("px-3 py-1.5 text-xs font-medium text-muted", className)} {...rest} />
+  );
 }
 
-export function DropdownMenuSeparator({ className, ...rest }: ComponentProps<typeof Menu.Separator>) {
+export function DropdownMenuSeparator({
+  className,
+  ...rest
+}: ComponentProps<typeof Menu.Separator>) {
   return <Menu.Separator className={cn("my-1 h-px bg-line", className)} {...rest} />;
 }

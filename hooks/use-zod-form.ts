@@ -21,7 +21,10 @@ export function useZodForm<S extends z.ZodType>(schema: S, initial: Record<strin
   }
 
   /** Returns the `onSubmit` handler. `serverErrors` is the dictionary's `errors` map. */
-  function handleSubmit(run: (data: z.infer<S>) => Promise<void>, serverErrors: Record<string, string>) {
+  function handleSubmit(
+    run: (data: z.infer<S>) => Promise<void>,
+    serverErrors: Record<string, string>,
+  ) {
     return async (e: FormEvent) => {
       e.preventDefault();
       setFormError(null);

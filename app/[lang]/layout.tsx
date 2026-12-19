@@ -17,14 +17,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   const { meta } = await getDictionary(hasLocale(lang) ? lang : defaultLocale);
-  return { title: { default: meta.title, template: `%s · ${meta.title}` }, description: meta.description };
+  return {
+    title: { default: meta.title, template: `%s · ${meta.title}` },
+    description: meta.description,
+  };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   const locale = hasLocale(lang) ? lang : defaultLocale;
   return (
-    <html lang={locale} dir={dirOf(locale)} className={`${sans.variable} ${arabic.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      dir={dirOf(locale)}
+      className={`${sans.variable} ${arabic.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster dir={dirOf(locale)} />
