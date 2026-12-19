@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { DataTable } from "@/components/data-table/data-table";
+import type { Column } from "@/components/data-table/types";
+import { ArchivedFilter } from "@/components/master/archived-filter";
+import { RowActions } from "@/components/master/row-actions";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
+import { usePaginatedQuery } from "@/hooks/use-paginated-query";
+import { FlightForm } from "./flight-form";
+import { formatFlightTime, formatKg } from "./format";
+import type { Flight, TravelDict } from "./types";
+
+export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) {
+  const t = dict.flights;
+  const query = usePaginatedQuery<Flight>({
+    path: "/flights",
+    initialSort: { sort: "departs", order: "asc" },
+    initialFilters: { archived: "active", when: "upcoming" },
+  });
+  const [editing, setEditing] = useState<Flight | "new" | null>(null);
+
+  const columns: Column<Flight>[] = [
+    {
+      key: "number",
+      header: t.flight,
+      sortKey: "number",
+      cell: (f) => (
+        <Link href={`/${lang}/flights/${f.id}`} className="font-medium hover:underline">
+          <span dir="ltr">{f.flightNumber}</span>
+          <span className="block text-xs font-normal text-muted">{f.airline.name}</span>
+        </Link>
+      ),
+    },
+    { key: "route", header: t.route, cell: (f) => `${f.originCity} → ${f.destinationCity}` },
+    {
+      key: "departs",
+      header: t.departs,
+      sortKey: "departs",
+      cell: (f) => formatFlightTime(f.departsAt, lang),
+    },
+    { key: "travelers", header: t.travelers, cell: (f) => f.travelers },
+    { key: "capacity", header: t.capacity, cell: (f) => formatKg(f.capacityKg, lang) },
+    {
+      key: "actions",
+      header: dict.master.actions,
+      className: "w-12 text-end",
+      cell: (f) => (
+        <RowActions
+          dict={dict}
+          path="/flights"
+          item={{ id: f.id, name: f.flightNumber, archivedAt: f.archivedAt }}
+          onEdit={() => setEditing(f)}
+          onChanged={query.refetch}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+          <p className="text-sm text-muted">{t.subtitle}</p>
+        </div>
+        <Button onClick={() => setEditing("new")}>{t.new}</Button>
+      </header>
+
+      <DataTable
+        columns={columns}
+        query={query}
+        getRowId={(f) => f.id}
+        dict={dict.table}
+        emptyTitle={t.empty}
+        toolbar={
+          <>
+            <Select
+              aria-label={t.when}
+              className="h-9 w-auto"
+              value={query.filters.when ?? "all"}
+              onChange={(e) => query.setFilter("when", e.target.value)}
+            >
+              <option value="upcoming">{t.upcoming}</option>
+              <option value="past">{t.past}</option>
+              <option value="all">{dict.master.showAll}</option>
+            </Select>
+            <ArchivedFilter
+              dict={dict.master}
+              value={(query.filters.archived as "active" | "archived" | "all") ?? "active"}
+              onChange={(v) => query.setFilter("archived", v)}
+            />
+          </>
+        }
+      />
+
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+        {editing !== null && (
+          <DialogContent
+            title={editing === "new" ? t.new : t.editTitle}
+            className="max-h-[90vh] max-w-2xl overflow-y-auto"
+          >
+            <FlightForm
+              key={editing === "new" ? "new" : editing.id}
+              dict={dict}
+              lang={lang}
+              flight={editing === "new" ? null : editing}
+              onDone={() => {
+                setEditing(null);
+                query.refetch();
+              }}
+            />
+          </DialogContent>
+        )}
+      </Dialog>
+    </div>
+  );
+}

@@ -1,0 +1,188 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { DialogClose } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { authedApi, useSession } from "@/lib/auth/session";
+import { errorMessage } from "@/lib/errors";
+import type { Paginated } from "@/lib/pagination";
+import { CURRENCIES, minorFactor } from "./format";
+import { emptyLeg, isValidBag, LegEditor, toLegRows, type BagType } from "./leg-editor";
+import { RemoteSelect } from "./remote-select";
+import { canSeeMoney, type Ticket, type TravelDict } from "./types";
+
+export function TicketForm({
+  dict,
+  lang,
+  ticket,
+  onDone,
+}: {
+  dict: TravelDict;
+  lang: string;
+  ticket: Ticket | null;
+  onDone: () => void;
+}) {
+  const t = dict.tickets;
+  const session = useSession();
+  const money = session.status === "authenticated" && canSeeMoney(session.session.role);
+
+  const [traveler, setTraveler] = useState({
+    id: ticket?.traveler.id ?? "",
+    name: ticket?.traveler.name ?? "",
+  });
+  const [bookingRef, setBookingRef] = useState(ticket?.bookingRef ?? "");
+  const [notes, setNotes] = useState(ticket?.notes ?? "");
+  const [currency, setCurrency] = useState(ticket?.costCurrency ?? "EGP");
+  const [cost, setCost] = useState(
+    ticket?.costAmount != null
+      ? String(ticket.costAmount / minorFactor(ticket.costCurrency ?? "EGP"))
+      : "",
+  );
+  const [share, setShare] = useState(
+    ticket?.paidShareAmount != null
+      ? String(ticket.paidShareAmount / minorFactor(ticket.costCurrency ?? "EGP"))
+      : "",
+  );
+  const [legs, setLegs] = useState(() => (ticket ? toLegRows(ticket.legs, lang) : [emptyLeg()]));
+  const [types, setTypes] = useState<BagType[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    authedApi<Paginated<BagType>>("/baggage-types?sort=name&limit=100")
+      .then((res) => setTypes(res.items))
+      .catch((err: unknown) => setError(errorMessage(err, dict.errors)));
+  }, [dict.errors]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!traveler.id || legs.some((l) => !l.flightId)) return setError(t.incomplete);
+    if (legs.some((l) => !l.bags.every(isValidBag))) return setError(t.invalidBags);
+    if (money && share !== "" && (cost === "" || Number(share) > Number(cost)))
+      return setError(dict.errors.INVALID_PAID_SHARE);
+
+    const body = {
+      travelerId: traveler.id,
+      bookingRef: bookingRef.trim() || null,
+      notes: notes.trim() || null,
+      // Sending money without the right is refused, so editors leave it out entirely.
+      ...(money && {
+        costAmount: cost === "" ? null : Math.round(Number(cost) * minorFactor(currency)),
+        costCurrency: cost === "" ? null : currency,
+        paidShareAmount: share === "" ? null : Math.round(Number(share) * minorFactor(currency)),
+      }),
+      legs: legs.map((l) => ({
+        ...(l.id && { id: l.id }),
+        flightId: l.flightId,
+        baggage: l.bags.map((b) => ({
+          baggageTypeId: b.baggageTypeId,
+          piecesTotal: Number(b.piecesTotal),
+          piecesMine: Number(b.piecesMine),
+          maxWeightKg: Number(b.maxWeightKg),
+          emptyWeightKg: Number(b.emptyWeightKg),
+        })),
+      })),
+    };
+
+    setSubmitting(true);
+    try {
+      if (ticket) await authedApi(`/tickets/${ticket.id}`, { method: "PATCH", body });
+      else await authedApi("/tickets", { body });
+      toast.success(dict.master.saved);
+      onDone();
+    } catch (err) {
+      setError(errorMessage(err, dict.errors));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+      {error && <Alert>{error}</Alert>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <RemoteSelect<{ id: string; name: string }>
+          label={t.traveler}
+          path="/travelers?sort=name"
+          value={traveler.id}
+          selectedLabel={traveler.name}
+          searchLabel={dict.table.search}
+          placeholder={t.chooseTraveler}
+          toLabel={(x) => x.name}
+          onChange={(id, name) => setTraveler({ id, name })}
+        />
+        <Field
+          label={t.bookingRef}
+          value={bookingRef}
+          onChange={(e) => setBookingRef(e.target.value)}
+        />
+      </div>
+
+      {legs.map((leg, i) => (
+        <LegEditor
+          key={leg.key}
+          dict={dict}
+          lang={lang}
+          title={legs.length === 1 ? t.oneWay : i === 0 ? t.outbound : t.returnLeg}
+          leg={leg}
+          types={types}
+          onChange={(next) => setLegs((all) => all.map((l) => (l.key === next.key ? next : l)))}
+        />
+      ))}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setLegs((all) => (all.length === 1 ? [...all, emptyLeg()] : [all[0]]))}
+      >
+        {legs.length === 1 ? t.addReturn : t.removeReturn}
+      </Button>
+
+      {money && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field
+            label={t.cost}
+            type="number"
+            min="0"
+            step="0.01"
+            value={cost}
+            onChange={(e) => setCost(e.target.value)}
+          />
+          <Select label={t.currency} value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            {CURRENCIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </Select>
+          <Field
+            label={t.paidShare}
+            type="number"
+            min="0"
+            max={cost || undefined}
+            step="0.01"
+            value={share}
+            onChange={(e) => setShare(e.target.value)}
+          />
+        </div>
+      )}
+      <Field label={dict.master.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
+
+      <div className="flex justify-end gap-2">
+        <DialogClose asChild>
+          <Button type="button" variant="outline">
+            {dict.master.cancel}
+          </Button>
+        </DialogClose>
+        <Button type="submit" loading={submitting}>
+          {ticket ? dict.master.save : dict.master.create}
+        </Button>
+      </div>
+    </form>
+  );
+}

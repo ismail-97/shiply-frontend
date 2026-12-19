@@ -1,0 +1,129 @@
+"use client";
+
+import { useState } from "react";
+import { DataTable } from "@/components/data-table/data-table";
+import type { Column } from "@/components/data-table/types";
+import { ArchivedFilter } from "@/components/master/archived-filter";
+import { RowActions } from "@/components/master/row-actions";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { usePaginatedQuery } from "@/hooks/use-paginated-query";
+import { useSession } from "@/lib/auth/session";
+import { formatFlightTime, formatKg, formatMoney } from "./format";
+import { TicketForm } from "./ticket-form";
+import { canSeeMoney, type Ticket, type TravelDict } from "./types";
+
+export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) {
+  const t = dict.tickets;
+  const session = useSession();
+  const money = session.status === "authenticated" && canSeeMoney(session.session.role);
+  const query = usePaginatedQuery<Ticket>({
+    path: "/tickets",
+    initialSort: { sort: "created", order: "desc" },
+    initialFilters: { archived: "active" },
+  });
+  const [editing, setEditing] = useState<Ticket | "new" | null>(null);
+
+  const columns: Column<Ticket>[] = [
+    {
+      key: "traveler",
+      header: t.traveler,
+      cell: (r) => (
+        <span className={r.archivedAt ? "text-muted line-through" : "font-medium"}>
+          {r.traveler.name}
+          <span className="block text-xs font-normal text-muted">{r.bookingRef}</span>
+        </span>
+      ),
+    },
+    {
+      key: "legs",
+      header: t.flights,
+      cell: (r) =>
+        r.legs.map((l) => (
+          <div key={l.id} className={l.flight.archived ? "text-danger" : undefined}>
+            <span dir="ltr">{l.flight.flightNumber}</span> · {l.flight.originCity} →{" "}
+            {l.flight.destinationCity} · {formatFlightTime(l.flight.departsAt, lang)}
+            {l.flight.archived && ` (${dict.master.archived})`}
+          </div>
+        )),
+    },
+    {
+      key: "capacity",
+      header: dict.flights.capacity,
+      cell: (r) => r.legs.map((l) => <div key={l.id}>{formatKg(l.capacityKg, lang)}</div>),
+    },
+    ...(money
+      ? [
+          {
+            key: "cost",
+            header: t.cost,
+            cell: (r: Ticket) =>
+              r.costAmount != null && r.costCurrency
+                ? formatMoney(r.costAmount, r.costCurrency, lang)
+                : "—",
+          },
+        ]
+      : []),
+    {
+      key: "actions",
+      header: dict.master.actions,
+      className: "w-12 text-end",
+      cell: (r) => (
+        <RowActions
+          dict={dict}
+          path="/tickets"
+          item={{ id: r.id, name: r.traveler.name, archivedAt: r.archivedAt }}
+          onEdit={() => setEditing(r)}
+          onChanged={query.refetch}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+          <p className="text-sm text-muted">{t.subtitle}</p>
+        </div>
+        <Button onClick={() => setEditing("new")}>{t.new}</Button>
+      </header>
+
+      <DataTable
+        columns={columns}
+        query={query}
+        getRowId={(r) => r.id}
+        dict={dict.table}
+        emptyTitle={t.empty}
+        toolbar={
+          <ArchivedFilter
+            dict={dict.master}
+            value={(query.filters.archived as "active" | "archived" | "all") ?? "active"}
+            onChange={(v) => query.setFilter("archived", v)}
+          />
+        }
+      />
+
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+        {editing !== null && (
+          <DialogContent
+            title={editing === "new" ? t.new : t.editTitle}
+            className="max-h-[90vh] max-w-2xl overflow-y-auto"
+          >
+            <TicketForm
+              key={editing === "new" ? "new" : editing.id}
+              dict={dict}
+              lang={lang}
+              ticket={editing === "new" ? null : editing}
+              onDone={() => {
+                setEditing(null);
+                query.refetch();
+              }}
+            />
+          </DialogContent>
+        )}
+      </Dialog>
+    </div>
+  );
+}
