@@ -119,6 +119,9 @@ function ensureBootstrapped() {
   void refreshSession();
 }
 
+/** For the live connection, which cannot send headers. */
+export const getAccessToken = () => accessToken;
+
 // ---------------------------------------------------------------------------------------------
 // Authenticated calls
 // ---------------------------------------------------------------------------------------------

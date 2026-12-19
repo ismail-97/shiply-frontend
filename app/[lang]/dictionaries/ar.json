@@ -414,7 +414,11 @@
     "RATE_REQUIRED": "أدخل سعر الصرف.",
     "OVERPAYMENT": "المبلغ أكبر من المتبقي.",
     "PAYMENT_NOT_FOUND": "هذه الدفعة لم تعد موجودة.",
-    "PAYMENT_ALREADY_VOIDED": "هذه الدفعة ملغاة بالفعل."
+    "PAYMENT_ALREADY_VOIDED": "هذه الدفعة ملغاة بالفعل.",
+    "ATTACHMENT_NOT_FOUND": "هذا الملف لم يعد متاحًا.",
+    "TOO_MANY_FILES": "لهذا السجل 50 ملفًا بالفعل. أزل بعضها أولًا.",
+    "UPLOAD_INCOMPLETE": "لم يكتمل الرفع. حاول مرة أخرى.",
+    "FILE_NOT_SHAREABLE": "يمكن مشاركة ملفات الشحنات فقط مع العميل."
   },
   "validation": {
     "required": "هذا الحقل مطلوب.",
@@ -605,5 +609,32 @@
     "itemCount": "{count} أسعار",
     "customerList": "قائمة الأسعار",
     "defaultOnly": "القائمة الافتراضية"
+  },
+  "files": {
+    "title": "الملفات",
+    "add": "إضافة ملفات",
+    "hint": "صور أو PDF، حتى 10 ميجابايت للملف.",
+    "none": "لا توجد ملفات بعد.",
+    "noneRemoved": "لا توجد ملفات محذوفة.",
+    "open": "فتح {name}",
+    "shared": "يراه العميل",
+    "remove": "إزالة",
+    "restore": "استعادة",
+    "showRemoved": "عرض المحذوفة",
+    "showCurrent": "العودة إلى الملفات",
+    "badType": "يمكن إضافة ملفات JPG أو PNG أو WebP أو PDF فقط.",
+    "badSize": "يجب ألا يكون الملف فارغًا أو أكبر من 10 ميجابايت.",
+    "uploadFailed": "لم يكتمل الرفع. حاول مرة أخرى."
+  },
+  "chat": {
+    "title": "محادثة الفريق",
+    "internal": "يراها فريقك فقط، ولا يراها العميل أبدًا.",
+    "empty": "لا توجد رسائل بعد.",
+    "placeholder": "اكتب رسالة",
+    "send": "إرسال",
+    "earlier": "عرض رسائل أقدم",
+    "typing": "{name} يكتب…",
+    "seenBy": "شاهدها {names}",
+    "unread": "{count} رسائل غير مقروءة"
   }
 }

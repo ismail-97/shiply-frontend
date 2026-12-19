@@ -1,5 +1,6 @@
 "use client";
 
+import { UnreadBadge } from "@/components/chat/unread-badge";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { ArchivedFilter } from "@/components/master/archived-filter";
@@ -8,6 +9,7 @@ import { formatKg } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
+import { useUnread } from "@/lib/chat/use-unread";
 import { flightLine } from "@/lib/shipments/format";
 import { BADGE_KEY, STATUSES } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
@@ -37,12 +39,19 @@ export function ShipmentsTable({
     search,
   });
 
+  const unread = useUnread(query.items.map((i) => i.id));
+
   const columns: Column<Shipment>[] = [
     {
       key: "number",
       header: t.number,
       sortKey: "number",
-      cell: (r) => <span className="font-medium">#{r.number}</span>,
+      cell: (r) => (
+        <span className="flex items-center gap-1.5 font-medium">
+          #{r.number}
+          <UnreadBadge count={unread[r.id]} label={dict.chat.unread} />
+        </span>
+      ),
     },
     {
       key: "customer",

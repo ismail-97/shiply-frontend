@@ -1,3 +1,4 @@
+import { Attachments } from "@/components/files/attachments";
 import { DetailList } from "@/components/ui/detail-list";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
 import type { Ticket, TravelDict } from "./types";
@@ -50,6 +51,7 @@ export function TicketDetails({
           </ul>
         </section>
       ))}
+      <Attachments dict={dict} lang={lang} targetType="ticket" targetId={ticket.id} />
     </div>
   );
 }

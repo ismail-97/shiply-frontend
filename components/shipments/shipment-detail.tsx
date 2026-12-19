@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { formatKg } from "@/components/travel/format";
+import { ShipmentChat } from "@/components/chat/shipment-chat";
+import { Attachments } from "@/components/files/attachments";
 import { Alert } from "@/components/ui/alert";
 import { PaymentBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { PriceSection } from "@/components/money/price-section";
 import { format } from "@/lib/i18n/format";
+import { useRealtime } from "@/lib/realtime";
 import { flightLine, formatWhen } from "@/lib/shipments/format";
 import { BADGE_KEY } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
@@ -39,6 +42,11 @@ export function ShipmentDetail({
     dict.errors,
     version,
   );
+
+  // Someone else changed this shipment.
+  useRealtime("shipment:changed", (e) => {
+    if (e.shipmentId === id) setVersion((v) => v + 1);
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -106,6 +114,10 @@ export function ShipmentDetail({
             version={version}
             onChanged={reload}
           />
+
+          <Attachments dict={dict} lang={lang} targetType="shipment" targetId={shipment.id} />
+
+          <ShipmentChat key={shipment.id} dict={dict} lang={lang} shipmentId={shipment.id} />
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <h2 className="mb-2 font-semibold">{t.history}</h2>

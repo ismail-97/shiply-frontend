@@ -15,6 +15,8 @@ async function ShipmentDetail({ params }: { params: Params }) {
     dict: {
       common: dict.common,
       errors: dict.errors,
+      files: dict.files,
+      chat: dict.chat,
       validation: dict.validation,
       table: dict.table,
       master: dict.master,

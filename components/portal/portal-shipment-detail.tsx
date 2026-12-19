@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalFiles } from "@/components/files/portal-files";
 import { QuoteCard } from "@/components/money/quote-card";
 import { ItemsList } from "@/components/shipments/items-list";
 import { Alert } from "@/components/ui/alert";
@@ -61,6 +62,8 @@ export function PortalShipmentDetail({
           <ItemsList dict={dict} lang={lang} items={shipment.items} totalKg={shipment.weightKg} />
 
           {quote && <QuoteCard dict={dict} lang={lang} quote={quote} />}
+
+          <PortalFiles dict={dict} lang={lang} shipmentId={id} />
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <h2 className="mb-2 font-semibold">{t.history}</h2>

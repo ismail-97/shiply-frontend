@@ -1,5 +1,6 @@
 "use client";
 
+import { Attachments } from "@/components/files/attachments";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -21,7 +22,7 @@ import { PhonesEditor, toPhonePayload, toPhoneRows, type PhoneRow } from "./phon
 import { RowActions } from "./row-actions";
 import { canEditMasterData, type Archivable, type MasterDict, type PhoneItem } from "./types";
 
-type Dict = MasterDict & Pick<Dictionary, "travelers">;
+type Dict = MasterDict & Pick<Dictionary, "travelers" | "files">;
 
 interface Traveler extends Archivable {
   idNote: string | null;
@@ -35,7 +36,7 @@ const schema = z.object({
   notes: z.string().trim().max(2000),
 });
 
-export function TravelersPage({ dict }: { dict: Dict }) {
+export function TravelersPage({ dict, lang }: { dict: Dict; lang: string }) {
   const t = dict.travelers;
   const session = useSession();
   const canEdit = session.status === "authenticated" && canEditMasterData(session.session.role);
@@ -99,13 +100,24 @@ export function TravelersPage({ dict }: { dict: Dict }) {
         query={query}
         rowTitle={(r) => r.name}
         renderDetail={(r) => (
-          <DetailList
-            items={[
-              { label: t.phone, value: <PhoneList phones={r.phones} /> },
-              { label: t.idNote, value: r.idNote },
-              { label: dict.master.notes, value: r.notes },
-            ]}
-          />
+          <div className="flex flex-col gap-4">
+            <DetailList
+              items={[
+                { label: t.phone, value: <PhoneList phones={r.phones} /> },
+                { label: t.idNote, value: r.idNote },
+                { label: dict.master.notes, value: r.notes },
+              ]}
+            />
+            {canEdit && (
+              <Attachments
+                key={r.id}
+                dict={dict}
+                lang={lang}
+                targetType="traveler"
+                targetId={r.id}
+              />
+            )}
+          </div>
         )}
         getRowId={(r) => r.id}
         dict={dict.table}

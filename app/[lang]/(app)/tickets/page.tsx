@@ -9,6 +9,7 @@ export default async function Page({ params }: PageProps<"/[lang]/tickets">) {
       dict={{
         common: dict.common,
         errors: dict.errors,
+        files: dict.files,
         validation: dict.validation,
         table: dict.table,
         master: dict.master,

@@ -1,4 +1,5 @@
 import { ArrowRight, Plane, UserRound, Weight } from "lucide-react";
+import { UnreadBadge } from "@/components/chat/unread-badge";
 import { formatKg } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
 import { CARD_TONE } from "@/lib/shipments/status";
@@ -12,12 +13,14 @@ export function ShipmentCard({
   dict,
   lang,
   shipment: s,
+  unread,
   onChanged,
   onOpen,
 }: {
   dict: ShipmentsDict;
   lang: string;
   shipment: Shipment;
+  unread?: number;
   onChanged: () => void;
   onOpen: (shipment: Shipment) => void;
 }) {
@@ -50,11 +53,10 @@ export function ShipmentCard({
         >
           {s.customer.name}
         </button>
-        <PaymentBadge
-          status={s.paymentStatus}
-          label={dict.payment[s.paymentStatus]}
-          className="shrink-0"
-        />
+        <span className="flex shrink-0 items-center gap-1">
+          <UnreadBadge count={unread} label={dict.chat.unread} />
+          <PaymentBadge status={s.paymentStatus} label={dict.payment[s.paymentStatus]} />
+        </span>
       </div>
 
       <div className={cn("flex flex-col gap-1 rounded-xl p-2 text-xs", tone.soft)}>

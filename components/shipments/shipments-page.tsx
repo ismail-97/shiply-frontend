@@ -1,11 +1,12 @@
 "use client";
 
 import { Columns3, Rows3, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/ui/drawer";
+import { useRealtime } from "@/lib/realtime";
 import { ShipmentDetail } from "./shipment-detail";
 import { ShipmentDialog } from "./shipment-dialog";
 import { ShipmentsBoard } from "./shipments-board";
@@ -30,6 +31,15 @@ export function ShipmentsPage({ dict, lang }: { dict: ShipmentsDict; lang: strin
     const timer = setTimeout(() => setSearch(q.trim()), 300);
     return () => clearTimeout(timer);
   }, [q]);
+
+  // Changes made by others move cards without a refresh; a burst of them reloads once.
+  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const reloadSoon = () => {
+    clearTimeout(pending.current);
+    pending.current = setTimeout(reload, 500);
+  };
+  useRealtime("shipment:changed", reloadSoon);
+  useRealtime("connect", reloadSoon);
 
   return (
     <div className="flex flex-col gap-3">

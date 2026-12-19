@@ -13,6 +13,7 @@ async function FlightDetail({ params }: { params: PageProps<"/[lang]/flights/[id
       dict={{
         common: dict.common,
         errors: dict.errors,
+        files: dict.files,
         validation: dict.validation,
         table: dict.table,
         master: dict.master,

@@ -5,6 +5,7 @@ import { useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLoadMore } from "@/hooks/use-load-more";
+import { useUnread } from "@/lib/chat/use-unread";
 import { BADGE_KEY, COLUMN_TONE } from "@/lib/shipments/status";
 import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,8 @@ export function BoardColumn({
     `/shipments?${params}`,
     version,
   );
+
+  const unread = useUnread(items.map((i) => i.id));
 
   function drop(e: DragEvent) {
     e.preventDefault();
@@ -95,6 +98,7 @@ export function BoardColumn({
             dict={dict}
             lang={lang}
             shipment={s}
+            unread={unread[s.id]}
             onChanged={onChanged}
             onOpen={onOpen}
           />

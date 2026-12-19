@@ -414,7 +414,11 @@
     "RATE_REQUIRED": "Döviz kurunu girin.",
     "OVERPAYMENT": "Tutar kalandan fazla.",
     "PAYMENT_NOT_FOUND": "Bu ödeme artık yok.",
-    "PAYMENT_ALREADY_VOIDED": "Bu ödeme zaten iptal edilmiş."
+    "PAYMENT_ALREADY_VOIDED": "Bu ödeme zaten iptal edilmiş.",
+    "ATTACHMENT_NOT_FOUND": "Bu dosya artık mevcut değil.",
+    "TOO_MANY_FILES": "Bu kayıtta zaten 50 dosya var. Önce bazılarını kaldırın.",
+    "UPLOAD_INCOMPLETE": "Yükleme tamamlanmadı. Tekrar deneyin.",
+    "FILE_NOT_SHAREABLE": "Yalnızca gönderi dosyaları müşteriyle paylaşılabilir."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -605,5 +609,32 @@
     "itemCount": "{count} fiyat",
     "customerList": "Fiyat listesi",
     "defaultOnly": "Varsayılan liste"
+  },
+  "files": {
+    "title": "Dosyalar",
+    "add": "Dosya ekle",
+    "hint": "Resim veya PDF, her biri en fazla 10 MB.",
+    "none": "Henüz dosya yok.",
+    "noneRemoved": "Kaldırılmış dosya yok.",
+    "open": "{name} dosyasını aç",
+    "shared": "Müşteri görebilir",
+    "remove": "Kaldır",
+    "restore": "Geri getir",
+    "showRemoved": "Kaldırılanları göster",
+    "showCurrent": "Dosyalara dön",
+    "badType": "Yalnızca JPG, PNG, WebP veya PDF dosyaları eklenebilir.",
+    "badSize": "Dosya boş veya 10 MB'tan büyük olmamalı.",
+    "uploadFailed": "Yükleme tamamlanmadı. Tekrar deneyin."
+  },
+  "chat": {
+    "title": "Ekip sohbeti",
+    "internal": "Bunu yalnızca ekibiniz görür, müşteri asla görmez.",
+    "empty": "Henüz mesaj yok.",
+    "placeholder": "Mesaj yazın",
+    "send": "Gönder",
+    "earlier": "Önceki mesajları göster",
+    "typing": "{name} yazıyor…",
+    "seenBy": "{names} gördü",
+    "unread": "{count} okunmamış mesaj"
   }
 }

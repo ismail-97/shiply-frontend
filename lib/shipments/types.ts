@@ -2,7 +2,7 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 import type { MasterDict } from "@/components/master/types";
 
 export type ShipmentsDict = MasterDict &
-  Pick<Dictionary, "shipments" | "status" | "payment" | "flights" | "money">;
+  Pick<Dictionary, "shipments" | "status" | "payment" | "flights" | "money" | "files" | "chat">;
 
 export type BackendStatus =
   "drafted" | "prepared" | "on_way" | "arrived" | "ready_to_deliver" | "delivered";

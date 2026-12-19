@@ -414,7 +414,11 @@
     "RATE_REQUIRED": "Enter the exchange rate.",
     "OVERPAYMENT": "That is more than the balance.",
     "PAYMENT_NOT_FOUND": "That payment no longer exists.",
-    "PAYMENT_ALREADY_VOIDED": "That payment is already voided."
+    "PAYMENT_ALREADY_VOIDED": "That payment is already voided.",
+    "ATTACHMENT_NOT_FOUND": "This file is no longer available.",
+    "TOO_MANY_FILES": "This record already has 50 files. Remove some first.",
+    "UPLOAD_INCOMPLETE": "The upload didn't finish. Try again.",
+    "FILE_NOT_SHAREABLE": "Only shipment files can be shared with the customer."
   },
   "validation": {
     "required": "This field is required.",
@@ -605,5 +609,32 @@
     "itemCount": "{count} prices",
     "customerList": "Price list",
     "defaultOnly": "Default list"
+  },
+  "files": {
+    "title": "Files",
+    "add": "Add files",
+    "hint": "Images or PDF, up to 10 MB each.",
+    "none": "No files yet.",
+    "noneRemoved": "No removed files.",
+    "open": "Open {name}",
+    "shared": "Customer can see",
+    "remove": "Remove",
+    "restore": "Restore",
+    "showRemoved": "Show removed",
+    "showCurrent": "Back to files",
+    "badType": "Only JPG, PNG, WebP or PDF files can be added.",
+    "badSize": "The file must not be empty or larger than 10 MB.",
+    "uploadFailed": "The upload didn't finish. Try again."
+  },
+  "chat": {
+    "title": "Team chat",
+    "internal": "Only your team sees this. The customer never does.",
+    "empty": "No messages yet.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "earlier": "Show earlier messages",
+    "typing": "{name} is typing…",
+    "seenBy": "Seen by {names}",
+    "unread": "{count} unread messages"
   }
 }

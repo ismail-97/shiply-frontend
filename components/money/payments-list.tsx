@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Attachments } from "@/components/files/attachments";
 import { formatMoney } from "@/components/travel/format";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function PaymentsList({
 }) {
   const t = dict.money;
   const [voiding, setVoiding] = useState<Payment | null>(null);
+  const [filesOf, setFilesOf] = useState<Payment | null>(null);
   const { data, error } = useApiResource<Paginated<Payment>>(
     `/payments?shipmentId=${shipmentId}&limit=100`,
     dict.errors,
@@ -65,14 +67,30 @@ export function PaymentsList({
                 </p>
               )}
             </div>
-            {!p.voided && (
-              <Button size="sm" variant="outline" onClick={() => setVoiding(p)}>
-                {t.void}
+            <div className="flex shrink-0 gap-2">
+              <Button size="sm" variant="ghost" onClick={() => setFilesOf(p)}>
+                {dict.files.title}
               </Button>
-            )}
+              {!p.voided && (
+                <Button size="sm" variant="outline" onClick={() => setVoiding(p)}>
+                  {t.void}
+                </Button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
+
+      <Dialog open={filesOf !== null} onOpenChange={(o) => !o && setFilesOf(null)}>
+        {filesOf && (
+          <DialogContent
+            title={money(filesOf.amount, filesOf.currency)}
+            className="max-h-[90vh] max-w-lg overflow-y-auto"
+          >
+            <Attachments dict={dict} lang={lang} targetType="payment" targetId={filesOf.id} />
+          </DialogContent>
+        )}
+      </Dialog>
 
       <Dialog open={voiding !== null} onOpenChange={(o) => !o && setVoiding(null)}>
         {voiding && (
