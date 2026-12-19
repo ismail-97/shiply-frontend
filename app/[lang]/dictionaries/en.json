@@ -113,10 +113,8 @@
   "roles": {
     "owner": "Owner",
     "admin": "Admin",
-    "dispatcher": "Dispatcher",
-    "warehouse": "Warehouse",
-    "courier": "Courier",
-    "viewer": "Viewer"
+    "editor": "Editor",
+    "customer": "Customer"
   },
   "nav": {
     "dashboard": "Dashboard",

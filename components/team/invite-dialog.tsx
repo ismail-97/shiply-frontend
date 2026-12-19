@@ -31,7 +31,7 @@ export function InviteDialog({
   const roles = grantableRoles(actorRole);
   const form = useZodForm(schema, {
     email: "",
-    role: roles.includes("dispatcher") ? "dispatcher" : roles[0],
+    role: roles.includes("editor") ? "editor" : roles[0],
   });
   const errors = translateFieldErrors(form.errors, dict.validation);
 

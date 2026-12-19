@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { RemoveDialog, RoleDialog } from "./member-dialogs";
 import { canManage, type Member, type TeamDict } from "./types";
 
-const ROLE_FILTERS = ["owner", "admin", "dispatcher", "warehouse", "courier", "viewer"] as const;
+const ROLE_FILTERS = ["owner", "admin", "editor", "customer"] as const;
 
 export function MembersTable({
   dict,
@@ -120,9 +120,11 @@ export function MembersTable({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setRoleFor(m)}>
-                {t.actions.changeRole}
-              </DropdownMenuItem>
+              {m.role !== "customer" && (
+                <DropdownMenuItem onSelect={() => setRoleFor(m)}>
+                  {t.actions.changeRole}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onSelect={() => void setStatus(m, m.status === "active" ? "suspended" : "active")}
               >

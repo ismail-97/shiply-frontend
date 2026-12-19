@@ -113,10 +113,8 @@
   "roles": {
     "owner": "مالك",
     "admin": "مسؤول",
-    "dispatcher": "منسّق الشحن",
-    "warehouse": "المستودع",
-    "courier": "مندوب التوصيل",
-    "viewer": "مشاهد"
+    "editor": "محرر",
+    "customer": "عميل"
   },
   "nav": {
     "dashboard": "لوحة التحكم",

@@ -5,8 +5,8 @@ export type TeamDict = Pick<
   "common" | "errors" | "validation" | "table" | "roles" | "team"
 >;
 
-export type Role = "owner" | "admin" | "dispatcher" | "warehouse" | "courier" | "viewer";
-export const INVITABLE_ROLES = ["admin", "dispatcher", "warehouse", "courier", "viewer"] as const;
+export type Role = "owner" | "admin" | "editor" | "customer";
+export const INVITABLE_ROLES = ["admin", "editor"] as const;
 export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 
 export interface Member {
