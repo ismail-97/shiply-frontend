@@ -418,7 +418,8 @@
     "ATTACHMENT_NOT_FOUND": "هذا الملف لم يعد متاحًا.",
     "TOO_MANY_FILES": "لهذا السجل 50 ملفًا بالفعل. أزل بعضها أولًا.",
     "UPLOAD_INCOMPLETE": "لم يكتمل الرفع. حاول مرة أخرى.",
-    "FILE_NOT_SHAREABLE": "يمكن مشاركة ملفات الشحنات فقط مع العميل."
+    "FILE_NOT_SHAREABLE": "يمكن مشاركة ملفات الشحنات فقط مع العميل.",
+    "COST_NOT_FOUND": "هذه التكلفة لم تعد متاحة."
   },
   "validation": {
     "required": "هذا الحقل مطلوب.",
@@ -581,7 +582,12 @@
     "settled": "المسدد",
     "state": "الحالة",
     "valid": "محتسبة",
-    "isVoided": "ملغاة"
+    "isVoided": "ملغاة",
+    "costs": "تكاليف أخرى",
+    "addCost": "إضافة تكلفة",
+    "costLabel": "فيمَ أُنفقت؟",
+    "noCosts": "لا توجد تكاليف أخرى.",
+    "removeCost": "إزالة"
   },
   "pricing": {
     "title": "قوائم الأسعار",
@@ -636,5 +642,34 @@
     "typing": "{name} يكتب…",
     "seenBy": "شاهدها {names}",
     "unread": "{count} رسائل غير مقروءة"
+  },
+  "reports": {
+    "title": "التقارير",
+    "subtitle": "ربح رحلاتك بعملة شركتك.",
+    "months": "حسب الشهر",
+    "trips": "حسب الرحلة",
+    "month": "الشهر",
+    "trip": "الرحلة",
+    "revenue": "الإيراد",
+    "collected": "المحصّل",
+    "ticketShare": "حصتك من التذكرة",
+    "otherCosts": "تكاليف أخرى",
+    "profit": "الربح",
+    "shipments": "الشحنات",
+    "noShipments": "لا توجد شحنات في هذه الرحلة.",
+    "collectedShort": "المحصّل {amount}",
+    "awaiting": "بلا فاتورة بعد: {count}",
+    "tripCount": "الرحلات: {count}",
+    "leftOut": "مستبعدة لنقص البيانات: {count}",
+    "invoiced": "الفاتورة {total}، المدفوع {paid}",
+    "estimate": "تقديري {total}",
+    "notCounted": "لا تُحتسب التقديرات قبل أول دفعة.",
+    "emptyTrips": "لا توجد رحلات في التقرير.",
+    "emptyMonths": "لا يوجد ما يُعرض بعد.",
+    "missing": {
+      "NO_COST": "تكلفة التذكرة غير مسجّلة.",
+      "NO_SHARE": "حصتك من التذكرة غير مسجّلة.",
+      "NO_RATE": "سعر صرف مفقود."
+    }
   }
 }

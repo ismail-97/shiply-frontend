@@ -418,7 +418,8 @@
     "ATTACHMENT_NOT_FOUND": "Bu dosya artık mevcut değil.",
     "TOO_MANY_FILES": "Bu kayıtta zaten 50 dosya var. Önce bazılarını kaldırın.",
     "UPLOAD_INCOMPLETE": "Yükleme tamamlanmadı. Tekrar deneyin.",
-    "FILE_NOT_SHAREABLE": "Yalnızca gönderi dosyaları müşteriyle paylaşılabilir."
+    "FILE_NOT_SHAREABLE": "Yalnızca gönderi dosyaları müşteriyle paylaşılabilir.",
+    "COST_NOT_FOUND": "Bu masraf artık mevcut değil."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -581,7 +582,12 @@
     "settled": "Mahsup",
     "state": "Durum",
     "valid": "Geçerli",
-    "isVoided": "İptal"
+    "isVoided": "İptal",
+    "costs": "Diğer masraflar",
+    "addCost": "Masraf ekle",
+    "costLabel": "Ne için harcandı?",
+    "noCosts": "Başka masraf yok.",
+    "removeCost": "Kaldır"
   },
   "pricing": {
     "title": "Fiyat listeleri",
@@ -636,5 +642,34 @@
     "typing": "{name} yazıyor…",
     "seenBy": "{names} gördü",
     "unread": "{count} okunmamış mesaj"
+  },
+  "reports": {
+    "title": "Raporlar",
+    "subtitle": "Seferlerinizin kârı, şirket para biriminizle.",
+    "months": "Aylık",
+    "trips": "Sefer bazında",
+    "month": "Ay",
+    "trip": "Sefer",
+    "revenue": "Gelir",
+    "collected": "Tahsil edilen",
+    "ticketShare": "Bilet payı",
+    "otherCosts": "Diğer masraflar",
+    "profit": "Kâr",
+    "shipments": "Gönderiler",
+    "noShipments": "Bu seferde gönderi yok.",
+    "collectedShort": "{amount} tahsil edildi",
+    "awaiting": "Henüz faturasız: {count}",
+    "tripCount": "Sefer: {count}",
+    "leftOut": "Eksik olduğu için dışarıda: {count}",
+    "invoiced": "Fatura {total}, ödenen {paid}",
+    "estimate": "Tahmini {total}",
+    "notCounted": "Tahminler ilk ödemeye kadar hesaba katılmaz.",
+    "emptyTrips": "Raporlanacak sefer yok.",
+    "emptyMonths": "Henüz raporlanacak bir şey yok.",
+    "missing": {
+      "NO_COST": "Bilet ücreti eksik.",
+      "NO_SHARE": "Bilet payınız eksik.",
+      "NO_RATE": "Döviz kuru eksik."
+    }
   }
 }

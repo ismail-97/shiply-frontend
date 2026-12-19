@@ -418,7 +418,8 @@
     "ATTACHMENT_NOT_FOUND": "This file is no longer available.",
     "TOO_MANY_FILES": "This record already has 50 files. Remove some first.",
     "UPLOAD_INCOMPLETE": "The upload didn't finish. Try again.",
-    "FILE_NOT_SHAREABLE": "Only shipment files can be shared with the customer."
+    "FILE_NOT_SHAREABLE": "Only shipment files can be shared with the customer.",
+    "COST_NOT_FOUND": "This cost is no longer available."
   },
   "validation": {
     "required": "This field is required.",
@@ -581,7 +582,12 @@
     "settled": "Settled",
     "state": "State",
     "valid": "Counted",
-    "isVoided": "Voided"
+    "isVoided": "Voided",
+    "costs": "Other costs",
+    "addCost": "Add cost",
+    "costLabel": "What was it for?",
+    "noCosts": "No other costs.",
+    "removeCost": "Remove"
   },
   "pricing": {
     "title": "Price lists",
@@ -636,5 +642,34 @@
     "typing": "{name} is typing…",
     "seenBy": "Seen by {names}",
     "unread": "{count} unread messages"
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Profit on your trips, in your company currency.",
+    "months": "By month",
+    "trips": "By trip",
+    "month": "Month",
+    "trip": "Trip",
+    "revenue": "Revenue",
+    "collected": "Collected",
+    "ticketShare": "Ticket share",
+    "otherCosts": "Other costs",
+    "profit": "Profit",
+    "shipments": "Shipments",
+    "noShipments": "No shipments on this trip.",
+    "collectedShort": "{amount} collected",
+    "awaiting": "{count} not invoiced yet",
+    "tripCount": "Trips: {count}",
+    "leftOut": "Left out, incomplete: {count}",
+    "invoiced": "Invoice {total}, paid {paid}",
+    "estimate": "Estimate {total}",
+    "notCounted": "Estimates are not counted until a first payment.",
+    "emptyTrips": "No trips to report.",
+    "emptyMonths": "Nothing to report yet.",
+    "missing": {
+      "NO_COST": "Ticket cost is missing.",
+      "NO_SHARE": "Your share of the ticket is missing.",
+      "NO_RATE": "An exchange rate is missing."
+    }
   }
 }

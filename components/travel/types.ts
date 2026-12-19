@@ -1,7 +1,7 @@
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import type { MasterDict } from "@/components/master/types";
 
-export type TravelDict = MasterDict & Pick<Dictionary, "flights" | "tickets" | "files">;
+export type TravelDict = MasterDict & Pick<Dictionary, "flights" | "tickets" | "files" | "money">;
 
 export interface Flight {
   id: string;
@@ -61,6 +61,7 @@ export interface Ticket {
   costAmount?: number | null;
   costCurrency?: string | null;
   paidShareAmount?: number | null;
+  costRate?: { from: string; to: string; rate: number } | null;
   legs: Leg[];
   archivedAt: string | null;
 }

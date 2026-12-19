@@ -2,11 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { RateField, toRate, type RateValue } from "@/components/money/rate-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { authedApi, useSession } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import type { Paginated } from "@/lib/pagination";
@@ -47,6 +49,18 @@ export function TicketForm({
       ? String(ticket.paidShareAmount / minorFactor(ticket.costCurrency ?? "EGP"))
       : "",
   );
+  const { data: settings } = useApiResource<{ baseCurrency: string }>("/settings", dict.errors);
+  const base = settings?.baseCurrency;
+  const [rates, setRates] = useState<Record<string, RateValue>>(() => {
+    const saved = ticket?.costRate;
+    if (!saved || !ticket.costCurrency) return {};
+    const other = saved.from === ticket.costCurrency ? saved.to : saved.from;
+    const value = { from: saved.from, to: saved.to, value: String(saved.rate) };
+    return { [`${ticket.costCurrency}:${other}`]: value };
+  });
+  // A cost in another currency needs a confirmed rate to the company's.
+  const foreign = money && cost !== "" && base !== undefined && currency !== base;
+  const pair = `${currency}:${base}`;
   const [legs, setLegs] = useState(() => (ticket ? toLegRows(ticket.legs, lang) : [emptyLeg()]));
   const [types, setTypes] = useState<BagType[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +79,8 @@ export function TicketForm({
     if (legs.some((l) => !l.bags.every(isValidBag))) return setError(t.invalidBags);
     if (money && share !== "" && (cost === "" || Number(share) > Number(cost)))
       return setError(dict.errors.INVALID_PAID_SHARE);
+    const rate = foreign ? toRate(rates[pair]) : null;
+    if (foreign && !rate) return setError(dict.errors.RATE_REQUIRED);
 
     const body = {
       travelerId: traveler.id,
@@ -75,6 +91,7 @@ export function TicketForm({
         costAmount: cost === "" ? null : Math.round(Number(cost) * minorFactor(currency)),
         costCurrency: cost === "" ? null : currency,
         paidShareAmount: share === "" ? null : Math.round(Number(share) * minorFactor(currency)),
+        costRate: rate,
       }),
       legs: legs.map((l) => ({
         ...(l.id && { id: l.id }),
@@ -170,6 +187,17 @@ export function TicketForm({
             onChange={(e) => setShare(e.target.value)}
           />
         </div>
+      )}
+      {foreign && (
+        <RateField
+          key={pair}
+          dict={dict}
+          pairKey={pair}
+          from={currency}
+          to={base}
+          value={rates[pair]}
+          setRates={setRates}
+        />
       )}
       <Field label={dict.master.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
 

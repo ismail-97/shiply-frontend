@@ -1,3 +1,4 @@
+import { TicketCosts } from "@/components/money/ticket-costs";
 import { Attachments } from "@/components/files/attachments";
 import { DetailList } from "@/components/ui/detail-list";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
@@ -51,6 +52,10 @@ export function TicketDetails({
           </ul>
         </section>
       ))}
+      {/* Money fields are only sent to roles that may see them. */}
+      {ticket.costAmount !== undefined && (
+        <TicketCosts key={ticket.id} dict={dict} lang={lang} ticketId={ticket.id} />
+      )}
       <Attachments dict={dict} lang={lang} targetType="ticket" targetId={ticket.id} />
     </div>
   );
