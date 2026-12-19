@@ -15,7 +15,8 @@ interface Props<T extends { id: string }> {
   searchLabel: string;
   placeholder: string;
   toLabel: (item: T) => string;
-  onChange: (id: string, label: string) => void;
+  /** `item` is missing when the current value is re-picked outside the search results. */
+  onChange: (id: string, label: string, item?: T) => void;
 }
 
 /** A select over a paginated endpoint: type to narrow, the server returns the first 20 matches. */
@@ -57,7 +58,11 @@ export function RemoteSelect<T extends { id: string }>({
         label={label}
         value={value}
         onChange={(e) =>
-          onChange(e.target.value, options.find((o) => o.id === e.target.value)?.label ?? "")
+          onChange(
+            e.target.value,
+            options.find((o) => o.id === e.target.value)?.label ?? "",
+            items.find((i) => i.id === e.target.value),
+          )
         }
       >
         <option value="">{placeholder}</option>

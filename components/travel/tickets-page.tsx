@@ -10,6 +10,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { useSession } from "@/lib/auth/session";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
+import { TicketDetails } from "./ticket-details";
 import { TicketForm } from "./ticket-form";
 import { canSeeMoney, type Ticket, type TravelDict } from "./types";
 
@@ -93,6 +94,8 @@ export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
       <DataTable
         columns={columns}
         query={query}
+        rowTitle={(r) => r.traveler.name}
+        renderDetail={(r) => <TicketDetails dict={dict} lang={lang} ticket={r} />}
         getRowId={(r) => r.id}
         dict={dict.table}
         emptyTitle={t.empty}

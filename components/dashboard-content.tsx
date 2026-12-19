@@ -1,12 +1,28 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { useSession } from "@/lib/auth/session";
 import { format } from "@/lib/i18n/format";
 
-export function DashboardContent({ dict }: { dict: Pick<Dictionary, "dashboard" | "roles"> }) {
+export function DashboardContent({
+  dict,
+  lang,
+}: {
+  dict: Pick<Dictionary, "dashboard" | "roles">;
+  lang: string;
+}) {
   const state = useSession();
-  if (state.status !== "authenticated") return null; // AuthGuard already handled loading / anonymous
+  const router = useRouter();
+  const customer = state.status === "authenticated" && state.session.role === "customer";
+
+  // The portal starts at the customer's shipments; the dashboard is for staff.
+  useEffect(() => {
+    if (customer) router.replace(`/${lang}/shipments`);
+  }, [customer, lang, router]);
+
+  if (state.status !== "authenticated" || customer) return null; // AuthGuard already handled loading / anonymous
   const { user, tenant, role } = state.session;
 
   return (

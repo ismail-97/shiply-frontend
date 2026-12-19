@@ -139,7 +139,9 @@
     "signedInAs": "Signed in as",
     "account": "Account",
     "switchCompany": "Switch company",
-    "companies": "Companies"
+    "companies": "Companies",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "table": {
     "search": "Search",
@@ -152,7 +154,8 @@
     "next": "Next",
     "pageOf": "Page {page} of {total}",
     "showing": "{from}–{to} of {total}",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "close": "Close"
   },
   "status": {
     "drafted": "Drafted",
@@ -395,7 +398,14 @@
     "LEG_NOT_FOUND": "That flight leg no longer exists. Reload and try again.",
     "INVALID_TICKET_COST": "Enter both a cost and a currency.",
     "MONEY_NOT_ALLOWED": "You don’t have permission to change ticket costs.",
-    "INVALID_PAID_SHARE": "Our share needs a ticket cost and can’t be more than it."
+    "INVALID_PAID_SHARE": "Our share needs a ticket cost and can’t be more than it.",
+    "SHIPMENT_NOT_FOUND": "That shipment no longer exists.",
+    "ADDRESS_NOT_FOUND": "That address no longer exists. Choose another.",
+    "PHONE_NOT_FOUND": "That phone number no longer exists. Choose another.",
+    "FLIGHT_HAS_SHIPMENTS": "Move or archive the shipments on this flight first.",
+    "TICKET_HAS_SHIPMENTS": "Move or archive the shipments on this ticket first.",
+    "LEG_HAS_SHIPMENTS": "This flight has shipments on it, archived ones included. Move them first.",
+    "CUSTOMER_ALREADY_ON_FLIGHT": "This customer already has a shipment on this flight."
   },
   "validation": {
     "required": "This field is required.",
@@ -436,7 +446,8 @@
     "upcoming": "Upcoming",
     "past": "Past",
     "back": "All flights",
-    "noTravelers": "No travelers on this flight yet."
+    "noTravelers": "No travelers on this flight yet.",
+    "loaded": "Loaded"
   },
   "tickets": {
     "title": "Tickets",
@@ -465,5 +476,49 @@
     "paidShare": "Amount we pay",
     "incomplete": "Choose a traveler and a flight for every leg.",
     "invalidBags": "Check the baggage: our pieces can’t exceed the total, and the empty weight must be below the max."
+  },
+  "shipments": {
+    "title": "Shipments",
+    "subtitle": "Customer goods and the flight each one is travelling on.",
+    "new": "New shipment",
+    "editTitle": "Edit shipment",
+    "empty": "No shipments yet.",
+    "number": "Number",
+    "customer": "Customer",
+    "chooseCustomer": "Choose a customer",
+    "flight": "Flight",
+    "chooseFlight": "Choose a flight and traveler",
+    "weight": "Weight",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "payment": "Payment",
+    "view": "View",
+    "board": "Board",
+    "table": "Table",
+    "showMore": "Show more",
+    "items": "Items",
+    "addItem": "Add item",
+    "noItems": "No items yet.",
+    "category": "Category",
+    "chooseCategory": "Choose a category",
+    "description": "Description",
+    "quantity": "Quantity",
+    "weightKg": "Weight (kg)",
+    "delivery": "Delivery",
+    "address": "Delivery address",
+    "noAddress": "No address",
+    "phone": "Delivery phone",
+    "noPhone": "No phone",
+    "load": "Loaded on this leg: {load} of {capacity}",
+    "overbooked": "This leg is over capacity by {over}.",
+    "history": "Status history",
+    "back": "All shipments",
+    "incomplete": "Choose a customer and a flight.",
+    "invalidItems": "Each item needs a category, a quantity and a weight.",
+    "myTitle": "My shipments",
+    "mySubtitle": "Where your goods are and what is still to be paid.",
+    "myFlightsSubtitle": "Upcoming flights, and past ones that carried your goods.",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right"
   }
 }

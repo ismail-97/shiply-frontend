@@ -1,0 +1,112 @@
+"use client";
+
+import { Package } from "lucide-react";
+import { useState, type DragEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useLoadMore } from "@/hooks/use-load-more";
+import { BADGE_KEY, COLUMN_TONE } from "@/lib/shipments/status";
+import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { cn } from "@/lib/utils";
+import { DRAG_TYPE, ShipmentCard } from "./shipment-card";
+
+export function BoardColumn({
+  dict,
+  lang,
+  status,
+  search,
+  version,
+  onChanged,
+  onMove,
+  onOpen,
+}: {
+  dict: ShipmentsDict;
+  lang: string;
+  status: BackendStatus;
+  search: string;
+  version: number;
+  onChanged: () => void;
+  onMove: (id: string, status: BackendStatus) => void;
+  onOpen: (shipment: Shipment) => void;
+}) {
+  const [over, setOver] = useState(false);
+  const label = dict.status[BADGE_KEY[status]];
+  const tone = COLUMN_TONE[status];
+
+  const params = new URLSearchParams({ status, sort: "created", order: "desc" });
+  if (search) params.set("q", search);
+  const { items, total, failed, hasMore, showMore } = useLoadMore<Shipment>(
+    `/shipments?${params}`,
+    version,
+  );
+
+  function drop(e: DragEvent) {
+    e.preventDefault();
+    setOver(false);
+    const data = e.dataTransfer.getData(DRAG_TYPE);
+    if (!data) return;
+    const { id, from } = JSON.parse(data) as { id: string; from: BackendStatus };
+    if (from !== status) onMove(id, status);
+  }
+
+  return (
+    <section
+      aria-label={label}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={drop}
+      className={cn(
+        "flex h-[calc(100dvh-131px)] min-h-96 w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-line",
+        tone.surface,
+        over && "border-accent ring-2 ring-accent/30",
+      )}
+    >
+      <div aria-hidden className={cn("h-1 shrink-0", tone.bar)} />
+      <h2 className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold">
+        <span className="truncate">{label}</span>
+        <span className="rounded-full bg-background px-2 py-0.5 text-xs font-medium text-muted tabular-nums shadow-sm">
+          {total ?? "…"}
+        </span>
+      </h2>
+      {failed && <p className="px-3 pb-2 text-xs text-danger">{dict.table.loadError}</p>}
+      <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2 [scrollbar-width:thin]">
+        {total === null &&
+          !failed &&
+          Array.from({ length: 8 }, (_, i) => (
+            <li key={i}>
+              <Skeleton className="h-44 w-full rounded-2xl" />
+            </li>
+          ))}
+        {total === 0 && (
+          <li
+            aria-hidden
+            className="grid flex-1 place-items-center rounded-xl border-2 border-dashed border-line"
+          >
+            <Package className="size-7 text-muted/50" />
+          </li>
+        )}
+        {items.map((s) => (
+          <ShipmentCard
+            key={s.id}
+            dict={dict}
+            lang={lang}
+            shipment={s}
+            onChanged={onChanged}
+            onOpen={onOpen}
+          />
+        ))}
+        {hasMore && (
+          <li>
+            <Button variant="ghost" size="sm" className="w-full" onClick={showMore}>
+              {dict.shipments.showMore}
+            </Button>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}

@@ -14,6 +14,8 @@ import { Field } from "@/components/ui/field";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { useZodForm } from "@/hooks/use-zod-form";
 import { authedApi, useSession } from "@/lib/auth/session";
+import { DetailList } from "@/components/ui/detail-list";
+import { PhoneList } from "./contact-details";
 import { ArchivedFilter } from "./archived-filter";
 import { PhonesEditor, toPhonePayload, toPhoneRows, type PhoneRow } from "./phones-editor";
 import { RowActions } from "./row-actions";
@@ -95,6 +97,16 @@ export function TravelersPage({ dict }: { dict: Dict }) {
       <DataTable
         columns={columns}
         query={query}
+        rowTitle={(r) => r.name}
+        renderDetail={(r) => (
+          <DetailList
+            items={[
+              { label: t.phone, value: <PhoneList phones={r.phones} /> },
+              { label: t.idNote, value: r.idNote },
+              { label: dict.master.notes, value: r.notes },
+            ]}
+          />
+        )}
         getRowId={(r) => r.id}
         dict={dict.table}
         emptyTitle={t.empty}

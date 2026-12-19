@@ -96,6 +96,7 @@ export function InvitationsTable({
     <DataTable
       columns={columns}
       query={query}
+      rowTitle={(i) => i.email}
       getRowId={(i) => i.id}
       dict={dict.table}
       emptyTitle={t.emptyInvitations}

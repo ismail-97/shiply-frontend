@@ -21,6 +21,7 @@ export interface Flight {
   piecesTotal: number;
   piecesMine: number;
   capacityKg: number;
+  loadKg: number;
   archivedAt: string | null;
 }
 
@@ -47,6 +48,7 @@ export interface Leg {
     archived: boolean;
   };
   capacityKg: number;
+  loadKg: number;
   baggage: Baggage[];
 }
 

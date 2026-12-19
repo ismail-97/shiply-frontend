@@ -13,6 +13,10 @@ interface Options {
   pageSize?: number;
   initialSort?: { sort: string; order: SortOrder };
   initialFilters?: Filters;
+  /** Change it to reload after something outside the list changed. */
+  refreshKey?: number;
+  /** A search term owned (and debounced) by the caller, replacing the built-in one. */
+  search?: string;
 }
 
 interface Result<T> {
@@ -31,6 +35,8 @@ export function usePaginatedQuery<T>({
   pageSize = 20,
   initialSort,
   initialFilters = {},
+  refreshKey = 0,
+  search: external,
 }: Options) {
   const session = useSession();
   const tenantId = session.status === "authenticated" ? session.session.tenant.id : null;
@@ -49,15 +55,23 @@ export function usePaginatedQuery<T>({
     return () => clearTimeout(t);
   }, [q]);
 
+  // A new term starts again from the first page.
+  const [seen, setSeen] = useState(external);
+  if (seen !== external) {
+    setSeen(external);
+    setPage(1);
+  }
+  const term = external ?? search;
+
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  if (search) params.set("q", search);
+  if (term) params.set("q", term);
   if (sort) {
     params.set("sort", sort.sort);
     params.set("order", sort.order);
   }
   for (const [k, v] of Object.entries(filters)) if (v) params.set(k, v);
   const query = params.toString();
-  const key = `${tenantId}|${path}|${query}|${nonce}`;
+  const key = `${tenantId}|${path}|${query}|${nonce}|${refreshKey}`;
 
   useEffect(() => {
     if (!tenantId) return;
@@ -105,7 +119,7 @@ export function usePaginatedQuery<T>({
     error: result.key === key ? result.error : undefined,
     page,
     limit,
-    q,
+    q: external ?? q,
     sort,
     filters,
     setPage,

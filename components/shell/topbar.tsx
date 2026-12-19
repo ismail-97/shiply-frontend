@@ -14,7 +14,7 @@ import { UserMenu } from "./user-menu";
 export function Topbar({ lang, dict }: { lang: Locale; dict: ShellDict }) {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-background px-4 py-2.5 sm:px-6">
+    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-background px-3 py-1.5">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
           <Button

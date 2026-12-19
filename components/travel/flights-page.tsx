@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
+import { FlightDetail } from "./flight-detail";
 import { FlightForm } from "./flight-form";
 import { formatFlightTime, formatKg } from "./format";
 import type { Flight, TravelDict } from "./types";
@@ -29,10 +29,10 @@ export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
       header: t.flight,
       sortKey: "number",
       cell: (f) => (
-        <Link href={`/${lang}/flights/${f.id}`} className="font-medium hover:underline">
+        <span className="font-medium">
           <span dir="ltr">{f.flightNumber}</span>
           <span className="block text-xs font-normal text-muted">{f.airline.name}</span>
-        </Link>
+        </span>
       ),
     },
     { key: "route", header: t.route, cell: (f) => `${f.originCity} → ${f.destinationCity}` },
@@ -73,6 +73,8 @@ export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
       <DataTable
         columns={columns}
         query={query}
+        rowTitle={(f) => `${f.flightNumber} · ${f.originCity} → ${f.destinationCity}`}
+        renderDetail={(f) => <FlightDetail key={f.id} dict={dict} lang={lang} id={f.id} />}
         getRowId={(f) => f.id}
         dict={dict.table}
         emptyTitle={t.empty}

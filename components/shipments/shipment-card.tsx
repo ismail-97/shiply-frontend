@@ -1,0 +1,97 @@
+import { ArrowRight, Plane, UserRound, Weight } from "lucide-react";
+import { formatKg } from "@/components/travel/format";
+import { PaymentBadge } from "@/components/ui/badge";
+import { CARD_TONE } from "@/lib/shipments/status";
+import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { cn } from "@/lib/utils";
+import { StatusSelect } from "./status-select";
+
+export const DRAG_TYPE = "application/x-shipment";
+
+export function ShipmentCard({
+  dict,
+  lang,
+  shipment: s,
+  onChanged,
+  onOpen,
+}: {
+  dict: ShipmentsDict;
+  lang: string;
+  shipment: Shipment;
+  onChanged: () => void;
+  onOpen: (shipment: Shipment) => void;
+}) {
+  const { flight } = s.leg;
+  const tone = CARD_TONE[s.status];
+  const date = new Intl.DateTimeFormat(lang, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${flight.departsAt}Z`));
+
+  return (
+    <li
+      draggable
+      onDragStart={(e) =>
+        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify({ id: s.id, from: s.status }))
+      }
+      // The button inside is the keyboard way in; this makes the whole card clickable.
+      onClick={(e) => !(e.target as HTMLElement).closest("select, button") && onOpen(s)}
+      className="group relative flex shrink-0 cursor-grab flex-col gap-2.5 overflow-hidden rounded-2xl border border-line bg-background p-3 ps-4 text-sm shadow-sm hover:shadow-lg active:cursor-grabbing motion-safe:transition motion-safe:hover:-translate-y-0.5"
+    >
+      <span aria-hidden className={cn("absolute inset-y-0 start-0 w-1", tone.bar)} />
+
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => onOpen(s)}
+          className="min-w-0 truncate rounded text-start font-semibold group-hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {s.customer.name}
+        </button>
+        <PaymentBadge
+          status={s.paymentStatus}
+          label={dict.payment[s.paymentStatus]}
+          className="shrink-0"
+        />
+      </div>
+
+      <div className={cn("flex flex-col gap-1 rounded-xl p-2 text-xs", tone.soft)}>
+        <p className="flex min-w-0 items-center gap-1.5 font-bold">
+          <span className="truncate">{flight.originCity}</span>
+          <ArrowRight aria-hidden className="size-3.5 shrink-0 opacity-60 rtl:-scale-x-100" />
+          <span className="truncate">{flight.destinationCity}</span>
+        </p>
+        <p className="flex items-center justify-between gap-2 opacity-80">
+          <span className="flex items-center gap-1 font-medium">
+            <Plane aria-hidden className="size-3" />
+            <span dir="ltr">{flight.flightNumber}</span>
+          </span>
+          <span className="whitespace-nowrap">{date}</span>
+        </p>
+      </div>
+
+      <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
+        <UserRound aria-hidden className="size-3.5 shrink-0" />
+        <span className="truncate capitalize">{s.leg.travelerName}</span>
+      </p>
+
+      <div className="flex items-center justify-between gap-2 border-t border-line pt-2">
+        <span className="flex items-center gap-1 text-xs font-semibold whitespace-nowrap">
+          <Weight aria-hidden className="size-3.5 text-muted" />
+          {formatKg(s.weightKg, lang)}
+        </span>
+        {/* The keyboard and touch way to do what dragging does. */}
+        <StatusSelect
+          dict={dict}
+          id={s.id}
+          number={s.number}
+          status={s.status}
+          onChanged={onChanged}
+          small
+        />
+      </div>
+    </li>
+  );
+}

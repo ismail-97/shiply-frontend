@@ -1,0 +1,129 @@
+"use client";
+
+import { Columns3, Rows3, Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { cn } from "@/lib/utils";
+import { Drawer } from "@/components/ui/drawer";
+import { ShipmentDetail } from "./shipment-detail";
+import { ShipmentDialog } from "./shipment-dialog";
+import { ShipmentsBoard } from "./shipments-board";
+import { ShipmentsTable } from "./shipments-table";
+
+const VIEWS = [
+  { id: "board", Icon: Columns3 },
+  { id: "table", Icon: Rows3 },
+] as const;
+
+export function ShipmentsPage({ dict, lang }: { dict: ShipmentsDict; lang: string }) {
+  const t = dict.shipments;
+  const [view, setView] = useState<"board" | "table">("board");
+  const [editing, setEditing] = useState<Shipment | "new" | null>(null);
+  const [version, setVersion] = useState(0);
+  const [opened, setOpened] = useState<Shipment | null>(null);
+  const [q, setQ] = useState("");
+  const [search, setSearch] = useState("");
+  const reload = () => setVersion((v) => v + 1);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(q.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+        <label className="relative w-full max-w-xs">
+          <span className="sr-only">{dict.table.search}</span>
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted"
+          />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={dict.table.search}
+            className="h-10 w-full rounded-lg border border-line bg-background ps-9 pe-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+          />
+        </label>
+        <div className="ms-auto flex items-center gap-2">
+          <div
+            role="group"
+            aria-label={t.view}
+            className="flex gap-0.5 rounded-xl border border-line bg-background p-1"
+          >
+            {VIEWS.map(({ id, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={t[id]}
+                title={t[id]}
+                aria-pressed={view === id}
+                onClick={() => setView(id)}
+                className={cn(
+                  "grid h-8 w-10 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-accent",
+                  view === id
+                    ? "bg-accent-soft text-accent-text"
+                    : "text-muted hover:bg-surface hover:text-foreground",
+                )}
+              >
+                <Icon aria-hidden className="size-[18px]" strokeWidth={1.75} />
+              </button>
+            ))}
+          </div>
+          <Button onClick={() => setEditing("new")}>{t.new}</Button>
+        </div>
+      </header>
+
+      {view === "board" ? (
+        <ShipmentsBoard
+          dict={dict}
+          lang={lang}
+          search={search}
+          version={version}
+          onChanged={reload}
+          onOpen={setOpened}
+        />
+      ) : (
+        <ShipmentsTable
+          dict={dict}
+          lang={lang}
+          search={search}
+          version={version}
+          onEdit={setEditing}
+        />
+      )}
+
+      <Drawer
+        open={opened !== null}
+        onClose={() => setOpened(null)}
+        title={opened ? `#${opened.number} · ${opened.customer.name}` : ""}
+        closeLabel={dict.table.close}
+      >
+        {opened && (
+          <ShipmentDetail
+            key={opened.id}
+            dict={dict}
+            lang={lang}
+            id={opened.id}
+            onChanged={reload}
+          />
+        )}
+      </Drawer>
+
+      <ShipmentDialog
+        dict={dict}
+        lang={lang}
+        editing={editing}
+        onClose={() => setEditing(null)}
+        onSaved={() => {
+          setEditing(null);
+          reload();
+        }}
+      />
+    </div>
+  );
+}

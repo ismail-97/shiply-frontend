@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode, type SyntheticEvent } from "react";
+import { DetailList } from "@/components/ui/detail-list";
+import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -25,30 +27,59 @@ interface Props<T> {
   /** Filters and actions shown beside the search box. */
   toolbar?: ReactNode;
   emptyTitle?: string;
+  /** For pages that put the search box elsewhere. */
+  hideSearch?: boolean;
+  /** Heading of the drawer that opens when a row is clicked. */
+  rowTitle: (row: T) => string;
+  /** Drawer content. Without it the drawer lists the row's columns. */
+  renderDetail?: (row: T) => ReactNode;
 }
 
 /** Table over a `usePaginatedQuery`: server-side search, sort and paging with loading, empty and error states. */
-export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTitle }: Props<T>) {
+export function DataTable<T>({
+  columns,
+  query,
+  getRowId,
+  dict,
+  toolbar,
+  emptyTitle,
+  hideSearch,
+  rowTitle,
+  renderDetail,
+}: Props<T>) {
   const { items, meta, loading, error, sort } = query;
   const firstLoad = loading && !meta;
+  const [picked, setPicked] = useState<T | null>(null);
+  // Prefer the reloaded row, so the drawer follows edits made while it is open.
+  const open = picked && (items.find((r) => getRowId(r) === getRowId(picked)) ?? picked);
+
+  /** Clicks on controls, and on menus rendered outside the row, are theirs, not the row's. */
+  function openRow(row: T, e: SyntheticEvent<HTMLElement>) {
+    const target = e.target as HTMLElement;
+    if (!e.currentTarget.contains(target)) return;
+    if (target.closest("a, button, select, input, label")) return;
+    setPicked(row);
+  }
 
   return (
     <section className="rounded-xl border border-line bg-background">
       <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
-        <label className="relative w-full max-w-xs">
-          <span className="sr-only">{dict.search}</span>
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted"
-          />
-          <input
-            type="search"
-            value={query.q}
-            onChange={(e) => query.setQuery(e.target.value)}
-            placeholder={dict.search}
-            className="h-9 w-full rounded-lg border border-line bg-transparent ps-9 pe-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
-          />
-        </label>
+        {!hideSearch && (
+          <label className="relative w-full max-w-xs">
+            <span className="sr-only">{dict.search}</span>
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted"
+            />
+            <input
+              type="search"
+              value={query.q}
+              onChange={(e) => query.setQuery(e.target.value)}
+              placeholder={dict.search}
+              className="h-9 w-full rounded-lg border border-line bg-transparent ps-9 pe-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+            />
+          </label>
+        )}
         {toolbar}
       </div>
 
@@ -110,7 +141,13 @@ export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTit
                     </TableRow>
                   ))
                 : items.map((row) => (
-                    <TableRow key={getRowId(row)}>
+                    <TableRow
+                      key={getRowId(row)}
+                      tabIndex={0}
+                      onClick={(e) => openRow(row, e)}
+                      onKeyDown={(e) => e.key === "Enter" && openRow(row, e)}
+                      className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                    >
                       {columns.map((c) => (
                         <TableCell key={c.key} className={c.className}>
                           {c.cell(row)}
@@ -146,6 +183,22 @@ export function DataTable<T>({ columns, query, getRowId, dict, toolbar, emptyTit
           onLimit={query.setLimit}
         />
       )}
+
+      <Drawer
+        open={open !== null}
+        onClose={() => setPicked(null)}
+        title={open ? rowTitle(open) : ""}
+        closeLabel={dict.close}
+      >
+        {open &&
+          (renderDetail?.(open) ?? (
+            <DetailList
+              items={columns
+                .filter((c) => c.key !== "actions")
+                .map((c) => ({ label: c.header, value: c.cell(open) }))}
+            />
+          ))}
+      </Drawer>
     </section>
   );
 }

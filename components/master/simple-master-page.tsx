@@ -108,6 +108,7 @@ export function SimpleMasterPage<T extends Archivable>({
       <DataTable
         columns={cols}
         query={query}
+        rowTitle={(r) => r.name}
         getRowId={(r) => r.id}
         dict={dict.table}
         emptyTitle={emptyLabel}

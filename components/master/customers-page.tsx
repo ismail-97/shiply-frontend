@@ -24,6 +24,8 @@ import {
   toAddressRows,
   type AddressRow,
 } from "./addresses-editor";
+import { DetailList } from "@/components/ui/detail-list";
+import { AddressList, PhoneList } from "./contact-details";
 import { ArchivedFilter } from "./archived-filter";
 import { PhonesEditor, toPhonePayload, toPhoneRows, type PhoneRow } from "./phones-editor";
 import { RowActions } from "./row-actions";
@@ -121,6 +123,17 @@ export function CustomersPage({ lang, dict }: { lang: string; dict: Dict }) {
       <DataTable
         columns={columns}
         query={query}
+        rowTitle={(c) => c.name}
+        renderDetail={(c) => (
+          <DetailList
+            items={[
+              { label: t.phone, value: <PhoneList phones={c.phones} /> },
+              { label: dict.master.addresses, value: <AddressList addresses={c.addresses} /> },
+              { label: t.portal.label, value: t.portal[c.portal] },
+              { label: dict.master.notes, value: c.notes },
+            ]}
+          />
+        )}
         getRowId={(c) => c.id}
         dict={dict.table}
         emptyTitle={t.empty}

@@ -139,7 +139,9 @@
     "signedInAs": "Şu hesapla giriş yapıldı",
     "account": "Hesap",
     "switchCompany": "Şirket değiştir",
-    "companies": "Şirketler"
+    "companies": "Şirketler",
+    "collapseSidebar": "Kenar çubuğunu daralt",
+    "expandSidebar": "Kenar çubuğunu genişlet"
   },
   "table": {
     "search": "Ara",
@@ -152,7 +154,8 @@
     "next": "Sonraki",
     "pageOf": "Sayfa {page} / {total}",
     "showing": "{from}–{to} / {total}",
-    "loading": "Yükleniyor…"
+    "loading": "Yükleniyor…",
+    "close": "Kapat"
   },
   "status": {
     "drafted": "Taslak",
@@ -395,7 +398,14 @@
     "LEG_NOT_FOUND": "Bu uçuş bacağı artık yok. Sayfayı yenileyip tekrar deneyin.",
     "INVALID_TICKET_COST": "Ücreti ve para birimini birlikte girin.",
     "MONEY_NOT_ALLOWED": "Bilet ücretlerini değiştirme izniniz yok.",
-    "INVALID_PAID_SHARE": "Payımız için bilet ücreti gerekir ve ücreti aşamaz."
+    "INVALID_PAID_SHARE": "Payımız için bilet ücreti gerekir ve ücreti aşamaz.",
+    "SHIPMENT_NOT_FOUND": "Bu gönderi artık yok.",
+    "ADDRESS_NOT_FOUND": "Bu adres artık yok. Başka bir tane seçin.",
+    "PHONE_NOT_FOUND": "Bu telefon numarası artık yok. Başka bir tane seçin.",
+    "FLIGHT_HAS_SHIPMENTS": "Önce bu uçuştaki gönderileri taşıyın veya arşivleyin.",
+    "TICKET_HAS_SHIPMENTS": "Önce bu biletteki gönderileri taşıyın veya arşivleyin.",
+    "LEG_HAS_SHIPMENTS": "Bu uçuşta arşivlenmişler dahil gönderi var. Önce onları taşıyın.",
+    "CUSTOMER_ALREADY_ON_FLIGHT": "Bu müşterinin bu uçuşta zaten bir gönderisi var."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -436,7 +446,8 @@
     "upcoming": "Yaklaşan",
     "past": "Geçmiş",
     "back": "Tüm uçuşlar",
-    "noTravelers": "Bu uçuşta henüz yolcu yok."
+    "noTravelers": "Bu uçuşta henüz yolcu yok.",
+    "loaded": "Yüklenen"
   },
   "tickets": {
     "title": "Biletler",
@@ -465,5 +476,49 @@
     "paidShare": "Ödediğimiz tutar",
     "incomplete": "Bir yolcu ve her bacak için bir uçuş seçin.",
     "invalidBags": "Bagajı kontrol edin: bizim parça sayımız toplamı aşamaz ve boş ağırlık azami ağırlıktan küçük olmalı."
+  },
+  "shipments": {
+    "title": "Gönderiler",
+    "subtitle": "Müşteri malları ve her birinin taşındığı uçuş.",
+    "new": "Yeni gönderi",
+    "editTitle": "Gönderiyi düzenle",
+    "empty": "Henüz gönderi yok.",
+    "number": "Numara",
+    "customer": "Müşteri",
+    "chooseCustomer": "Müşteri seçin",
+    "flight": "Uçuş",
+    "chooseFlight": "Uçuş ve yolcu seçin",
+    "weight": "Ağırlık",
+    "status": "Durum",
+    "allStatuses": "Tüm durumlar",
+    "payment": "Ödeme",
+    "view": "Görünüm",
+    "board": "Pano",
+    "table": "Tablo",
+    "showMore": "Daha fazla göster",
+    "items": "Kalemler",
+    "addItem": "Kalem ekle",
+    "noItems": "Henüz kalem yok.",
+    "category": "Kategori",
+    "chooseCategory": "Kategori seçin",
+    "description": "Açıklama",
+    "quantity": "Adet",
+    "weightKg": "Ağırlık (kg)",
+    "delivery": "Teslimat",
+    "address": "Teslimat adresi",
+    "noAddress": "Adres yok",
+    "phone": "Teslimat telefonu",
+    "noPhone": "Telefon yok",
+    "load": "Bu uçuşta yüklenen: {load} / {capacity}",
+    "overbooked": "Bu uçuş kapasiteyi {over} aşıyor.",
+    "history": "Durum geçmişi",
+    "back": "Tüm gönderiler",
+    "incomplete": "Müşteri ve uçuş seçin.",
+    "invalidItems": "Her kalem için kategori, adet ve ağırlık gerekir.",
+    "myTitle": "Gönderilerim",
+    "mySubtitle": "Mallarınız nerede ve ne kadar ödeme kaldı.",
+    "myFlightsSubtitle": "Yaklaşan uçuşlar ve mallarınızı taşıyan geçmiş uçuşlar.",
+    "scrollLeft": "Sola kaydır",
+    "scrollRight": "Sağa kaydır"
   }
 }

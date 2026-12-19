@@ -1,0 +1,55 @@
+import { DetailList } from "@/components/ui/detail-list";
+import { formatFlightTime, formatKg, formatMoney } from "./format";
+import type { Ticket, TravelDict } from "./types";
+
+/** Money fields are absent for roles that may not see them, so their rows are left out. */
+export function TicketDetails({
+  dict,
+  lang,
+  ticket,
+}: {
+  dict: TravelDict;
+  lang: string;
+  ticket: Ticket;
+}) {
+  const t = dict.tickets;
+  const money = (amount: number | null | undefined) =>
+    amount != null && ticket.costCurrency ? formatMoney(amount, ticket.costCurrency, lang) : null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <DetailList
+        items={[
+          { label: t.traveler, value: ticket.traveler.name },
+          { label: t.bookingRef, value: ticket.bookingRef },
+          ...(ticket.costAmount !== undefined
+            ? [
+                { label: t.cost, value: money(ticket.costAmount) },
+                { label: t.paidShare, value: money(ticket.paidShareAmount) },
+              ]
+            : []),
+          { label: dict.master.notes, value: ticket.notes },
+        ]}
+      />
+      {ticket.legs.map((leg) => (
+        <section key={leg.id} className="rounded-xl border border-line p-3 text-sm">
+          <h3 className="font-semibold">
+            <span dir="ltr">{leg.flight.flightNumber}</span> · {leg.flight.originCity} →{" "}
+            {leg.flight.destinationCity}
+          </h3>
+          <p className="text-muted">
+            {formatFlightTime(leg.flight.departsAt, lang)} · {dict.flights.loaded}{" "}
+            {formatKg(leg.loadKg, lang)} / {formatKg(leg.capacityKg, lang)}
+          </p>
+          <ul className="mt-2">
+            {leg.baggage.map((b) => (
+              <li key={b.id}>
+                {b.name} {b.piecesMine}/{b.piecesTotal} · {formatKg(b.maxWeightKg, lang)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,78 @@
+import type { Dictionary } from "@/app/[lang]/dictionaries";
+import type { MasterDict } from "@/components/master/types";
+
+export type ShipmentsDict = MasterDict &
+  Pick<Dictionary, "shipments" | "status" | "payment" | "flights">;
+
+export type BackendStatus =
+  "drafted" | "prepared" | "on_way" | "arrived" | "ready_to_deliver" | "delivered";
+
+export type PaymentState = "unpaid" | "partial" | "paid";
+
+export interface FlightInfo {
+  id: string;
+  airlineName: string;
+  flightNumber: string;
+  originCity: string;
+  destinationCity: string;
+  departsAt: string;
+  arrivesAt: string;
+}
+
+export interface LegOption {
+  id: string;
+  travelerName: string;
+  flight: FlightInfo;
+  capacityKg: number;
+  loadKg: number;
+}
+
+export interface ShipmentItem {
+  id: string;
+  categoryId: string;
+  categoryName: string;
+  description: string | null;
+  quantity: number;
+  weightKg: number;
+}
+
+export interface Delivery {
+  countryCode: string | null;
+  city: string | null;
+  line: string | null;
+  phone: string | null;
+}
+
+export interface Shipment {
+  id: string;
+  number: number;
+  status: BackendStatus;
+  paymentStatus: PaymentState;
+  customer: { id: string; name: string };
+  leg: LegOption;
+  delivery: Delivery;
+  notes: string | null;
+  items: ShipmentItem[];
+  weightKg: number;
+  createdAt: string;
+  archivedAt: string | null;
+  history?: {
+    from: BackendStatus | null;
+    to: BackendStatus;
+    changedAt: string;
+    changedBy: string;
+  }[];
+}
+
+export interface PortalShipment {
+  id: string;
+  number: number;
+  status: BackendStatus;
+  paymentStatus: PaymentState;
+  flight: FlightInfo;
+  delivery: Delivery;
+  items: Omit<ShipmentItem, "id" | "categoryId">[];
+  weightKg: number;
+  createdAt: string;
+  history?: { status: BackendStatus; changedAt: string }[];
+}

@@ -1,9 +1,22 @@
+import { RoleSwitch } from "@/components/auth/role-switch";
+import { PortalFlightsPage } from "@/components/portal/portal-flights-page";
 import { FlightsPage } from "@/components/travel/flights-page";
 import { loadPage } from "../../page-data";
 
 export default async function Page({ params }: PageProps<"/[lang]/flights">) {
   const { lang, dict } = await loadPage(params);
-  return (
+  const portalDict = {
+    common: dict.common,
+    errors: dict.errors,
+    validation: dict.validation,
+    table: dict.table,
+    master: dict.master,
+    flights: dict.flights,
+    shipments: dict.shipments,
+    status: dict.status,
+    payment: dict.payment,
+  };
+  const staff = (
     <FlightsPage
       lang={lang}
       dict={{
@@ -16,5 +29,8 @@ export default async function Page({ params }: PageProps<"/[lang]/flights">) {
         tickets: dict.tickets,
       }}
     />
+  );
+  return (
+    <RoleSwitch staff={staff} customer={<PortalFlightsPage lang={lang} dict={portalDict} />} />
   );
 }

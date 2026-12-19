@@ -145,6 +145,7 @@ export function MembersTable({
       <DataTable
         columns={columns}
         query={query}
+        rowTitle={(m) => m.fullName}
         getRowId={(m) => m.id}
         dict={dict.table}
         emptyTitle={t.emptyMembers}
