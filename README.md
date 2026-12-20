@@ -34,3 +34,18 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Browser tests
+
+`pnpm test:e2e` runs Playwright against the whole app. It needs the backend repository next to this
+one (or `BACKEND_DIR`), with its `.env` and its services up (`pnpm db:up` there). It empties the
+backend's **test** database, so do not run it while the backend's e2e tests run. It starts its own
+servers on ports 3100 and 3101 and builds both apps first. Once, before the first run:
+`pnpm exec playwright install chromium`. Screenshots are written to `test-results/`.
+
+These tests are not part of CI yet: the job would need access to the backend repository.
+
+## Production
+
+The `Dockerfile` here is built by the backend's `deploy/docker-compose.yml`; see
+`docs/DEPLOYMENT.md` in the backend repository.

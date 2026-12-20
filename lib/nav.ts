@@ -67,3 +67,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export function navFor(role: string): NavItem[] {
   return NAV_ITEMS.filter((i) => i.available && i.roles.includes(role));
 }
+
+/** Whether the role may open the screen at `pathname` (`/<lang>/<section>/...`). */
+export function canVisit(role: string, pathname: string): boolean {
+  const section = `/${pathname.split("/")[2] ?? ""}`;
+  const item = NAV_ITEMS.find((i) => i.path === section);
+  return !item || item.roles.includes(role);
+}

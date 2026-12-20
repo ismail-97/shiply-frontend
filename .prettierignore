@@ -6,3 +6,5 @@ pnpm-lock.yaml
 public
 next-env.d.ts
 *.md
+test-results
+playwright-report
