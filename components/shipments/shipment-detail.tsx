@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatKg } from "@/components/travel/format";
-import { ShipmentChat } from "@/components/chat/shipment-chat";
+import { ChatPanel } from "@/components/chat/chat-panel";
 import { Attachments } from "@/components/files/attachments";
 import { Alert } from "@/components/ui/alert";
 import { PaymentBadge } from "@/components/ui/badge";
@@ -117,7 +117,13 @@ export function ShipmentDetail({
 
           <Attachments dict={dict} lang={lang} targetType="shipment" targetId={shipment.id} />
 
-          <ShipmentChat key={shipment.id} dict={dict} lang={lang} shipmentId={shipment.id} />
+          <ChatPanel
+            key={shipment.id}
+            dict={dict}
+            lang={lang}
+            targetType="shipment"
+            targetId={shipment.id}
+          />
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <h2 className="mb-2 font-semibold">{t.history}</h2>

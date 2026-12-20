@@ -39,7 +39,10 @@ export function ShipmentsTable({
     search,
   });
 
-  const unread = useUnread(query.items.map((i) => i.id));
+  const unread = useUnread(
+    "shipment",
+    query.items.map((i) => i.id),
+  );
 
   const columns: Column<Shipment>[] = [
     {

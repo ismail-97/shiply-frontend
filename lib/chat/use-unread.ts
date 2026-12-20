@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { authedApi } from "@/lib/auth/session";
+import type { ChatRef } from "@/lib/chat/types";
 import { useRealtime } from "@/lib/realtime";
 
 const CHUNK = 100;
@@ -10,8 +11,11 @@ const READ_EVENT = "shiply:chat-read";
 /** Lets badges elsewhere on the screen know a chat was just read here. */
 export const announceRead = () => window.dispatchEvent(new Event(READ_EVENT));
 
-/** Unread messages per shipment, for the shipments on screen. */
-export function useUnread(ids: string[]): Record<string, number> {
+/** Unread messages per record, for the shipments or tickets on screen. */
+export function useUnread(
+  targetType: ChatRef["targetType"],
+  ids: string[],
+): Record<string, number> {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [nonce, setNonce] = useState(0);
   const refresh = useCallback(() => setNonce((n) => n + 1), []);
@@ -23,7 +27,7 @@ export function useUnread(ids: string[]): Record<string, number> {
     const controller = new AbortController();
     const requests = Array.from({ length: Math.ceil(all.length / CHUNK) }, (_, i) =>
       authedApi<Record<string, number>>(
-        `/unread-messages?ids=${all.slice(i * CHUNK, (i + 1) * CHUNK).join(",")}`,
+        `/unread-messages?targetType=${targetType}&ids=${all.slice(i * CHUNK, (i + 1) * CHUNK).join(",")}`,
         { signal: controller.signal },
       ),
     );
@@ -32,10 +36,10 @@ export function useUnread(ids: string[]): Record<string, number> {
       // A missing badge is not worth an error message.
       .catch(() => {});
     return () => controller.abort();
-  }, [key, nonce]);
+  }, [targetType, key, nonce]);
 
   useRealtime("message:new", (m) => {
-    if (ids.includes(m.shipmentId)) refresh();
+    if (m.targetType === targetType && ids.includes(m.targetId)) refresh();
   });
   useRealtime("connect", refresh);
   useEffect(() => {

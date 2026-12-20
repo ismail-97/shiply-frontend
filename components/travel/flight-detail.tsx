@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
+import { UnreadBadge } from "@/components/chat/unread-badge";
 import { Alert } from "@/components/ui/alert";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { authedApi, useSession } from "@/lib/auth/session";
+import { useUnread } from "@/lib/chat/use-unread";
 import { errorMessage } from "@/lib/errors";
 import { formatFlightTime, formatKg } from "./format";
 import { TicketDetails } from "./ticket-details";
@@ -22,6 +24,11 @@ export function FlightDetail({ dict, lang, id }: { dict: TravelDict; lang: strin
     path: "/tickets",
     initialFilters: { flightId: id, archived: "active" },
   });
+
+  const unread = useUnread(
+    "ticket",
+    query.items.map((i) => i.id),
+  );
 
   useEffect(() => {
     if (!tenantId) return;
@@ -40,7 +47,12 @@ export function FlightDetail({ dict, lang, id }: { dict: TravelDict; lang: strin
     {
       key: "traveler",
       header: dict.tickets.traveler,
-      cell: (r) => <span className="font-medium">{r.traveler.name}</span>,
+      cell: (r) => (
+        <span className="flex items-center gap-1.5 font-medium">
+          {r.traveler.name}
+          <UnreadBadge count={unread[r.id]} label={dict.chat.unread} />
+        </span>
+      ),
     },
     { key: "ref", header: dict.tickets.bookingRef, cell: (r) => r.bookingRef ?? "—" },
     {

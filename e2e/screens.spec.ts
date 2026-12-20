@@ -87,3 +87,17 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await page.screenshot({ path: info.outputPath("shipment-drawer.png") });
   expect(errors).toEqual([]);
 });
+
+test("a ticket has its own chat", async ({ page }, info) => {
+  await signIn(page, company.email);
+  const errors = watchErrors(page);
+  await page.goto("/en/tickets");
+  await page.getByRole("cell", { name: /^ahmed hassan/i }).click();
+  const drawer = page.getByRole("dialog");
+  const chat = drawer.locator("textarea").last();
+  await chat.fill("Seat confirmed");
+  await chat.press("Enter");
+  await expect(drawer.getByText("Seat confirmed", { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("ticket-drawer.png") });
+  expect(errors).toEqual([]);
+});

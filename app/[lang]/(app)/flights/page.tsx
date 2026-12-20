@@ -31,6 +31,7 @@ export default async function Page({ params }: PageProps<"/[lang]/flights">) {
         master: dict.master,
         flights: dict.flights,
         tickets: dict.tickets,
+        chat: dict.chat,
         money: dict.money,
       }}
     />

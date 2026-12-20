@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authedApi, useSession } from "@/lib/auth/session";
-import type { Message, MessagePage, ReadState } from "@/lib/chat/types";
+import type { ChatRef, Message, MessagePage, ReadState } from "@/lib/chat/types";
 import { announceRead } from "@/lib/chat/use-unread";
 import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
-import { useRealtime, useShipmentRoom } from "@/lib/realtime";
+import { useChatRoom, useRealtime } from "@/lib/realtime";
 import { formatWhen } from "@/lib/shipments/format";
-import type { ShipmentsDict } from "@/lib/shipments/types";
+import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { cn } from "@/lib/utils";
 
 const PAGE = 30;
@@ -23,14 +23,15 @@ function merge(current: Message[], incoming: Message[]): Message[] {
   return [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-export function ShipmentChat({
+/** The team's conversation about one shipment or ticket. */
+export function ChatPanel({
   dict,
   lang,
-  shipmentId,
-}: {
-  dict: ShipmentsDict;
+  targetType,
+  targetId,
+}: ChatRef & {
+  dict: Pick<Dictionary, "chat" | "errors">;
   lang: string;
-  shipmentId: string;
 }) {
   const t = dict.chat;
   const session = useSession();
@@ -46,8 +47,9 @@ export function ShipmentChat({
   const typistTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastTyped = useRef(0);
   const list = useRef<HTMLOListElement>(null);
-  const room = useShipmentRoom(shipmentId);
-  const path = `/shipments/${shipmentId}/messages`;
+  const room = useChatRoom({ targetType, targetId });
+  const path = `/${targetType}s/${targetId}/messages`;
+  const elsewhere = (chat: ChatRef) => chat.targetType !== targetType || chat.targetId !== targetId;
 
   function markRead() {
     authedApi(`${path}/read`, { method: "POST" })
@@ -81,13 +83,13 @@ export function ShipmentChat({
       })
       .catch(fail);
     return () => clearTimeout(typistTimer.current);
-    // Only a different shipment or person starts over.
+    // Only a different chat or person starts over.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shipmentId, me]);
+  }, [targetType, targetId, me]);
 
   useRealtime("connect", () => void load(1));
   useRealtime("message:new", (m) => {
-    if (m.shipmentId !== shipmentId) return;
+    if (elsewhere(m)) return;
     setMessages((current) => merge(current, [m]));
     if (m.author.id !== me) {
       setTypist(null);
@@ -95,11 +97,11 @@ export function ShipmentChat({
     }
   });
   useRealtime("message:read", (read) => {
-    if (read.shipmentId !== shipmentId) return;
+    if (elsewhere(read)) return;
     setReads((current) => [...current.filter((r) => r.userId !== read.userId), read]);
   });
   useRealtime("typing", (who) => {
-    if (who.shipmentId !== shipmentId || who.userId === me) return;
+    if (elsewhere(who) || who.userId === me) return;
     setTypist(who.name);
     clearTimeout(typistTimer.current);
     typistTimer.current = setTimeout(() => setTypist(null), TYPING_SHOWN_MS);

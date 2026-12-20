@@ -41,7 +41,10 @@ export function BoardColumn({
     version,
   );
 
-  const unread = useUnread(items.map((i) => i.id));
+  const unread = useUnread(
+    "shipment",
+    items.map((i) => i.id),
+  );
 
   function drop(e: DragEvent) {
     e.preventDefault();

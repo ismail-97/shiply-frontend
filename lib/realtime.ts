@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent } from "react";
 import { io, type Socket } from "socket.io-client";
 import { getAccessToken, refreshSession } from "@/lib/auth/session";
-import type { Message, MessageRead, Typing } from "@/lib/chat/types";
+import type { ChatRef, Message, MessageRead, Typing } from "@/lib/chat/types";
 
 // Sockets connect straight to the backend: the `/api` rewrite does not carry WebSocket upgrades.
 const URL = process.env.NEXT_PUBLIC_SOCKET_URL ?? "http://localhost:3000";
@@ -77,23 +77,24 @@ export function useRealtime<E extends keyof Events>(
   }, [event]);
 }
 
-/** Receive the events of one shipment (typing, read receipts) while it is open. */
-export function useShipmentRoom(shipmentId: string): { typing: () => void } {
+/** Receive the events of one chat (typing, read receipts) while it is open. */
+export function useChatRoom({ targetType, targetId }: ChatRef): { typing: () => void } {
   useEffect(() => {
     const s = acquire();
-    const join = () => s.emit("shipment:join", { shipmentId });
+    const chat = { targetType, targetId };
+    const join = () => s.emit("chat:join", chat);
     if (s.connected) join();
     s.on("connect", join);
     return () => {
       s.off("connect", join);
-      s.emit("shipment:leave", { shipmentId });
+      s.emit("chat:leave", chat);
       release();
     };
-  }, [shipmentId]);
+  }, [targetType, targetId]);
 
   return {
     typing: () => {
-      socket?.emit("shipment:typing", { shipmentId });
+      socket?.emit("chat:typing", { targetType, targetId });
     },
   };
 }

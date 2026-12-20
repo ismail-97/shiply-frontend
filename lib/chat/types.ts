@@ -1,12 +1,17 @@
 import type { Paginated } from "@/lib/pagination";
 
-export interface Message {
+/** One chat: a shipment's or a ticket's. */
+export interface ChatRef {
+  targetType: "shipment" | "ticket";
+  targetId: string;
+}
+
+export type Message = ChatRef & {
   id: string;
-  shipmentId: string;
   body: string;
   author: { id: string; name: string };
   createdAt: string;
-}
+};
 
 export interface ReadState {
   userId: string;
@@ -16,10 +21,6 @@ export interface ReadState {
 
 export type MessagePage = Paginated<Message> & { reads: ReadState[] };
 
-export type MessageRead = ReadState & { shipmentId: string };
+export type MessageRead = ReadState & ChatRef;
 
-export interface Typing {
-  shipmentId: string;
-  userId: string;
-  name: string;
-}
+export type Typing = ChatRef & { userId: string; name: string };

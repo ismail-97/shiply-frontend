@@ -19,6 +19,7 @@ async function FlightDetail({ params }: { params: PageProps<"/[lang]/flights/[id
         master: dict.master,
         flights: dict.flights,
         tickets: dict.tickets,
+        chat: dict.chat,
         money: dict.money,
       }}
     />

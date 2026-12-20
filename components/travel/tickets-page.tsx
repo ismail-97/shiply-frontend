@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { UnreadBadge } from "@/components/chat/unread-badge";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { ArchivedFilter } from "@/components/master/archived-filter";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { useSession } from "@/lib/auth/session";
+import { useUnread } from "@/lib/chat/use-unread";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
 import { TicketDetails } from "./ticket-details";
 import { TicketForm } from "./ticket-form";
@@ -23,6 +25,10 @@ export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
     initialSort: { sort: "created", order: "desc" },
     initialFilters: { archived: "active" },
   });
+  const unread = useUnread(
+    "ticket",
+    query.items.map((i) => i.id),
+  );
   const [editing, setEditing] = useState<Ticket | "new" | null>(null);
 
   const columns: Column<Ticket>[] = [
@@ -31,7 +37,7 @@ export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
       header: t.traveler,
       cell: (r) => (
         <span className={r.archivedAt ? "text-muted line-through" : "font-medium"}>
-          {r.traveler.name}
+          {r.traveler.name} <UnreadBadge count={unread[r.id]} label={dict.chat.unread} />
           <span className="block text-xs font-normal text-muted">{r.bookingRef}</span>
         </span>
       ),
