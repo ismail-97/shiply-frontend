@@ -10,7 +10,7 @@ export function ShipmentDetailPage(props: { dict: ShipmentsDict; lang: string; i
       <Link href={`/${props.lang}/shipments`} className="text-sm text-muted hover:underline">
         {props.dict.shipments.back}
       </Link>
-      <ShipmentDetail {...props} />
+      <ShipmentDetail {...props} withChat />
     </div>
   );
 }

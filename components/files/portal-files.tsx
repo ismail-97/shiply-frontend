@@ -5,7 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { errorMessage } from "@/lib/errors";
 import type { Paginated } from "@/lib/pagination";
-import { ImagePreview } from "./image-preview";
+import { ImageGallery } from "./image-gallery";
 import { openFile } from "./open-file";
 import { formatSize, type FilesDict, type PortalFile } from "./types";
 
@@ -31,17 +31,20 @@ export function PortalFiles({
     );
   };
 
+  const images = data.items.filter((f) => f.previewUrl);
+  const documents = data.items.filter((f) => !f.previewUrl);
+
   return (
     <section className="rounded-xl border border-line bg-background p-4 text-sm">
       <h2 className="mb-2 font-semibold">{dict.files.title}</h2>
       {failure && <Alert>{failure}</Alert>}
-      <ul className="flex flex-col gap-3">
-        {data.items.map((f) => (
-          <li key={f.id} className="flex flex-col gap-1">
-            {f.previewUrl && (
-              <ImagePreview url={f.previewUrl} name={f.fileName} onOpen={() => open(f.id)} />
-            )}
-            <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-3">
+        {images.length > 0 && (
+          <ImageGallery dict={dict} images={images} onOpen={(f) => open(f.id)} />
+        )}
+        <ul className="flex flex-col gap-1">
+          {documents.map((f) => (
+            <li key={f.id} className="flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => open(f.id)}
@@ -50,10 +53,10 @@ export function PortalFiles({
                 <bdi>{f.fileName}</bdi>
               </button>
               <span className="shrink-0 text-xs text-muted">{formatSize(f.size, lang)}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -22,16 +22,18 @@ interface RequestOptions {
  * Same-origin means the browser attaches the httpOnly refresh cookie by itself; JS never sees it.
  */
 export async function request<T = void>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const form = opts.body instanceof FormData ? opts.body : null;
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method: opts.method ?? (opts.body === undefined ? "GET" : "POST"),
       credentials: "same-origin",
       headers: {
-        ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
+        // The browser sets the type of a form itself, with its boundary.
+        ...(opts.body !== undefined && !form ? { "Content-Type": "application/json" } : {}),
         ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
       },
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      body: form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
       cache: "no-store",
       signal: opts.signal,
     });

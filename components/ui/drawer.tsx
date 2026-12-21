@@ -27,7 +27,7 @@ export function Drawer({
           className="drawer-enter fixed inset-y-0 end-0 z-50 flex w-full max-w-xl flex-col bg-background shadow-2xl outline-none"
         >
           <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-            <Dialog.Title className="truncate text-lg font-semibold tracking-tight">
+            <Dialog.Title className="min-w-0 break-words text-lg font-semibold tracking-tight">
               {title}
             </Dialog.Title>
             <Dialog.Close

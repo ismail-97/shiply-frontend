@@ -1,4 +1,3 @@
-import { ChatPanel } from "@/components/chat/chat-panel";
 import { TicketCosts } from "@/components/money/ticket-costs";
 import { Attachments } from "@/components/files/attachments";
 import { DetailList } from "@/components/ui/detail-list";
@@ -58,7 +57,6 @@ export function TicketDetails({
         <TicketCosts key={ticket.id} dict={dict} lang={lang} ticketId={ticket.id} />
       )}
       <Attachments dict={dict} lang={lang} targetType="ticket" targetId={ticket.id} />
-      <ChatPanel key={ticket.id} dict={dict} lang={lang} targetType="ticket" targetId={ticket.id} />
     </div>
   );
 }

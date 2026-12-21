@@ -20,6 +20,7 @@ export default async function Page({ params }: PageProps<"/[lang]/shipments">) {
       status: dict.status,
       payment: dict.payment,
       money: dict.money,
+      importer: dict.importer,
     },
   };
   return (

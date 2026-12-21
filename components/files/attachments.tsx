@@ -1,5 +1,8 @@
 "use client";
 
+import type { Dictionary } from "@/app/[lang]/dictionaries";
+
+import { RemoveButton } from "@/components/ui/remove-button";
 import { FileText, Paperclip } from "lucide-react";
 import { useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -10,8 +13,9 @@ import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
-import { ImagePreview } from "./image-preview";
+import { ImageGallery } from "./image-gallery";
 import { openFile } from "./open-file";
+import { uploadFile } from "./upload";
 import {
   FILE_TYPES,
   MAX_FILE_BYTES,
@@ -28,7 +32,7 @@ export function Attachments({
   targetType,
   targetId,
 }: {
-  dict: FilesDict;
+  dict: FilesDict & Pick<Dictionary, "master">;
   lang: string;
   targetType: FileTarget;
   targetId: string;
@@ -60,22 +64,7 @@ export function Attachments({
   async function upload(file: File) {
     if (!FILE_TYPES.includes(file.type)) throw new Error(t.badType);
     if (file.size > MAX_FILE_BYTES || file.size === 0) throw new Error(t.badSize);
-    const { id, uploadUrl } = await authedApi<{ id: string; uploadUrl: string }>("/attachments", {
-      body: {
-        targetType,
-        targetId,
-        fileName: file.name.slice(-200),
-        contentType: file.type,
-        size: file.size,
-      },
-    });
-    const sent = await fetch(uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: file,
-    }).catch(() => null);
-    if (!sent?.ok) throw new Error(t.uploadFailed);
-    await authedApi(`/attachments/${id}/complete`, { method: "POST" });
+    await uploadFile(targetType, targetId, file, t.uploadFailed);
   }
 
   async function add(files: File[]) {
@@ -96,6 +85,48 @@ export function Attachments({
     }
     setBusy(false);
   }
+
+  const open = (f: Attachment) => void act(() => openFile(`/attachments/${f.id}/url`));
+
+  const setArchived = (f: Attachment, archived: boolean) =>
+    void act(() =>
+      authedApi(`/attachments/${f.id}/${archived ? "archive" : "unarchive"}`, { method: "POST" }),
+    );
+
+  const actions = (f: Attachment) => (
+    <>
+      {targetType === "shipment" && !f.archivedAt && (
+        <label className="flex items-center gap-1.5 text-xs">
+          <input
+            type="checkbox"
+            checked={f.shared}
+            onChange={(e) => {
+              const shared = e.target.checked;
+              void act(() =>
+                authedApi(`/attachments/${f.id}`, { method: "PATCH", body: { shared } }),
+              );
+            }}
+          />
+          {t.shared}
+        </label>
+      )}
+      {f.archivedAt ? (
+        <Button size="sm" variant="ghost" onClick={() => setArchived(f, false)}>
+          {t.restore}
+        </Button>
+      ) : (
+        <RemoveButton
+          words={dict.master}
+          name={f.fileName}
+          label={t.remove}
+          onConfirm={() => setArchived(f, true)}
+        />
+      )}
+    </>
+  );
+
+  const images = data?.items.filter((f) => f.previewUrl) ?? [];
+  const documents = data?.items.filter((f) => !f.previewUrl) ?? [];
 
   return (
     <section className="flex flex-col gap-2 rounded-xl border border-line bg-background p-4 text-sm">
@@ -122,24 +153,18 @@ export function Attachments({
       {(failure ?? error) && <Alert>{failure ?? error}</Alert>}
       {data?.items.length === 0 && <p className="text-muted">{removed ? t.noneRemoved : t.none}</p>}
 
+      {images.length > 0 && (
+        <ImageGallery dict={dict} images={images} onOpen={open} actions={actions} />
+      )}
+
       <ul className="divide-y divide-line">
-        {data?.items.map((f) => (
+        {documents.map((f) => (
           <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-            {f.previewUrl ? (
-              <div className="basis-full">
-                <ImagePreview
-                  url={f.previewUrl}
-                  name={f.fileName}
-                  onOpen={() => void act(() => openFile(`/attachments/${f.id}/url`))}
-                />
-              </div>
-            ) : (
-              <FileText aria-hidden className="size-5 shrink-0 text-muted" />
-            )}
+            <FileText aria-hidden className="size-5 shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
               <button
                 type="button"
-                onClick={() => void act(() => openFile(`/attachments/${f.id}/url`))}
+                onClick={() => open(f)}
                 title={format(t.open, { name: f.fileName })}
                 className={cn(
                   "block max-w-full truncate rounded text-start font-medium hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent",
@@ -152,34 +177,7 @@ export function Attachments({
                 {formatSize(f.size, lang)} · {f.createdBy}
               </p>
             </div>
-            {targetType === "shipment" && !f.archivedAt && (
-              <label className="flex items-center gap-1.5 text-xs">
-                <input
-                  type="checkbox"
-                  checked={f.shared}
-                  onChange={(e) => {
-                    const shared = e.target.checked;
-                    void act(() =>
-                      authedApi(`/attachments/${f.id}`, { method: "PATCH", body: { shared } }),
-                    );
-                  }}
-                />
-                {t.shared}
-              </label>
-            )}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                void act(() =>
-                  authedApi(`/attachments/${f.id}/${f.archivedAt ? "unarchive" : "archive"}`, {
-                    method: "POST",
-                  }),
-                )
-              }
-            >
-              {f.archivedAt ? t.restore : t.remove}
-            </Button>
+            {actions(f)}
           </li>
         ))}
       </ul>

@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     agentFeedback: true,
+    // Next keeps only 10 MB of a request by default. A chat export with media is bigger; the
+    // backend refuses anything over 40 MB.
+    proxyClientMaxBodySize: "41mb",
   },
   cacheComponents: true,
   partialPrefetching: true,

@@ -2,13 +2,18 @@
 
 import { Columns3, Rows3, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { canSeeMoney } from "@/components/travel/types";
+import { GoodsImport } from "@/components/import/goods-import";
+import type { GoodsDict } from "@/components/import/types";
 import { Button } from "@/components/ui/button";
-import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { useSession } from "@/lib/auth/session";
+import { shipmentTitle } from "@/lib/shipments/format";
+import type { Shipment } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/ui/drawer";
 import { useRealtime } from "@/lib/realtime";
 import { ShipmentDetail } from "./shipment-detail";
-import { ShipmentDialog } from "./shipment-dialog";
+import { NewShipmentDialog } from "./shipment-dialog";
 import { ShipmentsBoard } from "./shipments-board";
 import { ShipmentsTable } from "./shipments-table";
 
@@ -17,12 +22,15 @@ const VIEWS = [
   { id: "table", Icon: Rows3 },
 ] as const;
 
-export function ShipmentsPage({ dict, lang }: { dict: ShipmentsDict; lang: string }) {
+export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string }) {
   const t = dict.shipments;
+  const session = useSession();
+  const money = session.status === "authenticated" && canSeeMoney(session.session.role);
   const [view, setView] = useState<"board" | "table">("board");
-  const [editing, setEditing] = useState<Shipment | "new" | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [version, setVersion] = useState(0);
-  const [opened, setOpened] = useState<Shipment | null>(null);
+  const [opened, setOpened] = useState<{ shipment: Shipment; edit: boolean } | null>(null);
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const reload = () => setVersion((v) => v + 1);
@@ -84,7 +92,12 @@ export function ShipmentsPage({ dict, lang }: { dict: ShipmentsDict; lang: strin
               </button>
             ))}
           </div>
-          <Button onClick={() => setEditing("new")}>{t.new}</Button>
+          {money && (
+            <Button variant="outline" onClick={() => setImporting(true)}>
+              {dict.importer.button}
+            </Button>
+          )}
+          <Button onClick={() => setCreating(true)}>{t.new}</Button>
         </div>
       </header>
 
@@ -95,7 +108,7 @@ export function ShipmentsPage({ dict, lang }: { dict: ShipmentsDict; lang: strin
           search={search}
           version={version}
           onChanged={reload}
-          onOpen={setOpened}
+          onOpen={(shipment) => setOpened({ shipment, edit: false })}
         />
       ) : (
         <ShipmentsTable
@@ -103,34 +116,44 @@ export function ShipmentsPage({ dict, lang }: { dict: ShipmentsDict; lang: strin
           lang={lang}
           search={search}
           version={version}
-          onEdit={setEditing}
+          onEdit={(shipment) => setOpened({ shipment, edit: true })}
         />
       )}
 
       <Drawer
         open={opened !== null}
         onClose={() => setOpened(null)}
-        title={opened ? `#${opened.number} · ${opened.customer.name}` : ""}
+        title={opened ? shipmentTitle(opened.shipment, lang) : ""}
         closeLabel={dict.table.close}
       >
         {opened && (
           <ShipmentDetail
-            key={opened.id}
+            key={opened.shipment.id}
             dict={dict}
             lang={lang}
-            id={opened.id}
+            id={opened.shipment.id}
+            startEditing={opened.edit}
             onChanged={reload}
           />
         )}
       </Drawer>
 
-      <ShipmentDialog
+      {importing && (
+        <GoodsImport
+          dict={dict}
+          lang={lang}
+          onClose={() => setImporting(false)}
+          onImported={reload}
+        />
+      )}
+
+      <NewShipmentDialog
         dict={dict}
         lang={lang}
-        editing={editing}
-        onClose={() => setEditing(null)}
+        open={creating}
+        onClose={() => setCreating(false)}
         onSaved={() => {
-          setEditing(null);
+          setCreating(false);
           reload();
         }}
       />

@@ -1,5 +1,6 @@
 "use client";
 
+import { RemoveButton } from "@/components/ui/remove-button";
 import { useState, type FormEvent } from "react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { CURRENCIES, formatMoney, minorFactor } from "@/components/travel/format";
@@ -13,7 +14,7 @@ import { errorMessage } from "@/lib/errors";
 import type { Paginated } from "@/lib/pagination";
 import { RateField, toRate, type RateValue } from "./rate-field";
 
-type Dict = Pick<Dictionary, "money" | "errors">;
+type Dict = Pick<Dictionary, "money" | "errors" | "master">;
 
 interface Cost {
   id: string;
@@ -83,9 +84,11 @@ export function TicketCosts({
                   ` = ${money(c.baseAmount, c.baseCurrency)}`} · {c.createdBy}
               </p>
             </div>
-            <Button size="sm" variant="ghost" onClick={() => void remove(c.id)}>
-              {t.removeCost}
-            </Button>
+            <RemoveButton
+              words={dict.master}
+              label={t.removeCost}
+              onConfirm={() => void remove(c.id)}
+            />
           </li>
         ))}
       </ul>

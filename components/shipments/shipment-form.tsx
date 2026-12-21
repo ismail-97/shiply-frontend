@@ -12,7 +12,7 @@ import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
-import { flightLine } from "@/lib/shipments/format";
+import { legLabel } from "@/lib/shipments/format";
 import type { LegOption, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { DeliveryFields, KEEP, type CustomerContacts } from "./delivery-fields";
 import { isValidItem, toItemRows, type Category, type ItemRow } from "./item-rows";
@@ -23,14 +23,20 @@ export function ShipmentForm({
   lang,
   shipment,
   onDone,
+  onCancel,
+  only,
 }: {
   dict: ShipmentsDict;
   lang: string;
   shipment: Shipment | null;
   onDone: () => void;
+  /** Outside a dialog, where there is nothing to close. */
+  onCancel?: () => void;
+  /** Edits one part of an existing shipment. */
+  only?: "items" | "delivery";
 }) {
   const t = dict.shipments;
-  const legLabel = (l: LegOption) => `${flightLine(l.flight, lang)} · ${l.travelerName}`;
+  const nameOf = (l: LegOption) => legLabel(l, lang);
 
   const [customer, setCustomer] = useState({
     id: shipment?.customer.id ?? "",
@@ -89,7 +95,8 @@ export function ShipmentForm({
     e.preventDefault();
     setError(null);
     if (!customer.id || !leg) return setError(t.incomplete);
-    if (!rows.every(isValidItem)) return setError(t.invalidItems);
+    if ((!shipment || only === "items") && !rows.every(isValidItem))
+      return setError(t.invalidItems);
 
     const body = {
       // A paid shipment refuses changes to these, so they are not sent at all.
@@ -98,15 +105,17 @@ export function ShipmentForm({
       // Leaving a key out keeps the shipment's copy.
       ...(addressId !== KEEP && { addressId: addressId || null }),
       ...(phoneId !== KEEP && { phoneId: phoneId || null }),
-      notes: notes.trim() || null,
-      ...(!locked && {
-        items: rows.map((r) => ({
-          categoryId: r.categoryId,
-          description: r.description.trim() || null,
-          quantity: Number(r.quantity),
-          weightKg: Math.round(Number(r.weightKg) * 100) / 100,
-        })),
-      }),
+      // Notes are written when a shipment is created; editing leaves them alone.
+      ...(!shipment && { notes: notes.trim() || null }),
+      ...(!locked &&
+        (!shipment || only === "items") && {
+          items: rows.map((r) => ({
+            categoryId: r.categoryId,
+            description: r.description.trim() || null,
+            quantity: Number(r.quantity),
+            weightKg: Math.round(Number(r.weightKg) * 100) / 100,
+          })),
+        }),
     };
 
     setSubmitting(true);
@@ -125,34 +134,38 @@ export function ShipmentForm({
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       {error && <Alert>{error}</Alert>}
-      {locked && <Alert tone="info">{dict.money.locked}</Alert>}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <RemoteSelect<{ id: string; name: string }>
-          label={t.customer}
-          path="/customers?sort=name"
-          value={customer.id}
-          selectedLabel={customer.name}
-          searchLabel={dict.table.search}
-          placeholder={t.chooseCustomer}
-          toLabel={(x) => x.name}
-          onChange={chooseCustomer}
-          disabled={locked}
-        />
-        <RemoteSelect<LegOption>
-          label={t.flight}
-          path="/shipments/leg-options?when=upcoming"
-          value={leg?.id ?? ""}
-          selectedLabel={leg ? legLabel(leg) : undefined}
-          searchLabel={dict.table.search}
-          placeholder={t.chooseFlight}
-          toLabel={legLabel}
-          onChange={(id, _label, item) => {
-            if (!id) setLeg(null);
-            else if (item) setLeg(item);
-          }}
-        />
-      </div>
-      {leg && (
+      {locked && !only && <Alert tone="info">{dict.money.locked}</Alert>}
+      {!only && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <RemoteSelect<{ id: string; name: string }>
+            label={t.customer}
+            path="/customers?sort=name"
+            value={customer.id}
+            selectedLabel={customer.name}
+            searchLabel={dict.table.search}
+            emptyLabel={dict.table.noResults}
+            placeholder={t.chooseCustomer}
+            toLabel={(x) => x.name}
+            onChange={chooseCustomer}
+            disabled={locked}
+          />
+          <RemoteSelect<LegOption>
+            label={t.flight}
+            path="/shipments/leg-options?when=upcoming"
+            value={leg?.id ?? ""}
+            selectedLabel={leg ? nameOf(leg) : undefined}
+            searchLabel={dict.table.search}
+            emptyLabel={dict.table.noResults}
+            placeholder={t.chooseFlight}
+            toLabel={nameOf}
+            onChange={(id, _label, item) => {
+              if (!id) setLeg(null);
+              else if (item) setLeg(item);
+            }}
+          />
+        </div>
+      )}
+      {leg && !only && (
         <p className="text-sm text-muted">
           {format(t.load, {
             load: formatKg(total, lang),
@@ -160,33 +173,48 @@ export function ShipmentForm({
           })}
         </p>
       )}
-      {over > 0 && (
+      {over > 0 && !only && (
         <Alert tone="info">{format(t.overbooked, { over: formatKg(over, lang) })}</Alert>
       )}
 
-      <DeliveryFields
-        dict={dict}
-        contacts={contacts}
-        current={customer.id === originalCustomerId ? (shipment?.delivery ?? null) : null}
-        addressId={addressId}
-        phoneId={phoneId}
-        onAddress={setAddressId}
-        onPhone={setPhoneId}
-      />
+      {/* An existing shipment's delivery and items are edited from their own sections. */}
+      {(!shipment || only === "delivery") && (
+        <DeliveryFields
+          dict={dict}
+          contacts={contacts}
+          current={customer.id === originalCustomerId ? (shipment?.delivery ?? null) : null}
+          addressId={addressId}
+          phoneId={phoneId}
+          onAddress={setAddressId}
+          onPhone={setPhoneId}
+        />
+      )}
 
-      {!locked && (
+      {!locked && (!shipment || only === "items") && (
         <ItemsEditor dict={dict} rows={rows} categories={categories} onChange={setRows} />
       )}
 
-      <Field label={dict.master.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      {!shipment && (
+        <Field label={dict.master.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      )}
 
       <div className="flex justify-end gap-2">
-        <DialogClose asChild>
-          <Button type="button" variant="outline">
+        {onCancel ? (
+          <Button type="button" variant="outline" onClick={onCancel}>
             {dict.master.cancel}
           </Button>
-        </DialogClose>
-        <Button type="submit" loading={submitting}>
+        ) : (
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              {dict.master.cancel}
+            </Button>
+          </DialogClose>
+        )}
+        <Button
+          type="submit"
+          loading={submitting}
+          disabled={!!shipment && customer.id !== originalCustomerId && !contacts}
+        >
           {shipment ? dict.master.save : dict.master.create}
         </Button>
       </div>

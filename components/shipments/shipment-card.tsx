@@ -1,9 +1,10 @@
 import { ArrowRight, Plane, UserRound, Weight } from "lucide-react";
-import { UnreadBadge } from "@/components/chat/unread-badge";
+import { ChatButton } from "@/components/chat/chat-button";
 import { formatKg } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
 import { CARD_TONE } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { shipmentTitle } from "@/lib/shipments/format";
 import { cn } from "@/lib/utils";
 import { StatusSelect } from "./status-select";
 
@@ -53,8 +54,7 @@ export function ShipmentCard({
         >
           {s.customer.name}
         </button>
-        <span className="flex shrink-0 items-center gap-1">
-          <UnreadBadge count={unread} label={dict.chat.unread} />
+        <span className="flex shrink-0 items-center">
           <PaymentBadge status={s.paymentStatus} label={dict.payment[s.paymentStatus]} />
         </span>
       </div>
@@ -84,15 +84,25 @@ export function ShipmentCard({
           <Weight aria-hidden className="size-3.5 text-muted" />
           {formatKg(s.weightKg, lang)}
         </span>
-        {/* The keyboard and touch way to do what dragging does. */}
-        <StatusSelect
-          dict={dict}
-          id={s.id}
-          number={s.number}
-          status={s.status}
-          onChanged={onChanged}
-          small
-        />
+        <span className="flex items-center gap-1">
+          <ChatButton
+            dict={dict}
+            lang={lang}
+            targetType="shipment"
+            targetId={s.id}
+            name={shipmentTitle(s, lang)}
+            unread={unread}
+          />
+          {/* The keyboard and touch way to do what dragging does. */}
+          <StatusSelect
+            dict={dict}
+            id={s.id}
+            number={s.number}
+            status={s.status}
+            onChanged={onChanged}
+            small
+          />
+        </span>
       </div>
     </li>
   );

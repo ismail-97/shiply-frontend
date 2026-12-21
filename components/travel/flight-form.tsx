@@ -129,6 +129,7 @@ export function FlightForm({
             value={form.values.airlineId}
             selectedLabel={form.values.airlineName}
             searchLabel={dict.table.search}
+            emptyLabel={dict.table.noResults}
             placeholder={t.chooseAirline}
             toLabel={(a) => a.name}
             onChange={(id, name) => {

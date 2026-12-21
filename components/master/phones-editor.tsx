@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { RemoveButton } from "@/components/ui/remove-button";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { MasterDict, PhoneItem } from "./types";
 
@@ -89,15 +90,7 @@ export function PhonesEditor({
             />
             {dict.defaultItem}
           </label>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={dict.remove}
-            onClick={() => remove(i)}
-          >
-            <Trash2 aria-hidden className="size-4" />
-          </Button>
+          <RemoveButton words={dict} label={dict.remove} onConfirm={() => remove(i)} />
         </div>
       ))}
       <Button

@@ -1,7 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { RemoveButton } from "@/components/ui/remove-button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { formatFlightTime, formatKg } from "./format";
@@ -101,6 +100,7 @@ export function LegEditor({
   leg,
   types,
   onChange,
+  hideFlight,
 }: {
   dict: TravelDict;
   lang: string;
@@ -108,6 +108,8 @@ export function LegEditor({
   leg: LegRow;
   types: BagType[];
   onChange: (leg: LegRow) => void;
+  /** When the flight is chosen elsewhere on the screen. */
+  hideFlight?: boolean;
 }) {
   const t = dict.tickets;
   const unused = types.filter((x) => !leg.bags.some((b) => b.baggageTypeId === x.id));
@@ -143,30 +145,30 @@ export function LegEditor({
   return (
     <fieldset className="flex flex-col gap-3 rounded-lg border border-line p-3">
       <legend className="px-1 text-sm font-semibold">{title}</legend>
-      <RemoteSelect<Flight>
-        label={dict.flights.flight}
-        path="/flights?sort=departs&order=desc"
-        value={leg.flightId}
-        selectedLabel={leg.flightLabel}
-        searchLabel={dict.table.search}
-        placeholder={t.chooseFlight}
-        toLabel={(f) => flightLabel(f, lang)}
-        onChange={(flightId, label) => onChange({ ...leg, flightId, flightLabel: label })}
-      />
+      {!hideFlight && (
+        <RemoteSelect<Flight>
+          label={dict.flights.flight}
+          path="/flights?sort=departs&order=desc"
+          value={leg.flightId}
+          selectedLabel={leg.flightLabel}
+          searchLabel={dict.table.search}
+          emptyLabel={dict.table.noResults}
+          placeholder={t.chooseFlight}
+          toLabel={(f) => flightLabel(f, lang)}
+          onChange={(flightId, label) => onChange({ ...leg, flightId, flightLabel: label })}
+        />
+      )}
 
       {leg.bags.map((bag, i) => (
         <div key={bag.baggageTypeId} className="rounded-lg border border-line p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-medium">{bag.name}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`${dict.master.remove}: ${bag.name}`}
-              onClick={() => onChange({ ...leg, bags: leg.bags.filter((_, n) => n !== i) })}
-            >
-              <Trash2 aria-hidden className="size-4" />
-            </Button>
+            <RemoveButton
+              words={dict.master}
+              name={bag.name}
+              label={`${dict.master.remove}: ${bag.name}`}
+              onConfirm={() => onChange({ ...leg, bags: leg.bags.filter((_, n) => n !== i) })}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {number(i, "piecesTotal", t.piecesTotal, "1")}

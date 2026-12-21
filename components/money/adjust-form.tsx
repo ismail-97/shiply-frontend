@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { RemoveButton } from "@/components/ui/remove-button";
+import { Plus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { minorFactor } from "@/components/travel/format";
@@ -122,15 +123,11 @@ export function AdjustForm({
             value={x.amount}
             onChange={(e) => setExtra(x.key, { amount: e.target.value })}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t.remove}
-            onClick={() => setExtras((all) => all.filter((y) => y.key !== x.key))}
-          >
-            <Trash2 aria-hidden className="size-4" />
-          </Button>
+          <RemoveButton
+            words={dict.master}
+            label={t.remove}
+            onConfirm={() => setExtras((all) => all.filter((y) => y.key !== x.key))}
+          />
         </div>
       ))}
       <Button

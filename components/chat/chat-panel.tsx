@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authedApi, useSession } from "@/lib/auth/session";
@@ -9,7 +9,7 @@ import { announceRead } from "@/lib/chat/use-unread";
 import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
 import { useChatRoom, useRealtime } from "@/lib/realtime";
-import { formatWhen } from "@/lib/shipments/format";
+import { formatDay, formatTime } from "@/lib/shipments/format";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +50,9 @@ export function ChatPanel({
   const room = useChatRoom({ targetType, targetId });
   const path = `/${targetType}s/${targetId}/messages`;
   const elsewhere = (chat: ChatRef) => chat.targetType !== targetType || chat.targetId !== targetId;
+
+  // An unmatched import carries its importer's id, but someone else wrote it.
+  const mine = (m: Message) => (!m.imported || m.mapped) && m.author.id === me;
 
   function markRead() {
     authedApi(`${path}/read`, { method: "POST" })
@@ -122,7 +125,8 @@ export function ChatPanel({
     try {
       const sent = await authedApi<Message>(path, { body: { body } });
       setMessages((current) => merge(current, [sent]));
-      setDraft("");
+      // Keep what was typed while the message was on its way.
+      setDraft((typed) => (typed.trim() === body ? "" : typed));
       setError(null);
     } catch (err) {
       setError(errorMessage(err, dict.errors));
@@ -132,17 +136,18 @@ export function ChatPanel({
 
   const last = messages.at(-1);
   const seenBy =
-    last && last.author.id === me
+    last && mine(last)
       ? reads.filter((r) => r.userId !== me && r.lastReadAt >= last.createdAt).map((r) => r.name)
       : [];
 
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-line bg-background p-4 text-sm">
-      <h2 className="font-semibold">{t.title}</h2>
-      <p className="text-xs text-muted">{t.internal}</p>
+    <section aria-label={t.title} className="flex flex-col gap-2 text-sm">
       {error && <Alert>{error}</Alert>}
 
-      <ol ref={list} className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+      <ol
+        ref={list}
+        className="flex h-[52vh] flex-col gap-2 overflow-y-auto rounded-xl bg-surface p-3"
+      >
         {hasMore && (
           <li className="text-center">
             <Button size="sm" variant="ghost" onClick={() => void load(page + 1)}>
@@ -151,22 +156,35 @@ export function ChatPanel({
           </li>
         )}
         {messages.length === 0 && <li className="text-muted">{t.empty}</li>}
-        {messages.map((m) => (
-          <li
-            key={m.id}
-            className={cn(
-              "max-w-[85%] rounded-xl px-3 py-2",
-              m.author.id === me ? "self-end bg-accent-soft" : "self-start bg-surface",
-            )}
-          >
-            <p className="text-xs text-muted">
-              {m.author.name} · {formatWhen(m.createdAt, lang)}
-            </p>
-            <p dir="auto" className="break-words whitespace-pre-wrap">
-              {m.body}
-            </p>
-          </li>
-        ))}
+        {messages.map((m, i) => {
+          // The date is written once, above the first message of each day.
+          const day = formatDay(m.createdAt, lang);
+          const newDay = i === 0 || formatDay(messages[i - 1].createdAt, lang) !== day;
+          return (
+            <Fragment key={m.id}>
+              {newDay && (
+                <li className="self-center rounded-full bg-background px-3 py-0.5 text-xs font-medium text-muted shadow-xs">
+                  {day}
+                </li>
+              )}
+              <li
+                className={cn(
+                  "max-w-[85%] shrink-0 rounded-xl px-3 py-2",
+                  mine(m) ? "self-end bg-accent-soft" : "self-start bg-background shadow-xs",
+                )}
+              >
+                <p className="text-xs font-medium text-muted">{m.author.name}</p>
+                <p dir="auto" className="break-words whitespace-pre-wrap">
+                  {m.body}
+                </p>
+                <p className="mt-0.5 text-end text-[11px] text-muted">
+                  {formatTime(m.createdAt, lang)}
+                  {m.imported && ` · ${t.imported}`}
+                </p>
+              </li>
+            </Fragment>
+          );
+        })}
       </ol>
 
       <p aria-live="polite" className="min-h-4 text-end text-xs text-muted">

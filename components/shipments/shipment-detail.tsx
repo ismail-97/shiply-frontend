@@ -1,8 +1,9 @@
 "use client";
 
+import { ArrowRight, Pencil } from "lucide-react";
 import { useState } from "react";
 import { formatKg } from "@/components/travel/format";
-import { ChatPanel } from "@/components/chat/chat-panel";
+import { ChatButton } from "@/components/chat/chat-button";
 import { Attachments } from "@/components/files/attachments";
 import { Alert } from "@/components/ui/alert";
 import { PaymentBadge } from "@/components/ui/badge";
@@ -11,11 +12,12 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { PriceSection } from "@/components/money/price-section";
 import { format } from "@/lib/i18n/format";
 import { useRealtime } from "@/lib/realtime";
-import { flightLine, formatWhen } from "@/lib/shipments/format";
+import { formatFlightClock, formatWhen, shipmentTitle } from "@/lib/shipments/format";
+import { cityName } from "@/lib/travel/cities";
 import { BADGE_KEY } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { ItemsList } from "./items-list";
-import { ShipmentDialog } from "./shipment-dialog";
+import { ShipmentForm } from "./shipment-form";
 import { StatusSelect } from "./status-select";
 
 export function ShipmentDetail({
@@ -23,15 +25,22 @@ export function ShipmentDetail({
   lang,
   id,
   onChanged,
+  withChat,
+  startEditing = false,
 }: {
   dict: ShipmentsDict;
   lang: string;
   id: string;
   /** Tells the list behind a drawer to reload. */
   onChanged?: () => void;
+  /** Where there is no card or row to open the chat from. */
+  withChat?: boolean;
+  startEditing?: boolean;
 }) {
   const t = dict.shipments;
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<"all" | "items" | "delivery" | null>(
+    startEditing ? "all" : null,
+  );
   const [version, setVersion] = useState(0);
   const reload = () => {
     setVersion((v) => v + 1);
@@ -48,18 +57,60 @@ export function ShipmentDetail({
     if (e.shipmentId === id) setVersion((v) => v + 1);
   });
 
+  const saved = () => {
+    setEditing(null);
+    reload();
+  };
+  const form = (only?: "items" | "delivery") => (
+    <ShipmentForm
+      dict={dict}
+      lang={lang}
+      shipment={shipment!}
+      only={only}
+      onCancel={() => setEditing(null)}
+      onDone={saved}
+    />
+  );
+  const pencil = (part: "items" | "delivery", label: string) => (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-8 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text dark:hover:bg-accent-soft"
+      aria-label={`${dict.master.edit}: ${label}`}
+      title={dict.master.edit}
+      onClick={() => setEditing(part)}
+    >
+      <Pencil aria-hidden className="size-4" />
+    </Button>
+  );
+
   return (
     <div className="flex flex-col gap-6">
       {error && <Alert>{error}</Alert>}
-      {shipment && (
+      {shipment && editing === "all" && (
+        <>
+          <h2 className="text-lg font-semibold tracking-tight">{t.editTitle}</h2>
+          {form()}
+        </>
+      )}
+      {shipment && editing !== "all" && (
         <>
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight">
-                #{shipment.number} · {shipment.customer.name}
-              </h2>
-              <p className="text-sm text-muted">
-                {flightLine(shipment.leg.flight, lang)} · {shipment.leg.travelerName}
+              {/* A drawer already names the shipment in its own heading. */}
+              {withChat && (
+                <h2 className="text-lg font-semibold tracking-tight">
+                  {shipmentTitle(shipment, lang)}
+                </h2>
+              )}
+              <p className="font-medium">
+                <span dir="ltr">{shipment.leg.flight.flightNumber}</span> ·{" "}
+                {formatFlightClock(shipment.leg.flight.departsAt, lang)}
+              </p>
+              <p className="flex items-center gap-1.5 text-sm">
+                {cityName(shipment.leg.flight.originCity, lang)}
+                <ArrowRight aria-hidden className="size-4 text-muted rtl:-scale-x-100" />
+                {cityName(shipment.leg.flight.destinationCity, lang)}
               </p>
               <p className="text-sm text-muted">
                 {format(t.load, {
@@ -80,7 +131,21 @@ export function ShipmentDetail({
                 status={shipment.status}
                 onChanged={reload}
               />
-              <Button variant="outline" onClick={() => setEditing(true)}>
+              {withChat && (
+                <ChatButton
+                  dict={dict}
+                  lang={lang}
+                  targetType="shipment"
+                  targetId={shipment.id}
+                  name={shipmentTitle(shipment, lang)}
+                />
+              )}
+              <Button
+                size="sm"
+                className="rounded-full bg-accent-soft px-4 text-accent-text hover:bg-accent hover:text-white"
+                onClick={() => setEditing("all")}
+              >
+                <Pencil aria-hidden className="size-3.5" />
                 {dict.master.edit}
               </Button>
             </div>
@@ -94,18 +159,22 @@ export function ShipmentDetail({
             </Alert>
           )}
 
-          <section className="rounded-xl border border-line bg-background p-4 text-sm">
-            <h2 className="mb-1 font-semibold">{t.delivery}</h2>
-            <p>
-              {[shipment.delivery.line, shipment.delivery.city].filter(Boolean).join(", ") || "—"}
-            </p>
-            <p dir="ltr" className="text-muted rtl:text-end">
-              {shipment.delivery.phone}
-            </p>
-            {shipment.notes && <p className="mt-2 text-muted">{shipment.notes}</p>}
-          </section>
+          {editing === "items" ? (
+            <section className="rounded-xl border border-line bg-background p-4">
+              {form("items")}
+            </section>
+          ) : (
+            <ItemsList
+              dict={dict}
+              lang={lang}
+              items={shipment.items}
+              totalKg={shipment.weightKg}
+              // A priced shipment's items are fixed.
+              action={!shipment.priceLocked && pencil("items", t.items)}
+            />
+          )}
 
-          <ItemsList dict={dict} lang={lang} items={shipment.items} totalKg={shipment.weightKg} />
+          <Attachments dict={dict} lang={lang} targetType="shipment" targetId={shipment.id} />
 
           <PriceSection
             dict={dict}
@@ -115,15 +184,26 @@ export function ShipmentDetail({
             onChanged={reload}
           />
 
-          <Attachments dict={dict} lang={lang} targetType="shipment" targetId={shipment.id} />
-
-          <ChatPanel
-            key={shipment.id}
-            dict={dict}
-            lang={lang}
-            targetType="shipment"
-            targetId={shipment.id}
-          />
+          <section className="rounded-xl border border-line bg-background p-4 text-sm">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <h2 className="font-semibold">{t.delivery}</h2>
+              {editing !== "delivery" && pencil("delivery", t.delivery)}
+            </div>
+            {editing === "delivery" ? (
+              form("delivery")
+            ) : (
+              <>
+                <p>
+                  {[shipment.delivery.line, shipment.delivery.city].filter(Boolean).join(", ") ||
+                    "—"}
+                </p>
+                <p dir="ltr" className="text-muted rtl:text-end">
+                  {shipment.delivery.phone}
+                </p>
+                {shipment.notes && <p className="mt-2 text-muted">{shipment.notes}</p>}
+              </>
+            )}
+          </section>
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <h2 className="mb-2 font-semibold">{t.history}</h2>
@@ -138,17 +218,6 @@ export function ShipmentDetail({
               ))}
             </ol>
           </section>
-
-          <ShipmentDialog
-            dict={dict}
-            lang={lang}
-            editing={editing ? shipment : null}
-            onClose={() => setEditing(false)}
-            onSaved={() => {
-              setEditing(false);
-              reload();
-            }}
-          />
         </>
       )}
     </div>

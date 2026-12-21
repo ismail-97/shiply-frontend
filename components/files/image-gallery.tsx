@@ -1,0 +1,191 @@
+"use client";
+
+import { ChevronLeft, ChevronRight, Download, Eye, Users, X } from "lucide-react";
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { format } from "@/lib/i18n/format";
+import { cn } from "@/lib/utils";
+import type { FilesDict, PortalFile } from "./types";
+
+const arrow =
+  "absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-white";
+
+const THUMBNAILS = 4;
+const SWIPE_PX = 40;
+
+/** Images as small thumbnails; one opens a window that steps through all of them. */
+export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
+  dict,
+  images,
+  onOpen,
+  actions,
+}: {
+  dict: FilesDict;
+  images: T[];
+  /** Opens the original file. */
+  onOpen: (file: T) => void;
+  /** What can be done with the image on show. */
+  actions?: (file: T) => ReactNode;
+}) {
+  const t = dict.files;
+  const [shown, setShown] = useState<number | null>(null);
+  // The first link that worked is kept, so reloading the list does not download a picture again.
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const source = (file: T) => links[file.id] ?? file.previewUrl!;
+  const keep = (file: T) => setLinks((l) => ({ ...l, [file.id]: file.previewUrl! }));
+
+  // Removing the image on show moves to its neighbour.
+  const index = shown === null ? 0 : Math.min(shown, images.length - 1);
+  const current = shown === null ? undefined : images[index];
+  const step = (by: number) => setShown((index + by + images.length) % images.length);
+  const more = images.length - THUMBNAILS;
+
+  const rtl = () => document.documentElement.dir === "rtl";
+  const pressedAt = useRef<number | null>(null);
+
+  function onPointerUp(e: PointerEvent) {
+    const moved = e.clientX - (pressedAt.current ?? e.clientX);
+    pressedAt.current = null;
+    if (images.length > 1 && Math.abs(moved) > SWIPE_PX) step(moved < 0 !== rtl() ? 1 : -1);
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const forward = rtl() ? "ArrowLeft" : "ArrowRight";
+    step(e.key === forward ? 1 : -1);
+  }
+
+  return (
+    <>
+      <ul className="flex flex-wrap gap-2">
+        {images.slice(0, THUMBNAILS).map((f, i) => (
+          <li key={f.id}>
+            <button
+              type="button"
+              onClick={() => setShown(i)}
+              aria-label={
+                format(t.view, { name: f.fileName }) +
+                (more > 0 && i === THUMBNAILS - 1 ? ` (+${more})` : "")
+              }
+              title={f.fileName}
+              className="group relative block size-20 overflow-hidden rounded-lg border border-line bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {/* The link is signed and short-lived, so it cannot go through the image optimizer. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={source(f)}
+                alt={f.fileName}
+                onLoad={() => !links[f.id] && keep(f)}
+                onError={() => keep(f)}
+                className="size-full object-cover"
+              />
+              {more > 0 && i === THUMBNAILS - 1 ? (
+                <span
+                  dir="ltr"
+                  className="absolute inset-0 grid place-items-center bg-black/55 text-base font-semibold text-white transition-colors group-hover:bg-black/70"
+                >
+                  +{more}
+                </span>
+              ) : (
+                <span className="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <Eye aria-hidden className="size-5" />
+                </span>
+              )}
+              {f.shared && (
+                <span
+                  title={t.shared}
+                  className="absolute end-1 top-1 grid size-5 place-items-center rounded-full bg-accent text-white"
+                >
+                  <Users aria-hidden className="size-3" />
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <Dialog open={!!current} onOpenChange={(open) => !open && setShown(null)}>
+        {current && (
+          <DialogContent
+            title={current.fileName}
+            description={format(t.position, { n: index + 1, total: images.length })}
+            className="max-w-4xl"
+            onKeyDown={onKeyDown}
+          >
+            <DialogClose
+              aria-label={t.close}
+              className="absolute end-4 top-4 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <X aria-hidden className="size-4" />
+            </DialogClose>
+            <div
+              className="relative h-[62vh] touch-pan-y select-none overflow-hidden rounded-lg bg-surface"
+              onPointerDown={(e) => (pressedAt.current = e.clientX)}
+              onPointerUp={onPointerUp}
+              onPointerCancel={() => (pressedAt.current = null)}
+            >
+              {/* Every picture is loaded side by side, so moving only slides the row. */}
+              <div
+                style={{ "--at": index } as CSSProperties}
+                className="flex h-full translate-x-[calc(var(--at)*-100%)] transition-transform duration-300 ease-out motion-reduce:transition-none rtl:translate-x-[calc(var(--at)*100%)]"
+              >
+                {images.map((f, i) => (
+                  <div
+                    key={f.id}
+                    inert={i !== index}
+                    className="grid h-full w-full shrink-0 place-items-center"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={source(f)}
+                      alt={f.fileName}
+                      draggable={false}
+                      onLoad={() => !links[f.id] && keep(f)}
+                      onError={() => keep(f)}
+                      className="max-h-[62vh] max-w-full object-contain"
+                    />
+                  </div>
+                ))}
+              </div>
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={t.previous}
+                    onClick={() => step(-1)}
+                    className={cn(arrow, "start-2")}
+                  >
+                    <ChevronLeft aria-hidden className="size-5 rtl:-scale-x-100" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t.next}
+                    onClick={() => step(1)}
+                    className={cn(arrow, "end-2")}
+                  >
+                    <ChevronRight aria-hidden className="size-5 rtl:-scale-x-100" />
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-end gap-3 text-sm">
+              {actions?.(current)}
+              <Button size="sm" variant="outline" onClick={() => onOpen(current)}>
+                <Download aria-hidden className="size-4" />
+                {t.original}
+              </Button>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+    </>
+  );
+}

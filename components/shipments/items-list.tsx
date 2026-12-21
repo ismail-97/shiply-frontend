@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatKg } from "@/components/travel/format";
 import type { ShipmentItem, ShipmentsDict } from "@/lib/shipments/types";
 
@@ -6,18 +7,24 @@ export function ItemsList({
   lang,
   items,
   totalKg,
+  action,
 }: {
   dict: ShipmentsDict;
   lang: string;
   items: Omit<ShipmentItem, "id" | "categoryId">[];
   totalKg: number;
+  /** Sits beside the heading. */
+  action?: ReactNode;
 }) {
   const t = dict.shipments;
   return (
     <section className="rounded-xl border border-line bg-background p-4">
-      <h2 className="mb-2 text-sm font-semibold">
-        {t.items} · {formatKg(totalKg, lang)}
-      </h2>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">
+          {t.items} · {formatKg(totalKg, lang)}
+        </h2>
+        {action}
+      </div>
       {items.length === 0 ? (
         <p className="text-sm text-muted">{t.noItems}</p>
       ) : (

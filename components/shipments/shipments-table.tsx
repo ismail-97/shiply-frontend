@@ -1,6 +1,6 @@
 "use client";
 
-import { UnreadBadge } from "@/components/chat/unread-badge";
+import { ChatButton } from "@/components/chat/chat-button";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { ArchivedFilter } from "@/components/master/archived-filter";
@@ -10,7 +10,7 @@ import { PaymentBadge } from "@/components/ui/badge";
 import { Select } from "@/components/ui/select";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { useUnread } from "@/lib/chat/use-unread";
-import { flightLine } from "@/lib/shipments/format";
+import { flightLine, shipmentTitle } from "@/lib/shipments/format";
 import { BADGE_KEY, STATUSES } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { ShipmentDetail } from "./shipment-detail";
@@ -52,7 +52,14 @@ export function ShipmentsTable({
       cell: (r) => (
         <span className="flex items-center gap-1.5 font-medium">
           #{r.number}
-          <UnreadBadge count={unread[r.id]} label={dict.chat.unread} />
+          <ChatButton
+            dict={dict}
+            lang={lang}
+            targetType="shipment"
+            targetId={r.id}
+            name={shipmentTitle(r, lang)}
+            unread={unread[r.id]}
+          />
         </span>
       ),
     },
@@ -114,7 +121,7 @@ export function ShipmentsTable({
     <DataTable
       columns={columns}
       query={query}
-      rowTitle={(r) => `#${r.number} · ${r.customer.name}`}
+      rowTitle={(r) => shipmentTitle(r, lang)}
       renderDetail={(r) => (
         <ShipmentDetail key={r.id} dict={dict} lang={lang} id={r.id} onChanged={query.refetch} />
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { RemoveButton } from "@/components/ui/remove-button";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
@@ -66,15 +66,11 @@ export function ItemsEditor({
             value={row.weightKg}
             onChange={(e) => set(row.key, { weightKg: e.target.value })}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={dict.master.remove}
-            onClick={() => onChange(rows.filter((r) => r.key !== row.key))}
-          >
-            <Trash2 aria-hidden className="size-4" />
-          </Button>
+          <RemoveButton
+            words={dict.master}
+            label={dict.master.remove}
+            onConfirm={() => onChange(rows.filter((r) => r.key !== row.key))}
+          />
         </div>
       ))}
       <Button

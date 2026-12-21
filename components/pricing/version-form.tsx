@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { RemoveButton } from "@/components/ui/remove-button";
+import { Plus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { minorFactor } from "@/components/travel/format";
@@ -187,15 +188,11 @@ export function VersionForm({
               <option value="kg">{dict.money.perKg}</option>
               <option value="unit">{dict.money.perUnit}</option>
             </select>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={dict.money.remove}
-              onClick={() => setRows((all) => all.filter((x) => x.key !== r.key))}
-            >
-              <Trash2 aria-hidden className="size-4" />
-            </Button>
+            <RemoveButton
+              words={dict.master}
+              label={dict.money.remove}
+              onConfirm={() => setRows((all) => all.filter((x) => x.key !== r.key))}
+            />
           </div>
         </div>
       ))}

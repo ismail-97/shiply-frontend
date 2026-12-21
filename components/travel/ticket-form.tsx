@@ -1,5 +1,6 @@
 "use client";
 
+import { RemoveButton } from "@/components/ui/remove-button";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { RateField, toRate, type RateValue } from "@/components/money/rate-field";
@@ -129,6 +130,7 @@ export function TicketForm({
           value={traveler.id}
           selectedLabel={traveler.name}
           searchLabel={dict.table.search}
+          emptyLabel={dict.table.noResults}
           placeholder={t.chooseTraveler}
           toLabel={(x) => x.name}
           onChange={(id, name) => setTraveler({ id, name })}
@@ -151,14 +153,23 @@ export function TicketForm({
           onChange={(next) => setLegs((all) => all.map((l) => (l.key === next.key ? next : l)))}
         />
       ))}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => setLegs((all) => (all.length === 1 ? [...all, emptyLeg()] : [all[0]]))}
-      >
-        {legs.length === 1 ? t.addReturn : t.removeReturn}
-      </Button>
+      {legs.length === 1 ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setLegs((all) => [...all, emptyLeg()])}
+        >
+          {t.addReturn}
+        </Button>
+      ) : (
+        <RemoveButton
+          words={dict.master}
+          label={t.removeReturn}
+          className="self-end"
+          onConfirm={() => setLegs((all) => [all[0]])}
+        />
+      )}
 
       {money && (
         <div className="grid gap-3 sm:grid-cols-3">

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { UnreadBadge } from "@/components/chat/unread-badge";
+import { ChatButton } from "@/components/chat/chat-button";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { ArchivedFilter } from "@/components/master/archived-filter";
 import { RowActions } from "@/components/master/row-actions";
+import { TicketImport } from "@/components/import/ticket-import";
+import type { ImportDict } from "@/components/import/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
@@ -14,9 +16,9 @@ import { useUnread } from "@/lib/chat/use-unread";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
 import { TicketDetails } from "./ticket-details";
 import { TicketForm } from "./ticket-form";
-import { canSeeMoney, type Ticket, type TravelDict } from "./types";
+import { canSeeMoney, type Ticket } from "./types";
 
-export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) {
+export function TicketsPage({ dict, lang }: { dict: ImportDict; lang: string }) {
   const t = dict.tickets;
   const session = useSession();
   const money = session.status === "authenticated" && canSeeMoney(session.session.role);
@@ -30,15 +32,26 @@ export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
     query.items.map((i) => i.id),
   );
   const [editing, setEditing] = useState<Ticket | "new" | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const columns: Column<Ticket>[] = [
     {
       key: "traveler",
       header: t.traveler,
       cell: (r) => (
-        <span className={r.archivedAt ? "text-muted line-through" : "font-medium"}>
-          {r.traveler.name} <UnreadBadge count={unread[r.id]} label={dict.chat.unread} />
-          <span className="block text-xs font-normal text-muted">{r.bookingRef}</span>
+        <span className="flex items-center gap-2">
+          <span className={r.archivedAt ? "text-muted line-through" : "font-medium"}>
+            {r.traveler.name}
+            <span className="block text-xs font-normal text-muted">{r.bookingRef}</span>
+          </span>
+          <ChatButton
+            dict={dict}
+            lang={lang}
+            targetType="ticket"
+            targetId={r.id}
+            name={r.traveler.name}
+            unread={unread[r.id]}
+          />
         </span>
       ),
     },
@@ -94,7 +107,14 @@ export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
           <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
           <p className="text-sm text-muted">{t.subtitle}</p>
         </div>
-        <Button onClick={() => setEditing("new")}>{t.new}</Button>
+        <div className="flex gap-2">
+          {money && (
+            <Button variant="outline" onClick={() => setImporting(true)}>
+              {dict.importer.button}
+            </Button>
+          )}
+          <Button onClick={() => setEditing("new")}>{t.new}</Button>
+        </div>
       </header>
 
       <DataTable
@@ -113,6 +133,15 @@ export function TicketsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
           />
         }
       />
+
+      {importing && (
+        <TicketImport
+          dict={dict}
+          lang={lang}
+          onClose={() => setImporting(false)}
+          onImported={query.refetch}
+        />
+      )}
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         {editing !== null && (

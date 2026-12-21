@@ -1,36 +1,30 @@
 "use client";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import type { ShipmentsDict } from "@/lib/shipments/types";
 import { ShipmentForm } from "./shipment-form";
 
-export function ShipmentDialog({
+export function NewShipmentDialog({
   dict,
   lang,
-  editing,
+  open,
   onClose,
   onSaved,
 }: {
   dict: ShipmentsDict;
   lang: string;
-  editing: Shipment | "new" | null;
+  open: boolean;
   onClose: () => void;
   onSaved: () => void;
 }) {
   return (
-    <Dialog open={editing !== null} onOpenChange={(o) => !o && onClose()}>
-      {editing !== null && (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      {open && (
         <DialogContent
-          title={editing === "new" ? dict.shipments.new : dict.shipments.editTitle}
+          title={dict.shipments.new}
           className="max-h-[90vh] max-w-3xl overflow-y-auto"
         >
-          <ShipmentForm
-            key={editing === "new" ? "new" : editing.id}
-            dict={dict}
-            lang={lang}
-            shipment={editing === "new" ? null : editing}
-            onDone={onSaved}
-          />
+          <ShipmentForm dict={dict} lang={lang} shipment={null} onDone={onSaved} />
         </DialogContent>
       )}
     </Dialog>
