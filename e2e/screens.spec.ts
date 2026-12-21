@@ -1,3 +1,4 @@
+import { crc32, deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { expectNoSidewaysScroll, seedCompany, signIn, watchErrors } from "./helpers";
 
@@ -22,6 +23,30 @@ const PIXEL = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==",
   "base64",
 );
+
+/** A plain grey picture of any size, to see how a large photo is shown. */
+function picture(width: number, height: number): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, 0], 8); // 8-bit greyscale
+  const rows = Buffer.alloc((width + 1) * height, 160);
+  for (let y = 0; y < height; y++) rows[y * (width + 1)] = 0;
+  return Buffer.concat([
+    Buffer.from("89504e470d0a1a0a", "hex"),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(rows)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
 
 let company: Awaited<ReturnType<typeof seedCompany>>;
 test.beforeAll(async () => {
@@ -208,9 +233,53 @@ test("a ticket has its own chat", async ({ page }, info) => {
   await page.getByRole("button", { name: /^Team chat: ahmed hassan/i }).click();
   const drawer = page.getByRole("dialog");
   const chat = drawer.locator("textarea");
+  // One line is as tall as the Send button; a long message makes the box grow.
+  const send = drawer.getByRole("button", { name: "Send" });
+  const height = async (of: typeof chat) => (await of.boundingBox())!.height;
+  expect(await height(chat)).toBe(await height(send));
+  await chat.fill("line\n".repeat(6));
+  expect(await height(chat)).toBeGreaterThan(100);
+  await page.screenshot({ path: info.outputPath("ticket-chat-long.png") });
   await chat.fill("Seat confirmed");
   await chat.press("Enter");
   await expect(drawer.getByRole("listitem").getByText("Seat confirmed")).toBeVisible();
+
+  // Files go with or without text: a picture shows in place, a document downloads.
+  const attach = drawer.locator('input[type="file"]');
+  await attach.setInputFiles({ name: "page.html", mimeType: "text/html", buffer: PIXEL });
+  await expect(drawer.getByText("this type of file can't be sent", { exact: false })).toBeVisible();
+  await attach.setInputFiles([
+    { name: "seat.png", mimeType: "image/png", buffer: picture(2400, 1800) },
+    { name: "clip.mp4", mimeType: "video/mp4", buffer: PIXEL },
+    { name: "list.xlsx", mimeType: "", buffer: PIXEL },
+    { name: "wrong.pdf", mimeType: "application/pdf", buffer: PIXEL },
+  ]);
+  await drawer.getByRole("button", { name: "Remove wrong.pdf" }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(drawer.getByText("wrong.pdf")).toBeHidden();
+  await drawer.getByRole("button", { name: "Send" }).click();
+
+  const sent = drawer.getByRole("listitem").filter({ hasText: "list.xlsx" }).first();
+  await expect(sent.getByRole("img", { name: "seat.png" })).toBeVisible();
+  await expect(sent.locator("video")).toBeVisible();
+  // A large photo is shown at a comfortable size, keeping its shape.
+  const shown = sent.getByRole("img", { name: "seat.png" });
+  await expect.poll(async () => (await shown.boundingBox())!.height).toBe(288);
+  expect((await shown.boundingBox())!.width).toBe(384);
+  await expect(drawer.getByRole("button", { name: "Remove list.xlsx" })).toBeHidden();
   await page.screenshot({ path: info.outputPath("ticket-chat.png") });
+  await sent.getByRole("button", { name: "View seat.png" }).click();
+  // Downloading saves the file and opens no tab.
+  const viewer = page.getByRole("dialog", { name: "seat.png" });
+  const saved = page.waitForEvent("download");
+  await viewer.getByRole("button", { name: "Download seat.png" }).click();
+  expect((await saved).suggestedFilename()).toBe("seat.png");
+  await page.keyboard.press("Escape");
+  for (const name of ["list.xlsx", "clip.mp4", "seat.png"]) {
+    const next = page.waitForEvent("download");
+    await sent.getByRole("button", { name: `Download ${name}` }).click();
+    expect((await next).suggestedFilename()).toBe(name);
+  }
+  expect(page.context().pages()).toHaveLength(1);
   expect(errors).toEqual([]);
 });

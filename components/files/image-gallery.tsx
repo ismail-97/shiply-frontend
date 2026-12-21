@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Download, Eye, Users, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, Users, X } from "lucide-react";
 import {
   useRef,
   useState,
@@ -9,10 +9,10 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
+import { DownloadButton } from "./download-button";
 import type { FilesDict, PortalFile } from "./types";
 
 const arrow =
@@ -25,15 +25,17 @@ const SWIPE_PX = 40;
 export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
   dict,
   images,
-  onOpen,
+  onDownload,
   actions,
+  full,
 }: {
   dict: FilesDict;
   images: T[];
-  /** Opens the original file. */
-  onOpen: (file: T) => void;
+  onDownload: (file: T) => void;
   /** What can be done with the image on show. */
   actions?: (file: T) => ReactNode;
+  /** Shows every picture itself, at its own size up to a comfortable one, not as thumbnails. */
+  full?: boolean;
 }) {
   const t = dict.files;
   const [shown, setShown] = useState<number | null>(null);
@@ -63,10 +65,47 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
     step(e.key === forward ? 1 : -1);
   }
 
+  const download = (file: T, className?: string) => (
+    <DownloadButton
+      label={format(t.downloadNamed, { name: file.fileName })}
+      onClick={() => onDownload(file)}
+      className={className}
+    />
+  );
+
+  const pictures = (
+    <ul className="flex flex-col items-start gap-2">
+      {images.map((f, i) => (
+        <li key={f.id} className="relative max-w-full">
+          <button
+            type="button"
+            onClick={() => setShown(i)}
+            aria-label={format(t.view, { name: f.fileName })}
+            className="block max-w-full overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={source(f)}
+              alt={f.fileName}
+              onLoad={() => !links[f.id] && keep(f)}
+              onError={() => keep(f)}
+              className="h-auto max-h-72 w-auto max-w-full"
+            />
+          </button>
+          {download(
+            f,
+            "absolute end-1 top-1 bg-black/55 text-white hover:bg-black/75 hover:text-white",
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <>
-      <ul className="flex flex-wrap gap-2">
-        {images.slice(0, THUMBNAILS).map((f, i) => (
+      {full && pictures}
+      <ul className={cn("flex flex-wrap gap-2", full && "hidden")}>
+        {images.slice(0, full ? 0 : THUMBNAILS).map((f, i) => (
           <li key={f.id}>
             <button
               type="button"
@@ -178,10 +217,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-end gap-3 text-sm">
               {actions?.(current)}
-              <Button size="sm" variant="outline" onClick={() => onOpen(current)}>
-                <Download aria-hidden className="size-4" />
-                {t.original}
-              </Button>
+              {download(current)}
             </div>
           </DialogContent>
         )}

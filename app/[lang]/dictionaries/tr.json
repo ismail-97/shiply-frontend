@@ -425,7 +425,8 @@
     "IMPORT_NO_CHAT": "Zip içinde sohbet metni yok.",
     "IMPORT_TOO_LONG": "Sohbet içe aktarılamayacak kadar uzun.",
     "CHAT_ALREADY_IMPORTED": "Bu bilete zaten bir sohbet aktarılmış.",
-    "IMPORT_UNKNOWN_SENDER": "Seçilen gönderenlerden biri artık ekipte değil."
+    "IMPORT_UNKNOWN_SENDER": "Seçilen gönderenlerden biri artık ekipte değil.",
+    "CHAT_FILE_NOT_FOUND": "Bu dosya artık mevcut değil."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -628,7 +629,7 @@
     "hint": "Resim veya PDF, her biri en fazla 10 MB.",
     "none": "Henüz dosya yok.",
     "noneRemoved": "Kaldırılmış dosya yok.",
-    "open": "{name} dosyasını aç",
+    "downloadNamed": "{name} dosyasını indir",
     "shared": "Müşteri görebilir",
     "remove": "Kaldır",
     "restore": "Geri getir",
@@ -642,11 +643,10 @@
     "previous": "Önceki görsel",
     "next": "Sonraki görsel",
     "close": "Kapat",
-    "original": "Aslını aç"
+    "download": "İndir"
   },
   "chat": {
     "title": "Ekip sohbeti",
-    "internal": "Bunu yalnızca ekibiniz görür, müşteri asla görmez.",
     "empty": "Henüz mesaj yok.",
     "placeholder": "Mesaj yazın",
     "send": "Gönder",
@@ -654,7 +654,13 @@
     "typing": "{name} yazıyor…",
     "seenBy": "{names} gördü",
     "unread": "{count} okunmamış mesaj",
-    "imported": "WhatsApp'tan"
+    "imported": "WhatsApp'tan",
+    "attach": "Dosya ekle",
+    "removeFile": "{name} dosyasını kaldır",
+    "badType": "{name}: bu dosya türü gönderilemez.",
+    "tooBig": "{name}: dosya boş veya 50 MB'tan büyük olmamalı.",
+    "tooMany": "Bir mesaja en fazla {count} dosya eklenebilir.",
+    "uploadFailed": "Yükleme tamamlanmadı. Tekrar deneyin."
   },
   "reports": {
     "title": "Raporlar",

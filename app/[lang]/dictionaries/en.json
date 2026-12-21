@@ -425,7 +425,8 @@
     "IMPORT_NO_CHAT": "The zip has no chat text in it.",
     "IMPORT_TOO_LONG": "The chat has too many messages to import.",
     "CHAT_ALREADY_IMPORTED": "A chat was already imported into this ticket.",
-    "IMPORT_UNKNOWN_SENDER": "A chosen sender is not on the team any more."
+    "IMPORT_UNKNOWN_SENDER": "A chosen sender is not on the team any more.",
+    "CHAT_FILE_NOT_FOUND": "That file isn't available any more."
   },
   "validation": {
     "required": "This field is required.",
@@ -628,7 +629,7 @@
     "hint": "Images or PDF, up to 10 MB each.",
     "none": "No files yet.",
     "noneRemoved": "No removed files.",
-    "open": "Open {name}",
+    "downloadNamed": "Download {name}",
     "shared": "Customer can see",
     "remove": "Remove",
     "restore": "Restore",
@@ -642,11 +643,10 @@
     "previous": "Previous image",
     "next": "Next image",
     "close": "Close",
-    "original": "Open original"
+    "download": "Download"
   },
   "chat": {
     "title": "Team chat",
-    "internal": "Only your team sees this. The customer never does.",
     "empty": "No messages yet.",
     "placeholder": "Write a message",
     "send": "Send",
@@ -654,7 +654,13 @@
     "typing": "{name} is typing…",
     "seenBy": "Seen by {names}",
     "unread": "{count} unread messages",
-    "imported": "from WhatsApp"
+    "imported": "from WhatsApp",
+    "attach": "Attach files",
+    "removeFile": "Remove {name}",
+    "badType": "{name}: this type of file can't be sent.",
+    "tooBig": "{name}: the file must not be empty or larger than 50 MB.",
+    "tooMany": "A message takes up to {count} files.",
+    "uploadFailed": "The upload didn't finish. Try again."
   },
   "reports": {
     "title": "Reports",

@@ -1,6 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { ChatComposer } from "./chat-composer";
+import { MessageFiles } from "./message-files";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authedApi, useSession } from "@/lib/auth/session";
@@ -30,7 +32,7 @@ export function ChatPanel({
   targetType,
   targetId,
 }: ChatRef & {
-  dict: Pick<Dictionary, "chat" | "errors">;
+  dict: Pick<Dictionary, "chat" | "errors" | "files" | "master">;
   lang: string;
 }) {
   const t = dict.chat;
@@ -40,13 +42,12 @@ export function ChatPanel({
   const [reads, setReads] = useState<ReadState[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [typist, setTypist] = useState<string | null>(null);
   const typistTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastTyped = useRef(0);
   const list = useRef<HTMLOListElement>(null);
+  const atEnd = useRef(true);
   const room = useChatRoom({ targetType, targetId });
   const path = `/${targetType}s/${targetId}/messages`;
   const elsewhere = (chat: ChatRef) => chat.targetType !== targetType || chat.targetId !== targetId;
@@ -117,23 +118,6 @@ export function ChatPanel({
     if (el) el.scrollTop = el.scrollHeight;
   }, [lastId]);
 
-  async function send(e?: FormEvent) {
-    e?.preventDefault();
-    const body = draft.trim();
-    if (!body || sending) return;
-    setSending(true);
-    try {
-      const sent = await authedApi<Message>(path, { body: { body } });
-      setMessages((current) => merge(current, [sent]));
-      // Keep what was typed while the message was on its way.
-      setDraft((typed) => (typed.trim() === body ? "" : typed));
-      setError(null);
-    } catch (err) {
-      setError(errorMessage(err, dict.errors));
-    }
-    setSending(false);
-  }
-
   const last = messages.at(-1);
   const seenBy =
     last && mine(last)
@@ -141,12 +125,19 @@ export function ChatPanel({
       : [];
 
   return (
-    <section aria-label={t.title} className="flex flex-col gap-2 text-sm">
+    <section aria-label={t.title} className="flex h-[78dvh] flex-col gap-1.5 text-sm">
       {error && <Alert>{error}</Alert>}
 
       <ol
         ref={list}
-        className="flex h-[52vh] flex-col gap-2 overflow-y-auto rounded-xl bg-surface p-3"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+        }}
+        onLoadCapture={(e) => {
+          if (atEnd.current) e.currentTarget.scrollTop = e.currentTarget.scrollHeight;
+        }}
+        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-xl bg-surface p-2"
       >
         {hasMore && (
           <li className="text-center">
@@ -174,9 +165,20 @@ export function ChatPanel({
                 )}
               >
                 <p className="text-xs font-medium text-muted">{m.author.name}</p>
-                <p dir="auto" className="break-words whitespace-pre-wrap">
-                  {m.body}
-                </p>
+                {m.files.length > 0 && (
+                  <MessageFiles
+                    dict={dict}
+                    lang={lang}
+                    files={m.files}
+                    sentAt={m.createdAt}
+                    onError={setError}
+                  />
+                )}
+                {m.body && (
+                  <p dir="auto" className="break-words whitespace-pre-wrap">
+                    {m.body}
+                  </p>
+                )}
                 <p className="mt-0.5 text-end text-[11px] text-muted">
                   {formatTime(m.createdAt, lang)}
                   {m.imported && ` · ${t.imported}`}
@@ -193,34 +195,20 @@ export function ChatPanel({
           : seenBy.length > 0 && format(t.seenBy, { names: seenBy.join(", ") })}
       </p>
 
-      <form onSubmit={send} className="flex items-end gap-2">
-        <textarea
-          aria-label={t.placeholder}
-          placeholder={t.placeholder}
-          dir="auto"
-          rows={2}
-          maxLength={4000}
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            if (Date.now() - lastTyped.current > TYPING_EVERY_MS) {
-              lastTyped.current = Date.now();
-              room.typing();
-            }
-          }}
-          onKeyDown={(e) => {
-            // Enter sends; composing an Arabic or Asian character must not.
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              void send();
-            }
-          }}
-          className="min-w-0 flex-1 resize-none rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
-        />
-        <Button type="submit" loading={sending} disabled={!draft.trim()}>
-          {t.send}
-        </Button>
-      </form>
+      <ChatComposer
+        dict={dict}
+        lang={lang}
+        targetType={targetType}
+        targetId={targetId}
+        onTyping={() => {
+          if (Date.now() - lastTyped.current > TYPING_EVERY_MS) {
+            lastTyped.current = Date.now();
+            room.typing();
+          }
+        }}
+        onSent={(sent) => setMessages((current) => merge(current, [sent]))}
+        onError={setError}
+      />
     </section>
   );
 }

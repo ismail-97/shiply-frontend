@@ -14,7 +14,7 @@ import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 import { ImageGallery } from "./image-gallery";
-import { openFile } from "./open-file";
+import { downloadFile } from "./download-file";
 import { uploadFile } from "./upload";
 import {
   FILE_TYPES,
@@ -86,7 +86,7 @@ export function Attachments({
     setBusy(false);
   }
 
-  const open = (f: Attachment) => void act(() => openFile(`/attachments/${f.id}/url`));
+  const open = (f: Attachment) => void act(() => downloadFile(`/attachments/${f.id}/url`));
 
   const setArchived = (f: Attachment, archived: boolean) =>
     void act(() =>
@@ -154,7 +154,7 @@ export function Attachments({
       {data?.items.length === 0 && <p className="text-muted">{removed ? t.noneRemoved : t.none}</p>}
 
       {images.length > 0 && (
-        <ImageGallery dict={dict} images={images} onOpen={open} actions={actions} />
+        <ImageGallery dict={dict} images={images} onDownload={open} actions={actions} />
       )}
 
       <ul className="divide-y divide-line">
@@ -165,7 +165,7 @@ export function Attachments({
               <button
                 type="button"
                 onClick={() => open(f)}
-                title={format(t.open, { name: f.fileName })}
+                title={format(t.downloadNamed, { name: f.fileName })}
                 className={cn(
                   "block max-w-full truncate rounded text-start font-medium hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent",
                   f.archivedAt && "text-muted",

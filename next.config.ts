@@ -17,6 +17,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${storage}`,
+  `media-src 'self' blob: ${storage}`,
   "font-src 'self'",
   `connect-src 'self' ${socket.origin} ${socket.origin.replace(/^http/, "ws")} ${storage}`,
   "object-src 'none'",

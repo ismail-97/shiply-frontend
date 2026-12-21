@@ -6,9 +6,19 @@ export interface ChatRef {
   targetId: string;
 }
 
+export interface ChatFile {
+  id: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  /** Set for images, videos and sounds. */
+  previewUrl: string | null;
+}
+
 export type Message = ChatRef & {
   id: string;
   body: string;
+  files: ChatFile[];
   /** Brought in from another app: the name is the original sender's. */
   imported: boolean;
   /** The imported sender was matched to the author's account. */

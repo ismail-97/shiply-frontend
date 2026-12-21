@@ -6,7 +6,7 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { errorMessage } from "@/lib/errors";
 import type { Paginated } from "@/lib/pagination";
 import { ImageGallery } from "./image-gallery";
-import { openFile } from "./open-file";
+import { downloadFile } from "./download-file";
 import { formatSize, type FilesDict, type PortalFile } from "./types";
 
 /** The files staff shared with the customer. Nothing is shown when there are none. */
@@ -26,7 +26,7 @@ export function PortalFiles({
 
   const open = (id: string) => {
     setFailure(null);
-    openFile(`${base}/${id}/url`).catch((err: unknown) =>
+    downloadFile(`${base}/${id}/url`).catch((err: unknown) =>
       setFailure(errorMessage(err, dict.errors)),
     );
   };
@@ -40,7 +40,7 @@ export function PortalFiles({
       {failure && <Alert>{failure}</Alert>}
       <div className="flex flex-col gap-3">
         {images.length > 0 && (
-          <ImageGallery dict={dict} images={images} onOpen={(f) => open(f.id)} />
+          <ImageGallery dict={dict} images={images} onDownload={(f) => open(f.id)} />
         )}
         <ul className="flex flex-col gap-1">
           {documents.map((f) => (

@@ -21,7 +21,7 @@ export function ChatButton({
   unread,
   className,
 }: ChatRef & {
-  dict: Pick<Dictionary, "chat" | "errors" | "table">;
+  dict: Pick<Dictionary, "chat" | "errors" | "table" | "files" | "master">;
   lang: string;
   /** Whose chat it is, for the window title and screen readers. */
   name: string;
@@ -54,10 +54,10 @@ export function ChatButton({
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         {open && (
-          <DialogContent title={name} description={t.internal} className="max-w-lg">
+          <DialogContent title={name} className="max-w-3xl p-3 [&>div]:mt-2">
             <DialogClose
               aria-label={dict.table.close}
-              className="absolute end-4 top-4 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+              className="absolute end-2 top-2 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
             >
               <X aria-hidden className="size-4" />
             </DialogClose>
