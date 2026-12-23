@@ -658,7 +658,7 @@
     "attach": "Dosya ekle",
     "removeFile": "{name} dosyasını kaldır",
     "badType": "{name}: bu dosya türü gönderilemez.",
-    "tooBig": "{name}: dosya boş veya 50 MB'tan büyük olmamalı.",
+    "tooBig": "{name}: dosya boş veya 5 MB'tan büyük olmamalı.",
     "tooMany": "Bir mesaja en fazla {count} dosya eklenebilir.",
     "uploadFailed": "Yükleme tamamlanmadı. Tekrar deneyin."
   },

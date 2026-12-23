@@ -1,7 +1,7 @@
 import { authedApi } from "@/lib/auth/session";
 import type { ChatRef } from "./types";
 
-export const MAX_CHAT_FILE_BYTES = 50 * 1024 * 1024;
+export const MAX_CHAT_FILE_BYTES = 5 * 1024 * 1024;
 export const MAX_FILES_PER_MESSAGE = 10;
 
 const OFFICE = "application/vnd.openxmlformats-officedocument";
