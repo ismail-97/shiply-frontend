@@ -47,5 +47,5 @@ These tests are not part of CI yet: the job would need access to the backend rep
 
 ## Production
 
-The `Dockerfile` here is built by the backend's `deploy/docker-compose.yml`; see
-`docs/DEPLOYMENT.md` in the backend repository.
+Deployed on Vercel; the backend, its database and Redis run on Railway. The environment variables
+and the steps are in `docs/DEPLOYMENT.md` in the backend repository.

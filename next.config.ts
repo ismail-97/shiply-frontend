@@ -36,8 +36,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   /* config options here */
-  // Only the Docker image wants the self-contained server; `pnpm start` does not work with it.
-  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   poweredByHeader: false,
   experimental: {
     agentFeedback: true,
