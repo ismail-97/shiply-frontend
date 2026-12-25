@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Shiply",
+    "title": "Waveru",
     "description": "Yolcuların bagajıyla taşınan kargoyu takip edin: biletler, uçuşlar, sevkiyatlar ve ödemeler tek yerde"
   },
   "common": {
-    "appName": "Shiply",
+    "appName": "Waveru",
     "tagline": "Taslaktan teslimata kargo takibi",
     "batch": "Parti",
     "email": "E-posta",
@@ -51,10 +51,10 @@
   "login": {
     "title": "Giriş yap",
     "subtitle": "Tekrar hoş geldiniz. Devam etmek için bilgilerinizi girin.",
-    "description": "Shiply kargonuzu düzenli tutar: her bileti ve bagaj hakkını kaydedin, her müşterinin sevkiyatını bir uçuşa bağlayın ve taslaktan teslimata kadar takip edin.",
+    "description": "Waveru kargonuzu düzenli tutar: her bileti ve bagaj hakkını kaydedin, her müşterinin sevkiyatını bir uçuşa bağlayın ve taslaktan teslimata kadar takip edin.",
     "submit": "Giriş yap",
     "forgot": "Parolanızı mı unuttunuz?",
-    "noAccount": "Shiply'de yeni misiniz?",
+    "noAccount": "Waveru'da yeni misiniz?",
     "signupLink": "Hesap oluşturun",
     "selectTitle": "Şirket seçin",
     "selectSubtitle": "Hesabınız birden fazla şirkete bağlı. Açmak istediğinizi seçin.",
@@ -255,7 +255,7 @@
   },
   "settings": {
     "title": "Ayarlar",
-    "subtitle": "Shiply genelinde kullanılan şirket bilgileri.",
+    "subtitle": "Waveru genelinde kullanılan şirket bilgileri.",
     "companyName": "Şirket adı",
     "baseCurrency": "Raporlama para birimi",
     "baseCurrencyHint": "Kâr ve toplamlar bu para biriminde raporlanır. Dönüşüm gerektiğinde döviz kurunu her seferinde siz onaylarsınız.",

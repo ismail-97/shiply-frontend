@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoMark } from "@/components/ui/logo";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -40,12 +41,7 @@ export function SidebarContent({
           aria-label={dict.common.appName}
           className="flex items-center gap-2.5 px-1 text-lg font-semibold tracking-tight text-white"
         >
-          <span
-            aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#4C7DFF] text-sm font-bold text-white"
-          >
-            S
-          </span>
+          <LogoMark className="bg-[#4C7DFF]" />
           {!collapsed && dict.common.appName}
         </Link>
         {onToggle && (

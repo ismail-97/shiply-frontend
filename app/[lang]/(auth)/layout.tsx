@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/ui/logo";
 import { BatchBackdrop } from "@/components/batch-backdrop";
 import { BatchShowcase } from "@/components/batch-showcase";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -19,12 +20,7 @@ export default async function AuthLayout({ children, params }: LayoutProps<"/[la
             href={`/${lang}/login`}
             className="inline-flex w-fit items-center gap-2.5 rounded-md py-1 text-xl font-semibold tracking-tight"
           >
-            <span
-              aria-hidden
-              className="grid size-8 place-items-center rounded-md bg-accent text-sm font-bold text-white"
-            >
-              S
-            </span>
+            <LogoMark className="rounded-md bg-accent" />
             {dict.common.appName}
           </Link>
           {/* On small screens the switcher lives in the brand row; on large ones it sits above the form. */}

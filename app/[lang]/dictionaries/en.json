@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Shiply",
+    "title": "Waveru",
     "description": "Track cargo carried in travelers' baggage: tickets, flights, shipments and payments in one place"
   },
   "common": {
-    "appName": "Shiply",
+    "appName": "Waveru",
     "tagline": "Cargo, tracked from drafted to delivered",
     "batch": "Batch",
     "email": "Email",
@@ -51,10 +51,10 @@
   "login": {
     "title": "Sign in",
     "subtitle": "Welcome back. Enter your details to continue.",
-    "description": "Shiply keeps your cargo organised: record each ticket and its baggage allowance, assign every customer's shipment to a flight, and follow it from drafted to delivered.",
+    "description": "Waveru keeps your cargo organised: record each ticket and its baggage allowance, assign every customer's shipment to a flight, and follow it from drafted to delivered.",
     "submit": "Sign in",
     "forgot": "Forgot password?",
-    "noAccount": "New to Shiply?",
+    "noAccount": "New to Waveru?",
     "signupLink": "Create an account",
     "selectTitle": "Choose a company",
     "selectSubtitle": "Your account belongs to several companies. Pick the one to open.",
@@ -255,7 +255,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Company details used across Shiply.",
+    "subtitle": "Company details used across Waveru.",
     "companyName": "Company name",
     "baseCurrency": "Reporting currency",
     "baseCurrencyHint": "Profit and totals are reported in this currency. You confirm an exchange rate whenever a conversion is needed.",
