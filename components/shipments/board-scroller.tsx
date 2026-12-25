@@ -53,6 +53,7 @@ export function BoardScroller({
     <div className="relative">
       <div
         ref={strip}
+        data-board-strip
         onScroll={measure}
         className="flex gap-3 overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
       >

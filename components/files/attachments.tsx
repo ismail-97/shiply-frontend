@@ -3,8 +3,10 @@
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
 import { RemoveButton } from "@/components/ui/remove-button";
-import { FileText, Paperclip } from "lucide-react";
+import { Camera, FileText, Paperclip } from "lucide-react";
 import { useRef, useState } from "react";
+import { CameraButton } from "./camera-button";
+import { PdfActions, PdfPreview, isPdf } from "./pdf-preview";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -42,6 +44,7 @@ export function Attachments({
   const [version, setVersion] = useState(0);
   const [removed, setRemoved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [previewing, setPreviewing] = useState<Attachment | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const { data, error } = useApiResource<Paginated<Attachment>>(
     `/attachments?targetType=${targetType}&targetId=${targetId}&limit=50` +
@@ -132,10 +135,22 @@ export function Attachments({
     <section className="flex flex-col gap-2 rounded-xl border border-line bg-background p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t.title}</h2>
-        <Button size="sm" variant="outline" loading={busy} onClick={() => input.current?.click()}>
-          <Paperclip aria-hidden className="size-4" />
-          {t.add}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <CameraButton
+            words={t}
+            onPhoto={(photo) => void add([photo])}
+            size="sm"
+            variant="outline"
+            disabled={busy}
+          >
+            <Camera aria-hidden className="size-4" />
+            {t.takePhoto}
+          </CameraButton>
+          <Button size="sm" variant="outline" loading={busy} onClick={() => input.current?.click()}>
+            <Paperclip aria-hidden className="size-4" />
+            {t.add}
+          </Button>
+        </div>
         <input
           ref={input}
           type="file"
@@ -164,8 +179,10 @@ export function Attachments({
             <div className="min-w-0 flex-1">
               <button
                 type="button"
-                onClick={() => open(f)}
-                title={format(t.downloadNamed, { name: f.fileName })}
+                onClick={() => (isPdf(f.contentType) ? setPreviewing(f) : open(f))}
+                title={format(isPdf(f.contentType) ? t.previewNamed : t.downloadNamed, {
+                  name: f.fileName,
+                })}
                 className={cn(
                   "block max-w-full truncate rounded text-start font-medium hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent",
                   f.archivedAt && "text-muted",
@@ -177,6 +194,14 @@ export function Attachments({
                 {formatSize(f.size, lang)} · {f.createdBy}
               </p>
             </div>
+            {isPdf(f.contentType) && (
+              <PdfActions
+                dict={dict}
+                name={f.fileName}
+                onPreview={() => setPreviewing(f)}
+                onDownload={() => open(f)}
+              />
+            )}
             {actions(f)}
           </li>
         ))}
@@ -189,6 +214,15 @@ export function Attachments({
       >
         {removed ? t.showCurrent : t.showRemoved}
       </button>
+      {previewing && (
+        <PdfPreview
+          dict={dict}
+          name={previewing.fileName}
+          urlPath={`/attachments/${previewing.id}/url`}
+          onDownload={() => open(previewing)}
+          onClose={() => setPreviewing(null)}
+        />
+      )}
     </section>
   );
 }

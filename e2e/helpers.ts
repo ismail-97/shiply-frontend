@@ -98,7 +98,7 @@ export async function seedCompany() {
     await send(api, "/team/invitations", { email: editor, role: "editor" });
     return { email: editor, link: await mailedLink(editor) };
   };
-  return { email, inviteEditor };
+  return { email, inviteEditor, api, airlineId: airline.id };
 }
 
 /** Collects what a person would never see but should not happen: script errors and blocked content. */

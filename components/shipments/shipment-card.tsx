@@ -3,10 +3,11 @@ import { ChatButton } from "@/components/chat/chat-button";
 import { formatKg } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
 import { CARD_TONE } from "@/lib/shipments/status";
-import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { shipmentTitle } from "@/lib/shipments/format";
 import { cn } from "@/lib/utils";
 import { StatusSelect } from "./status-select";
+import { useTouchDrag } from "./use-touch-drag";
 
 export const DRAG_TYPE = "application/x-shipment";
 
@@ -17,6 +18,7 @@ export function ShipmentCard({
   unread,
   onChanged,
   onOpen,
+  onMove,
 }: {
   dict: ShipmentsDict;
   lang: string;
@@ -24,7 +26,9 @@ export function ShipmentCard({
   unread?: number;
   onChanged: () => void;
   onOpen: (shipment: Shipment) => void;
+  onMove: (status: BackendStatus) => void;
 }) {
+  const drag = useTouchDrag({ status: s.status, onDrop: onMove });
   const { flight } = s.leg;
   const tone = CARD_TONE[s.status];
   const date = new Intl.DateTimeFormat(lang, {
@@ -37,19 +41,31 @@ export function ShipmentCard({
   return (
     <li
       draggable
-      onDragStart={(e) =>
-        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify({ id: s.id, from: s.status }))
-      }
+      onDragStart={(e) => {
+        // A finger has its own drag below; the browser's would fight it.
+        if (drag.touching.current) return e.preventDefault();
+        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify({ id: s.id, from: s.status }));
+      }}
+      onPointerDown={drag.onPointerDown}
+      onContextMenu={(e) => drag.touching.current && e.preventDefault()}
       // The button inside is the keyboard way in; this makes the whole card clickable.
-      onClick={(e) => !(e.target as HTMLElement).closest("select, button") && onOpen(s)}
-      className="group relative flex shrink-0 cursor-grab flex-col gap-2.5 overflow-hidden rounded-2xl border border-line bg-background p-3 ps-4 text-sm shadow-sm hover:shadow-lg active:cursor-grabbing motion-safe:transition motion-safe:hover:-translate-y-0.5"
+      onClick={(e) =>
+        !drag.justDragged.current &&
+        !(e.target as HTMLElement).closest("select, button") &&
+        onOpen(s)
+      }
+      className={cn(
+        "group relative flex shrink-0 cursor-grab select-none [-webkit-touch-callout:none] flex-col gap-2.5 overflow-hidden rounded-2xl border border-line bg-background p-3 ps-4 text-sm shadow-sm hover:shadow-lg active:cursor-grabbing motion-safe:transition motion-safe:hover:-translate-y-0.5",
+        drag.lifted && "opacity-40",
+      )}
     >
       <span aria-hidden className={cn("absolute inset-y-0 start-0 w-1", tone.bar)} />
 
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => onOpen(s)}
+          data-card-open
+          onClick={() => !drag.justDragged.current && onOpen(s)}
           className="min-w-0 truncate rounded text-start font-semibold group-hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
         >
           {s.customer.name}

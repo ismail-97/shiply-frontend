@@ -20,6 +20,7 @@ const TYPES: Record<string, string> = {
   m4a: "audio/mp4",
   ogg: "audio/ogg",
   opus: "audio/ogg",
+  weba: "audio/webm",
   wav: "audio/wav",
   pdf: "application/pdf",
   doc: "application/msword",

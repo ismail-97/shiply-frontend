@@ -58,6 +58,7 @@ export function BoardColumn({
   return (
     <section
       aria-label={label}
+      data-drop-status={status}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
         e.preventDefault();
@@ -69,6 +70,7 @@ export function BoardColumn({
         "flex h-[calc(100dvh-131px)] min-h-96 w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-line",
         tone.surface,
         over && "border-accent ring-2 ring-accent/30",
+        "data-[touch-over]:border-accent data-[touch-over]:ring-2 data-[touch-over]:ring-accent/30",
       )}
     >
       <div aria-hidden className={cn("h-1 shrink-0", tone.bar)} />
@@ -104,6 +106,7 @@ export function BoardColumn({
             unread={unread[s.id]}
             onChanged={onChanged}
             onOpen={onOpen}
+            onMove={(to) => onMove(s.id, to)}
           />
         ))}
         {hasMore && (

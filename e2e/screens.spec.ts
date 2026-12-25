@@ -150,7 +150,7 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
 
   // Straight to storage and back: proves the upload, the preview and the page's content rules.
   await drawer
-    .locator("input[type=file]")
+    .locator("input[type=file]:not([capture])")
     .setInputFiles({ name: "parcel.png", mimeType: "image/png", buffer: PIXEL });
   const preview = drawer.getByRole("img", { name: "parcel.png" });
   await expect(preview).toBeVisible();
@@ -158,7 +158,7 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
 
   // A thumbnail opens a window that steps through the images.
   await drawer
-    .locator("input[type=file]")
+    .locator("input[type=file]:not([capture])")
     .setInputFiles({ name: "label.png", mimeType: "image/png", buffer: PIXEL });
   await expect(drawer.getByRole("img", { name: "label.png" })).toBeVisible();
   await preview.hover();
@@ -176,7 +176,7 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
 
   // Four thumbnails at most; the window still steps through every image.
   await drawer
-    .locator("input[type=file]")
+    .locator("input[type=file]:not([capture])")
     .setInputFiles(
       ["a.png", "b.png", "c.png"].map((name) => ({ name, mimeType: "image/png", buffer: PIXEL })),
     );
@@ -191,6 +191,12 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await page.screenshot({ path: info.outputPath("carousel-last.png"), animations: "disabled" });
   await page.keyboard.press("Escape");
   await expect(viewer).toHaveCount(0);
+
+  // The camera button takes a photo; a big one is shrunk to a JPEG before it is sent.
+  await drawer
+    .locator("input[capture]")
+    .setInputFiles({ name: "camera.png", mimeType: "image/png", buffer: picture(2400, 1800) });
+  await expect(drawer.getByRole("img", { name: /^photo-\d+\.jpg$/ })).toBeVisible();
 
   await expect(drawer.locator("textarea")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("shipment-drawer.png") });
@@ -245,7 +251,7 @@ test("a ticket has its own chat", async ({ page }, info) => {
   await expect(drawer.getByRole("listitem").getByText("Seat confirmed")).toBeVisible();
 
   // Files go with or without text: a picture shows in place, a document downloads.
-  const attach = drawer.locator('input[type="file"]');
+  const attach = drawer.locator('input[type="file"]:not([capture])');
   await attach.setInputFiles({ name: "page.html", mimeType: "text/html", buffer: PIXEL });
   await expect(drawer.getByText("this type of file can't be sent", { exact: false })).toBeVisible();
   await attach.setInputFiles([
@@ -257,6 +263,10 @@ test("a ticket has its own chat", async ({ page }, info) => {
   await drawer.getByRole("button", { name: "Remove wrong.pdf" }).click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(drawer.getByText("wrong.pdf")).toBeHidden();
+  await drawer
+    .locator("input[capture]")
+    .setInputFiles({ name: "cam.png", mimeType: "image/png", buffer: picture(2400, 1800) });
+  await expect(drawer.getByText(/photo-\d+\.jpg/)).toBeVisible();
   await drawer.getByRole("button", { name: "Send" }).click();
 
   const sent = drawer.getByRole("listitem").filter({ hasText: "list.xlsx" }).first();

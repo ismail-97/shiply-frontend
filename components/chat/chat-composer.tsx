@@ -3,6 +3,8 @@
 import { FileText, Film, Music, Paperclip } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { VoiceRecorder } from "./voice-recorder";
+import { CameraButton } from "@/components/files/camera-button";
 import { RemoveButton } from "@/components/ui/remove-button";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { formatSize } from "@/components/files/types";
@@ -17,6 +19,7 @@ import {
 import type { ChatRef, Message } from "@/lib/chat/types";
 import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
+import { cn } from "@/lib/utils";
 
 interface Picked {
   key: string;
@@ -50,6 +53,7 @@ export function ChatComposer({
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<Picked[]>([]);
   const [sending, setSending] = useState(false);
+  const [recording, setRecording] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const empty = !draft.trim() && picked.length === 0;
@@ -162,11 +166,33 @@ export function ChatComposer({
           size="icon"
           aria-label={t.attach}
           title={t.attach}
-          className="size-10 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text"
+          className={cn(
+            "size-10 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text",
+            recording && "hidden",
+          )}
           onClick={() => input.current?.click()}
         >
           <Paperclip aria-hidden className="size-5" />
         </Button>
+        <CameraButton
+          words={t}
+          onPhoto={(photo) => add([photo])}
+          variant="ghost"
+          size="icon"
+          aria-label={t.takePhoto}
+          title={t.takePhoto}
+          className={cn(
+            "size-10 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text",
+            recording && "hidden",
+          )}
+        />
+        <VoiceRecorder
+          words={t}
+          disabled={sending}
+          onRecorded={(voice) => add([voice])}
+          onActive={setRecording}
+          onError={onError}
+        />
         <input
           ref={input}
           type="file"
@@ -198,9 +224,17 @@ export function ChatComposer({
               void send();
             }
           }}
-          className="max-h-[30dvh] min-h-10 min-w-0 flex-1 resize-none rounded-lg border border-line bg-background px-3 py-[9px] leading-5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+          className={cn(
+            "max-h-[30dvh] min-h-10 min-w-0 flex-1 resize-none rounded-lg border border-line bg-background px-3 py-[9px] leading-5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/25",
+            recording && "hidden",
+          )}
         />
-        <Button type="submit" loading={sending} disabled={empty}>
+        <Button
+          type="submit"
+          loading={sending}
+          disabled={empty}
+          className={recording ? "hidden" : undefined}
+        >
           {t.send}
         </Button>
       </div>

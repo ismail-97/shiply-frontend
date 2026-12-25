@@ -1,0 +1,28 @@
+import type { Dictionary } from "@/app/[lang]/dictionaries";
+import type { BackendStatus } from "@/lib/shipments/types";
+
+export type DashboardDict = Pick<Dictionary, "dashboard" | "status" | "payment" | "errors">;
+
+export interface DashboardFlight {
+  id: string;
+  flightNumber: string;
+  airlineName: string;
+  originCity: string;
+  destinationCity: string;
+  /** Airport wall-clock time, `YYYY-MM-DDTHH:mm`. */
+  departsAt: string;
+  travelers: number;
+  shipments: number;
+  loadKg: number;
+  capacityKg: number;
+}
+
+/** Delivered shipments are not part of the dashboard. */
+export type OpenStatus = Exclude<BackendStatus, "delivered">;
+
+export interface DashboardData {
+  soon: DashboardFlight[];
+  recent: DashboardFlight[];
+  byStatus: Record<OpenStatus, number>;
+  payments: { unpaid: number; partial: number };
+}

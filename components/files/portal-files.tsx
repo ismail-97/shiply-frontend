@@ -7,6 +7,7 @@ import { errorMessage } from "@/lib/errors";
 import type { Paginated } from "@/lib/pagination";
 import { ImageGallery } from "./image-gallery";
 import { downloadFile } from "./download-file";
+import { PdfActions, PdfPreview, isPdf } from "./pdf-preview";
 import { formatSize, type FilesDict, type PortalFile } from "./types";
 
 /** The files staff shared with the customer. Nothing is shown when there are none. */
@@ -21,6 +22,7 @@ export function PortalFiles({
 }) {
   const base = `/portal/shipments/${shipmentId}/files`;
   const [failure, setFailure] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState<PortalFile | null>(null);
   const { data } = useApiResource<Paginated<PortalFile>>(`${base}?limit=50`, dict.errors);
   if (!data?.items.length) return null;
 
@@ -47,16 +49,35 @@ export function PortalFiles({
             <li key={f.id} className="flex items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => open(f.id)}
+                onClick={() => (isPdf(f.contentType) ? setPreviewing(f) : open(f.id))}
                 className="min-w-0 truncate rounded text-start font-medium hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <bdi>{f.fileName}</bdi>
               </button>
-              <span className="shrink-0 text-xs text-muted">{formatSize(f.size, lang)}</span>
+              <span className="flex shrink-0 items-center gap-1">
+                <span className="text-xs text-muted">{formatSize(f.size, lang)}</span>
+                {isPdf(f.contentType) && (
+                  <PdfActions
+                    dict={dict}
+                    name={f.fileName}
+                    onPreview={() => setPreviewing(f)}
+                    onDownload={() => open(f.id)}
+                  />
+                )}
+              </span>
             </li>
           ))}
         </ul>
       </div>
+      {previewing && (
+        <PdfPreview
+          dict={dict}
+          name={previewing.fileName}
+          urlPath={`${base}/${previewing.id}/url`}
+          onDownload={() => open(previewing.id)}
+          onClose={() => setPreviewing(null)}
+        />
+      )}
     </section>
   );
 }
