@@ -437,6 +437,7 @@
     "IMPORT_NO_CHAT": "Zip içinde sohbet metni yok.",
     "IMPORT_TOO_LONG": "Sohbet içe aktarılamayacak kadar uzun.",
     "CHAT_ALREADY_IMPORTED": "Bu bilete zaten bir sohbet aktarılmış.",
+    "REPLY_TARGET_NOT_FOUND": "Yanıtladığınız mesaj artık yok.",
     "IMPORT_UNKNOWN_SENDER": "Seçilen gönderenlerden biri artık ekipte değil.",
     "CHAT_FILE_NOT_FOUND": "Bu dosya artık mevcut değil."
   },
@@ -666,6 +667,12 @@
   },
   "chat": {
     "title": "Ekip sohbeti",
+    "reply": "Yanıtla",
+    "replyTo": "{name} mesajını yanıtla",
+    "replyingTo": "{name} kişisine yanıt",
+    "cancelReply": "Yanıtı iptal et",
+    "jumpToOriginal": "Asıl mesaja git",
+    "quoteFiles": "Ek",
     "takePhoto": "Fotoğraf çek",
     "capture": "Çek",
     "cancel": "İptal",

@@ -1,5 +1,6 @@
 "use client";
 
+import { CornerUpLeft } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ChatComposer } from "./chat-composer";
 import { MessageFiles } from "./message-files";
@@ -43,6 +44,7 @@ export function ChatPanel({
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [typist, setTypist] = useState<string | null>(null);
   const typistTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastTyped = useRef(0);
@@ -118,6 +120,16 @@ export function ChatPanel({
     if (el) el.scrollTop = el.scrollHeight;
   }, [lastId]);
 
+  // A quote leads to the message it answers, which flashes once so the eye finds it.
+  function jumpTo(id: string) {
+    const el = list.current?.querySelector<HTMLElement>(`[data-message="${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.animate([{ boxShadow: "0 0 0 2px var(--accent)" }, { boxShadow: "0 0 0 2px transparent" }], {
+      duration: 1400,
+    });
+  }
+
   const last = messages.at(-1);
   const seenBy =
     last && mine(last)
@@ -159,12 +171,39 @@ export function ChatPanel({
                 </li>
               )}
               <li
+                data-message={m.id}
                 className={cn(
-                  "max-w-[85%] shrink-0 rounded-xl px-3 py-2",
+                  "group max-w-[85%] shrink-0 rounded-xl px-3 py-2",
                   mine(m) ? "self-end bg-accent-soft" : "self-start bg-background shadow-xs",
                 )}
               >
-                <p className="text-xs font-medium text-muted">{m.author.name}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-medium text-muted">{m.author.name}</p>
+                  <button
+                    type="button"
+                    aria-label={format(t.replyTo, { name: m.author.name })}
+                    title={t.reply}
+                    onClick={() => setReplyTo(m)}
+                    className="-me-1 grid size-6 place-items-center rounded-md text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent-soft hover:text-accent-text focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:opacity-100"
+                  >
+                    <CornerUpLeft aria-hidden className="size-3.5 rtl:-scale-x-100" />
+                  </button>
+                </div>
+                {m.replyTo && (
+                  <button
+                    type="button"
+                    aria-label={t.jumpToOriginal}
+                    onClick={() => jumpTo(m.replyTo!.id)}
+                    className="my-1 block w-full rounded-md border-s-2 border-accent bg-black/5 px-2 py-1 text-start text-xs hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/10"
+                  >
+                    <bdi className="block truncate font-medium text-accent-text">
+                      {m.replyTo.author}
+                    </bdi>
+                    <bdi className="line-clamp-2 break-words text-muted">
+                      {m.replyTo.body || t.quoteFiles}
+                    </bdi>
+                  </button>
+                )}
                 {m.files.length > 0 && (
                   <MessageFiles
                     dict={dict}
@@ -206,7 +245,12 @@ export function ChatPanel({
             room.typing();
           }
         }}
-        onSent={(sent) => setMessages((current) => merge(current, [sent]))}
+        replyTo={replyTo}
+        onCancelReply={() => setReplyTo(null)}
+        onSent={(sent) => {
+          setMessages((current) => merge(current, [sent]));
+          setReplyTo(null);
+        }}
         onError={setError}
       />
     </section>

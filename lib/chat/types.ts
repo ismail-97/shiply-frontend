@@ -15,6 +15,15 @@ export interface ChatFile {
   previewUrl: string | null;
 }
 
+/** The message a reply answers, in brief. */
+export interface ReplyQuote {
+  id: string;
+  author: string;
+  body: string;
+  /** How many files it carries, for a message with no text. */
+  files: number;
+}
+
 export type Message = ChatRef & {
   id: string;
   body: string;
@@ -24,6 +33,7 @@ export type Message = ChatRef & {
   /** The imported sender was matched to the author's account. */
   mapped: boolean;
   author: { id: string; name: string };
+  replyTo: ReplyQuote | null;
   createdAt: string;
 };
 

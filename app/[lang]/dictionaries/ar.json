@@ -437,6 +437,7 @@
     "IMPORT_NO_CHAT": "الملف لا يحتوي على نص المحادثة.",
     "IMPORT_TOO_LONG": "المحادثة أطول من أن تُستورد.",
     "CHAT_ALREADY_IMPORTED": "تم استيراد محادثة لهذه التذكرة من قبل.",
+    "REPLY_TARGET_NOT_FOUND": "الرسالة التي ترد عليها لم تعد موجودة.",
     "IMPORT_UNKNOWN_SENDER": "أحد المرسلين المختارين لم يعد ضمن الفريق.",
     "CHAT_FILE_NOT_FOUND": "هذا الملف لم يعد متاحًا."
   },
@@ -666,6 +667,12 @@
   },
   "chat": {
     "title": "محادثة الفريق",
+    "reply": "رد",
+    "replyTo": "الرد على {name}",
+    "replyingTo": "ردًا على {name}",
+    "cancelReply": "إلغاء الرد",
+    "jumpToOriginal": "الانتقال إلى الرسالة الأصلية",
+    "quoteFiles": "مرفق",
     "takePhoto": "التقاط صورة",
     "capture": "التقاط",
     "cancel": "إلغاء",

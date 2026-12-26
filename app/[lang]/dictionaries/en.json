@@ -437,6 +437,7 @@
     "IMPORT_NO_CHAT": "The zip has no chat text in it.",
     "IMPORT_TOO_LONG": "The chat has too many messages to import.",
     "CHAT_ALREADY_IMPORTED": "A chat was already imported into this ticket.",
+    "REPLY_TARGET_NOT_FOUND": "The message you are replying to no longer exists.",
     "IMPORT_UNKNOWN_SENDER": "A chosen sender is not on the team any more.",
     "CHAT_FILE_NOT_FOUND": "That file isn't available any more."
   },
@@ -666,6 +667,12 @@
   },
   "chat": {
     "title": "Team chat",
+    "reply": "Reply",
+    "replyTo": "Reply to {name}",
+    "replyingTo": "Replying to {name}",
+    "cancelReply": "Cancel reply",
+    "jumpToOriginal": "Go to the original message",
+    "quoteFiles": "Attachment",
     "takePhoto": "Take photo",
     "capture": "Capture",
     "cancel": "Cancel",

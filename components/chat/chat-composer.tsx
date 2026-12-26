@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Film, Music, Paperclip } from "lucide-react";
+import { CornerUpLeft, FileText, Film, Music, Paperclip, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { VoiceRecorder } from "./voice-recorder";
@@ -39,12 +39,17 @@ export function ChatComposer({
   lang,
   targetType,
   targetId,
+  replyTo,
+  onCancelReply,
   onTyping,
   onSent,
   onError,
 }: ChatRef & {
   dict: Pick<Dictionary, "chat" | "errors" | "master">;
   lang: string;
+  /** The message being answered, if any. */
+  replyTo: Message | null;
+  onCancelReply: () => void;
   onTyping: () => void;
   onSent: (message: Message) => void;
   onError: (message: string | null) => void;
@@ -57,6 +62,12 @@ export function ChatComposer({
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const empty = !draft.trim() && picked.length === 0;
+
+  // Choosing a message to answer puts the cursor in the box.
+  const answering = replyTo?.id;
+  useEffect(() => {
+    if (answering) box.current?.focus();
+  }, [answering]);
 
   const release = (files: Picked[]) =>
     files.forEach((f) => f.preview && URL.revokeObjectURL(f.preview));
@@ -111,7 +122,7 @@ export function ChatComposer({
       for (const { file } of files)
         fileIds.push(await uploadChatFile({ targetType, targetId }, file, t.uploadFailed));
       const sent = await authedApi<Message>(`/${targetType}s/${targetId}/messages`, {
-        body: { body, fileIds },
+        body: { body, fileIds, replyToId: replyTo?.id },
       });
       onSent(sent);
       onError(null);
@@ -128,6 +139,26 @@ export function ChatComposer({
 
   return (
     <form onSubmit={send} className="flex flex-col gap-2">
+      {replyTo && (
+        <div className="flex items-center gap-2 rounded-lg border-s-2 border-accent bg-accent-soft py-1 ps-2 pe-1">
+          <CornerUpLeft aria-hidden className="size-4 shrink-0 text-accent-text rtl:-scale-x-100" />
+          <span className="min-w-0 flex-1 text-xs">
+            <bdi className="block truncate font-medium text-accent-text">
+              {format(t.replyingTo, { name: replyTo.author.name })}
+            </bdi>
+            <bdi className="block truncate text-muted">{replyTo.body || t.quoteFiles}</bdi>
+          </span>
+          <button
+            type="button"
+            aria-label={t.cancelReply}
+            title={t.cancelReply}
+            onClick={onCancelReply}
+            className="grid size-7 shrink-0 place-items-center rounded-md text-muted hover:bg-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        </div>
+      )}
       {picked.length > 0 && (
         <ul className="flex max-h-32 flex-wrap gap-2 overflow-y-auto">
           {picked.map((f) => (
@@ -218,6 +249,10 @@ export function ChatComposer({
             onTyping();
           }}
           onKeyDown={(e) => {
+            if (e.key === "Escape" && replyTo) {
+              e.stopPropagation();
+              onCancelReply();
+            }
             // Enter sends; composing an Arabic or Asian character must not.
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
