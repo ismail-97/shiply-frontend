@@ -152,6 +152,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
         lang={lang}
         open={creating}
         onClose={() => setCreating(false)}
+        onCreated={reload}
         onSaved={() => {
           setCreating(false);
           reload();
