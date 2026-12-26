@@ -7,6 +7,7 @@ import { CURRENCIES, formatMoney } from "@/components/travel/format";
 import { isValidBag, LegEditor, type BagType } from "@/components/travel/leg-editor";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DateTimeField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -156,15 +157,23 @@ export function PreviewStep({
     name: Exclude<keyof FlightDraft, "id">,
     label: string,
     type = "text",
-  ) => (
-    <Field
-      label={label}
-      type={type}
-      disabled={!!draft.legs[index].flight.id}
-      value={draft.legs[index].flight[name]}
-      onChange={(e) => setFlight(index, { [name]: e.target.value })}
-    />
-  );
+  ) =>
+    type === "datetime-local" ? (
+      <DateTimeField
+        label={label}
+        disabled={!!draft.legs[index].flight.id}
+        value={draft.legs[index].flight[name]}
+        onChange={(v) => setFlight(index, { [name]: v })}
+      />
+    ) : (
+      <Field
+        label={label}
+        type={type}
+        disabled={!!draft.legs[index].flight.id}
+        value={draft.legs[index].flight[name]}
+        onChange={(e) => setFlight(index, { [name]: e.target.value })}
+      />
+    );
 
   const country = (index: number, name: "originCountry" | "destinationCountry") => (
     <Select

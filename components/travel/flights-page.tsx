@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { FlightDetail } from "./flight-detail";
 import { FlightForm } from "./flight-form";
+import { FlightTemplatesSection } from "./flight-templates-section";
 import { formatFlightTime, formatKg } from "./format";
 import type { Flight, TravelDict } from "./types";
 
@@ -98,6 +99,8 @@ export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
           </>
         }
       />
+
+      <FlightTemplatesSection dict={dict} lang={lang} />
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         {editing !== null && (

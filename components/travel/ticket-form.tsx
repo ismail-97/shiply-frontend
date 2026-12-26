@@ -14,7 +14,14 @@ import { authedApi, useSession } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import type { Paginated } from "@/lib/pagination";
 import { CURRENCIES, minorFactor } from "./format";
-import { emptyLeg, isValidBag, LegEditor, toLegRows, type BagType } from "./leg-editor";
+import {
+  emptyLeg,
+  isValidBag,
+  LegEditor,
+  toLegRows,
+  type BagType,
+  type LegRow,
+} from "./leg-editor";
 import { RemoteSelect } from "./remote-select";
 import { canSeeMoney, type Ticket, type TravelDict } from "./types";
 
@@ -63,6 +70,8 @@ export function TicketForm({
   const foreign = money && cost !== "" && base !== undefined && currency !== base;
   const pair = `${currency}:${base}`;
   const [legs, setLegs] = useState(() => (ticket ? toLegRows(ticket.legs, lang) : [emptyLeg()]));
+  // A return added in this form follows the first flight's baggage until its own is edited.
+  const [mirror, setMirror] = useState(false);
   const [types, setTypes] = useState<BagType[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -72,6 +81,19 @@ export function TicketForm({
       .then((res) => setTypes(res.items))
       .catch((err: unknown) => setError(errorMessage(err, dict.errors)));
   }, [dict.errors]);
+
+  const copyBags = (bags: LegRow["bags"]) => bags.map((b) => ({ ...b }));
+
+  function changeLeg(next: LegRow, index: number) {
+    // Only a change to the bags themselves ends the following, not a change of flight.
+    if (index === 1 && next.bags !== legs[1].bags) setMirror(false);
+    setLegs((all) =>
+      all.map((l, i) => {
+        if (l.key === next.key) return next;
+        return i === 1 && index === 0 && mirror ? { ...l, bags: copyBags(next.bags) } : l;
+      }),
+    );
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -150,7 +172,7 @@ export function TicketForm({
           title={legs.length === 1 ? t.oneWay : i === 0 ? t.outbound : t.returnLeg}
           leg={leg}
           types={types}
-          onChange={(next) => setLegs((all) => all.map((l) => (l.key === next.key ? next : l)))}
+          onChange={(next) => changeLeg(next, i)}
         />
       ))}
       {legs.length === 1 ? (
@@ -158,7 +180,11 @@ export function TicketForm({
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => setLegs((all) => [...all, emptyLeg()])}
+          // The return usually carries the same bags, so they start as a copy of the first flight's.
+          onClick={() => {
+            setLegs((all) => [...all, { ...emptyLeg(), bags: copyBags(all[0].bags) }]);
+            setMirror(true);
+          }}
         >
           {t.addReturn}
         </Button>
@@ -167,7 +193,10 @@ export function TicketForm({
           words={dict.master}
           label={t.removeReturn}
           className="self-end"
-          onConfirm={() => setLegs((all) => [all[0]])}
+          onConfirm={() => {
+            setLegs((all) => [all[0]]);
+            setMirror(false);
+          }}
         />
       )}
 

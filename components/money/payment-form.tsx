@@ -6,6 +6,7 @@ import { CURRENCIES, formatMoney, minorFactor } from "@/components/travel/format
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
+import { DateField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -136,12 +137,7 @@ export function PaymentForm({
         </Button>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field
-          label={t.paidOn}
-          type="date"
-          value={paidOn}
-          onChange={(e) => setPaidOn(e.target.value)}
-        />
+        <DateField label={t.paidOn} value={paidOn} onChange={setPaidOn} />
         <Field label={t.note} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
 

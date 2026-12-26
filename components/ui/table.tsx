@@ -1,10 +1,17 @@
 import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-/** The wrapper scrolls sideways on narrow screens so the page itself never does. */
-export function Table({ className, ...rest }: HTMLAttributes<HTMLTableElement>) {
+/**
+ * The wrapper scrolls sideways on narrow screens so the page itself never does. A table that sets
+ * a height on the wrapper scrolls up and down inside it.
+ */
+export function Table({
+  className,
+  wrapperClassName,
+  ...rest
+}: HTMLAttributes<HTMLTableElement> & { wrapperClassName?: string }) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className={cn("w-full overflow-x-auto", wrapperClassName)}>
       <table className={cn("w-full border-collapse text-sm", className)} {...rest} />
     </div>
   );

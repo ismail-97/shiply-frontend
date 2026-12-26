@@ -72,3 +72,21 @@ export interface Ticket {
 export const canImport = (role: string) => role === "owner";
 
 export const canSeeMoney = (role: string) => role === "owner" || role === "admin";
+
+/** A saved flight number that fills in a new flight's form. Times are times of day (`HH:mm`). */
+export interface FlightTemplate {
+  id: string;
+  airline: { id: string; name: string; iataCode: string | null };
+  flightNumber: string;
+  originCountry: string;
+  originCity: string;
+  originAirport: string | null;
+  destinationCountry: string;
+  destinationCity: string;
+  destinationAirport: string | null;
+  departsTime: string;
+  arrivesTime: string;
+  /** Days after departure that it lands: 1 when it crosses midnight. */
+  arrivalDayOffset: number;
+  archivedAt: string | null;
+}

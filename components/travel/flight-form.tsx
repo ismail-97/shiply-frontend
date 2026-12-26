@@ -1,18 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { translateFieldErrors } from "@/components/auth/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
+import { DateField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
-import { countryName, useCountries } from "@/hooks/use-countries";
 import { useZodForm } from "@/hooks/use-zod-form";
 import { authedApi } from "@/lib/auth/session";
+import { addDays } from "./dates";
+import { FlightNumberField } from "./flight-number-field";
+import { PlaceFieldset } from "./place-fieldset";
 import { RemoteSelect } from "./remote-select";
-import type { Flight, TravelDict } from "./types";
+import type { Flight, FlightTemplate, TravelDict } from "./types";
 
 const airport = z
   .string()
@@ -32,8 +35,10 @@ const schema = z.object({
   destinationCountry: z.string().min(2, "country"),
   destinationCity: z.string().trim().min(1, "required").max(100),
   destinationAirport: airport,
-  departsAt: z.string().min(16, "required"),
-  arrivesAt: z.string().min(16, "required"),
+  departsDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "required"),
+  departsTime: z.string().regex(/^\d{2}:\d{2}$/, "required"),
+  arrivesDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "required"),
+  arrivesTime: z.string().regex(/^\d{2}:\d{2}$/, "required"),
   notes: z.string().trim().max(2000),
 });
 
@@ -49,7 +54,6 @@ export function FlightForm({
   onDone: () => void;
 }) {
   const t = dict.flights;
-  const countries = useCountries();
   const form = useZodForm(schema, {
     airlineId: flight?.airline.id ?? "",
     airlineName: flight?.airline.name ?? "",
@@ -60,19 +64,49 @@ export function FlightForm({
     destinationCountry: flight?.destinationCountry ?? "",
     destinationCity: flight?.destinationCity ?? "",
     destinationAirport: flight?.destinationAirport ?? "",
-    departsAt: flight?.departsAt ?? "",
-    arrivesAt: flight?.arrivesAt ?? "",
+    departsDate: flight?.departsAt.slice(0, 10) ?? "",
+    departsTime: flight?.departsAt.slice(11, 16) ?? "",
+    arrivesDate: flight?.arrivesAt.slice(0, 10) ?? "",
+    arrivesTime: flight?.arrivesAt.slice(11, 16) ?? "",
     notes: flight?.notes ?? "",
   });
   const errors = translateFieldErrors(form.errors, dict.validation);
+  // After a saved flight number is picked, the arrival date follows the departure date by this many
+  // days, until someone sets the arrival date themselves.
+  const [follow, setFollow] = useState<number | null>(null);
+
+  function pick(tpl: FlightTemplate) {
+    const set = form.setValue;
+    set("flightNumber", tpl.flightNumber);
+    set("airlineId", tpl.airline.id);
+    set("airlineName", tpl.airline.name);
+    set("originCountry", tpl.originCountry);
+    set("originCity", tpl.originCity);
+    set("originAirport", tpl.originAirport ?? "");
+    set("destinationCountry", tpl.destinationCountry);
+    set("destinationCity", tpl.destinationCity);
+    set("destinationAirport", tpl.destinationAirport ?? "");
+    set("departsTime", tpl.departsTime);
+    set("arrivesTime", tpl.arrivesTime);
+    // The dates differ from flight to flight, so they are left to the person.
+    set(
+      "arrivesDate",
+      form.values.departsDate ? addDays(form.values.departsDate, tpl.arrivalDayOffset) : "",
+    );
+    setFollow(tpl.arrivalDayOffset);
+  }
+
+  function changeDeparture(date: string) {
+    form.setValue("departsDate", date);
+    if (follow !== null && date) form.setValue("arrivesDate", addDays(date, follow));
+  }
 
   const submit = form.handleSubmit(async (data) => {
-    const { airlineId, flightNumber, departsAt, arrivesAt } = data;
     const body = {
-      airlineId,
-      flightNumber,
-      departsAt,
-      arrivesAt,
+      airlineId: data.airlineId,
+      flightNumber: data.flightNumber,
+      departsAt: `${data.departsDate}T${data.departsTime}`,
+      arrivesAt: `${data.arrivesDate}T${data.arrivesTime}`,
       originCountry: data.originCountry,
       originCity: data.originCity,
       originAirport: data.originAirport || null,
@@ -98,24 +132,15 @@ export function FlightForm({
   );
 
   const place = (side: "origin" | "destination", title: string) => (
-    <fieldset className="flex flex-col gap-3 rounded-lg border border-line p-3">
-      <legend className="px-1 text-sm font-semibold">{title}</legend>
-      <Select
-        label={dict.master.country}
-        value={form.values[`${side}Country`]}
-        onChange={(e) => form.setValue(`${side}Country`, e.target.value)}
-        error={errors[`${side}Country`]}
-      >
-        <option value="">{dict.master.chooseCountry}</option>
-        {countries.map((c) => (
-          <option key={c.code} value={c.code}>
-            {countryName(c, lang)}
-          </option>
-        ))}
-      </Select>
-      {field(`${side}City`, dict.master.city)}
-      {field(`${side}Airport`, t.airport)}
-    </fieldset>
+    <PlaceFieldset
+      dict={dict}
+      lang={lang}
+      side={side}
+      title={title}
+      values={form.values}
+      errors={errors}
+      onChange={form.setValue}
+    />
   );
 
   return (
@@ -139,15 +164,41 @@ export function FlightForm({
           />
           {errors.airlineId && <p className="text-xs text-danger">{errors.airlineId}</p>}
         </div>
-        {field("flightNumber", t.number)}
+        {flight ? (
+          field("flightNumber", t.number)
+        ) : (
+          <FlightNumberField
+            label={t.number}
+            hint={t.numberHint}
+            value={form.values.flightNumber}
+            error={errors.flightNumber}
+            onChange={(v) => form.setValue("flightNumber", v)}
+            onPick={pick}
+          />
+        )}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {place("origin", t.from)}
         {place("destination", t.to)}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {field("departsAt", t.departs, "datetime-local")}
-        {field("arrivesAt", t.arrives, "datetime-local")}
+        <DateField
+          label={t.departDate}
+          value={form.values.departsDate}
+          onChange={changeDeparture}
+          error={errors.departsDate}
+        />
+        {field("departsTime", t.departTime, "time")}
+        <DateField
+          label={t.arriveDate}
+          value={form.values.arrivesDate}
+          onChange={(v) => {
+            setFollow(null);
+            form.setValue("arrivesDate", v);
+          }}
+          error={errors.arrivesDate}
+        />
+        {field("arrivesTime", t.arriveTime, "time")}
       </div>
       <p className="text-xs text-muted">{t.localTimeHint}</p>
       {field("notes", dict.master.notes)}

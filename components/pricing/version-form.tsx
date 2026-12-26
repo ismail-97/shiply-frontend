@@ -8,7 +8,7 @@ import { minorFactor } from "@/components/travel/format";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
-import { Field } from "@/components/ui/field";
+import { DateField } from "@/components/ui/date-field";
 import { countryName, useCountries } from "@/hooks/use-countries";
 import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
@@ -119,12 +119,7 @@ export function VersionForm({
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {error && <Alert>{error}</Alert>}
-      <Field
-        label={t.effectiveFrom}
-        type="date"
-        value={effectiveFrom}
-        onChange={(e) => setEffectiveFrom(e.target.value)}
-      />
+      <DateField label={t.effectiveFrom} value={effectiveFrom} onChange={setEffectiveFrom} />
       {rows.map((r) => (
         <div key={r.key} className="grid gap-2 rounded-lg border border-line p-2 sm:grid-cols-2">
           <select

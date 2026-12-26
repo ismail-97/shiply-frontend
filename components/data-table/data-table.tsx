@@ -103,7 +103,8 @@ export function DataTable<T>({
           className={cn("transition-opacity", loading && !firstLoad && "opacity-60")}
           aria-busy={loading}
         >
-          <Table>
+          {/* Rows scroll inside the table, under a header that stays, so the page does not. */}
+          <Table wrapperClassName="max-h-[calc(100dvh-20rem)] min-h-40 overflow-y-auto">
             <TableHeader>
               <TableRow>
                 {columns.map((c) => {
@@ -115,7 +116,7 @@ export function DataTable<T>({
                       aria-sort={
                         active ? (sort?.order === "asc" ? "ascending" : "descending") : undefined
                       }
-                      className={c.className}
+                      className={cn("sticky top-0 z-10 bg-background", c.className)}
                     >
                       {c.sortKey ? (
                         <button

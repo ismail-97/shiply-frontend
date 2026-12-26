@@ -32,7 +32,7 @@ interface Result<T> {
  */
 export function usePaginatedQuery<T>({
   path,
-  pageSize = 20,
+  pageSize = 10,
   initialSort,
   initialFilters = {},
   refreshKey = 0,
