@@ -16,6 +16,7 @@ import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 import { ImageGallery } from "./image-gallery";
+import { senderLine } from "./sender";
 import { downloadFile } from "./download-file";
 import { uploadFile } from "./upload";
 import {
@@ -169,7 +170,13 @@ export function Attachments({
       {data?.items.length === 0 && <p className="text-muted">{removed ? t.noneRemoved : t.none}</p>}
 
       {images.length > 0 && (
-        <ImageGallery dict={dict} images={images} onDownload={open} actions={actions} />
+        <ImageGallery
+          dict={dict}
+          images={images}
+          onDownload={open}
+          actions={actions}
+          caption={(f) => senderLine(f, dict, lang)}
+        />
       )}
 
       <ul className="divide-y divide-line">
@@ -191,7 +198,7 @@ export function Attachments({
                 <bdi>{f.fileName}</bdi>
               </button>
               <p className="text-xs text-muted">
-                {formatSize(f.size, lang)} · {f.createdBy}
+                {formatSize(f.size, lang)} · {senderLine(f, dict, lang) || f.createdBy}
               </p>
             </div>
             {isPdf(f.contentType) && (

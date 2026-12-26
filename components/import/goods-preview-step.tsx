@@ -12,7 +12,13 @@ import { Select } from "@/components/ui/select";
 import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
 import type { PriceUnit } from "@/lib/money/types";
-import { createShipment, type Adjustment, type GoodsDraft, type GoodsStep } from "./goods-create";
+import {
+  createShipment,
+  type Adjustment,
+  type GoodsDraft,
+  type GoodsProgress,
+  type GoodsStep,
+} from "./goods-create";
 import { ActionBar, ChatReview, FilesReview, Question } from "./shared";
 import { authorsOf, SenderQuestion } from "./senders";
 import type { GoodsDict, Source, Member } from "./types";
@@ -46,7 +52,7 @@ export function GoodsPreviewStep({
   const [step, setStep] = useState<GoodsStep | null>(null);
   // Going back after a failure would forget what already exists, so it is blocked then.
   const [started, setStarted] = useState(false);
-  const progress = useRef<{ files: string[] }>({ files: [] });
+  const progress = useRef<GoodsProgress>({ files: [], chatFiles: {} });
 
   const update = (patch: Partial<GoodsDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const setFee = (key: string, patch: Partial<Adjustment>) =>
@@ -262,6 +268,7 @@ export function GoodsPreviewStep({
         )}
         dict={dict}
         messages={draft.messages}
+        files={draft.files}
         onChange={(messages) => update({ messages })}
       />
 

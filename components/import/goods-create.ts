@@ -2,6 +2,7 @@ import type { ItemRow } from "@/components/shipments/item-rows";
 import { authedApi } from "@/lib/auth/session";
 import type { PriceUnit } from "@/lib/money/types";
 import type { Paginated } from "@/lib/pagination";
+import { sectionFiles } from "./files";
 import { importChat, uploadKept } from "./shared";
 import type { FileDraft, MessageDraft, Senders } from "./types";
 
@@ -38,6 +39,8 @@ export interface GoodsProgress {
   shipmentId?: string;
   priced?: boolean;
   files: string[];
+  /** The chat files already uploaded, by file name. */
+  chatFiles: Record<string, string>;
   chat?: boolean;
 }
 
@@ -121,11 +124,18 @@ export async function createShipment(
   }
 
   onStep("files");
-  await uploadKept("shipment", shipmentId, draft.files, done.files, uploadFailed);
+  await uploadKept(
+    "shipment",
+    shipmentId,
+    sectionFiles(draft.messages, draft.files),
+    done.files,
+    uploadFailed,
+  );
 
   onStep("chat");
   if (!done.chat) {
-    await importChat(`/shipments/${shipmentId}`, draft.messages, draft.senders);
+    const chat = { targetType: "shipment", targetId: shipmentId } as const;
+    await importChat(chat, draft, done.chatFiles, uploadFailed);
     done.chat = true;
   }
 }

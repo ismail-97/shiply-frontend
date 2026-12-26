@@ -39,6 +39,13 @@ test("a WhatsApp export becomes a ticket after questions and a preview", async (
 
   await expect(page.getByLabel("Flight number")).toHaveValue("MS738");
   await page.getByLabel("Booking reference").fill("EDITED1");
+  // The answer to the costs is the message right above it.
+  const received = page
+    .getByRole("group", { name: /^Chat \(/ })
+    .getByRole("listitem")
+    .filter({ hasText: "received" });
+  await received.getByRole("button", { name: "Reply to the one above" }).click();
+  await expect(received.getByRole("button", { name: "Remove the reply link" })).toBeVisible();
   await page.screenshot({ path: info.outputPath("preview.png"), fullPage: true });
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -63,6 +70,12 @@ test("a WhatsApp export becomes a ticket after questions and a preview", async (
   await expect(drawer.getByText("Sami", { exact: true })).toBeVisible();
   await expect(drawer.getByText("Owner", { exact: true }).first()).toBeVisible();
   await expect(drawer.getByText(/from WhatsApp/).first()).toBeVisible();
+  await expect(
+    drawer
+      .getByRole("listitem")
+      .filter({ hasText: "received" })
+      .getByRole("button", { name: "Go to the original message" }),
+  ).toContainText("11000");
   await page.screenshot({ path: info.outputPath("imported-chat.png") });
 
   // The same export again: the traveler, flight and ticket are found, not made twice.

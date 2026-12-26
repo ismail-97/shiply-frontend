@@ -22,6 +22,8 @@ export interface ReplyQuote {
   body: string;
   /** How many files it carries, for a message with no text. */
   files: number;
+  /** A link to its first picture, when it carries one. */
+  thumbnail: string | null;
 }
 
 export type Message = ChatRef & {

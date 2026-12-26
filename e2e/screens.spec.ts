@@ -163,7 +163,11 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await expect(drawer.getByRole("img", { name: "label.png" })).toBeVisible();
   await preview.hover();
   await page.screenshot({ path: info.outputPath("thumbnails.png") });
+  // Several pictures open as a grid; one of them opens the carousel.
   await drawer.getByRole("button", { name: "View parcel.png" }).click();
+  const grid = page.getByRole("dialog", { name: /^Pictures \(/ });
+  await page.screenshot({ path: info.outputPath("grid.png") });
+  await grid.getByRole("button", { name: "View parcel.png" }).click();
   const viewer = page.getByRole("dialog", { name: /\.png$/ });
   const first = await viewer.getByRole("heading").textContent();
   await page.screenshot({ path: info.outputPath("carousel.png") });
@@ -173,8 +177,10 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await expect(viewer.getByRole("heading")).toHaveText(first!);
   await page.keyboard.press("Escape");
   await expect(viewer).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(grid).toHaveCount(0);
 
-  // Four thumbnails at most; the window still steps through every image.
+  // Four thumbnails at most; the grid and the window still hold every image.
   await drawer
     .locator("input[type=file]:not([capture])")
     .setInputFiles(
@@ -184,6 +190,11 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await expect(drawer.getByText("+1", { exact: true })).toBeVisible();
   await expect(thumbnails).toHaveCount(4);
   await thumbnails.last().click();
+  await expect(grid.getByRole("button", { name: /^View .*\.png/ })).toHaveCount(5);
+  await grid
+    .getByRole("button", { name: /^View .*\.png/ })
+    .nth(3)
+    .click();
   await expect(viewer.getByText("4 of 5")).toBeVisible();
   await viewer.getByRole("button", { name: "Next image" }).click();
   await expect(viewer.getByText("5 of 5")).toBeVisible();
@@ -191,12 +202,11 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await page.screenshot({ path: info.outputPath("carousel-last.png"), animations: "disabled" });
   await page.keyboard.press("Escape");
   await expect(viewer).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(grid).toHaveCount(0);
 
-  // The camera button takes a photo; a big one is shrunk to a JPEG before it is sent.
-  await drawer
-    .locator("input[capture]")
-    .setInputFiles({ name: "camera.png", mimeType: "image/png", buffer: picture(2400, 1800) });
-  await expect(drawer.getByRole("img", { name: /^photo-\d+\.jpg$/ })).toBeVisible();
+  // A computer has no camera button: only a phone does.
+  await expect(drawer.getByRole("button", { name: "Take photo" })).toHaveCount(0);
 
   await expect(drawer.locator("textarea")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("shipment-drawer.png") });
@@ -239,8 +249,8 @@ test("a ticket has its own chat", async ({ page }, info) => {
   await page.getByRole("button", { name: /^Team chat: ahmed hassan/i }).click();
   const drawer = page.getByRole("dialog");
   const chat = drawer.locator("textarea");
-  // One line is as tall as the Send button; a long message makes the box grow.
-  const send = drawer.getByRole("button", { name: "Send" });
+  // One line is as tall as the round button beside it; a long message makes the box grow.
+  const send = drawer.getByRole("button", { name: "Record a voice message" });
   const height = async (of: typeof chat) => (await of.boundingBox())!.height;
   expect(await height(chat)).toBe(await height(send));
   await chat.fill("line\n".repeat(6));
@@ -263,10 +273,9 @@ test("a ticket has its own chat", async ({ page }, info) => {
   await drawer.getByRole("button", { name: "Remove wrong.pdf" }).click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(drawer.getByText("wrong.pdf")).toBeHidden();
-  await drawer
-    .locator("input[capture]")
-    .setInputFiles({ name: "cam.png", mimeType: "image/png", buffer: picture(2400, 1800) });
-  await expect(drawer.getByText(/photo-\d+\.jpg/)).toBeVisible();
+  await attach.setInputFiles({ name: "cam.png", mimeType: "image/png", buffer: PIXEL });
+  await expect(drawer.getByText("cam.png")).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Take photo" })).toHaveCount(0);
   await drawer.getByRole("button", { name: "Send" }).click();
 
   const sent = drawer.getByRole("listitem").filter({ hasText: "list.xlsx" }).first();
@@ -279,12 +288,18 @@ test("a ticket has its own chat", async ({ page }, info) => {
   await expect(drawer.getByRole("button", { name: "Remove list.xlsx" })).toBeHidden();
   await page.screenshot({ path: info.outputPath("ticket-chat.png") });
   await sent.getByRole("button", { name: "View seat.png" }).click();
+  await page
+    .getByRole("dialog", { name: /^Pictures \(/ })
+    .getByRole("button", { name: "View seat.png" })
+    .click();
   // Downloading saves the file and opens no tab.
   const viewer = page.getByRole("dialog", { name: "seat.png" });
   const saved = page.waitForEvent("download");
   await viewer.getByRole("button", { name: "Download seat.png" }).click();
   expect((await saved).suggestedFilename()).toBe("seat.png");
   await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: /^Pictures \(/ })).toHaveCount(0);
   for (const name of ["list.xlsx", "clip.mp4", "seat.png"]) {
     const next = page.waitForEvent("download");
     await sent.getByRole("button", { name: `Download ${name}` }).click();

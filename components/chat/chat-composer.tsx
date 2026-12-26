@@ -1,6 +1,6 @@
 "use client";
 
-import { CornerUpLeft, FileText, Film, Music, Paperclip, X } from "lucide-react";
+import { CornerUpLeft, FileText, Film, Music, Paperclip, SendHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { VoiceRecorder } from "./voice-recorder";
@@ -142,6 +142,20 @@ export function ChatComposer({
       {replyTo && (
         <div className="flex items-center gap-2 rounded-lg border-s-2 border-accent bg-accent-soft py-1 ps-2 pe-1">
           <CornerUpLeft aria-hidden className="size-4 shrink-0 text-accent-text rtl:-scale-x-100" />
+          {replyTo.files.find((f) => f.contentType.startsWith("image/") && f.previewUrl) && (
+            <>
+              {/* A signed, short-lived link: it cannot go through the image optimizer. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={
+                  replyTo.files.find((f) => f.previewUrl && f.contentType.startsWith("image/"))!
+                    .previewUrl!
+                }
+                alt=""
+                className="size-9 shrink-0 rounded object-cover"
+              />
+            </>
+          )}
           <span className="min-w-0 flex-1 text-xs">
             <bdi className="block truncate font-medium text-accent-text">
               {format(t.replyingTo, { name: replyTo.author.name })}
@@ -191,39 +205,66 @@ export function ChatComposer({
         </ul>
       )}
       <div className="flex items-end gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={t.attach}
-          title={t.attach}
+        {/* The icons sit inside the field, so the words keep the width. */}
+        <div
           className={cn(
-            "size-10 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text",
+            "flex min-h-10 min-w-0 flex-1 items-end rounded-lg bg-background ring-1 ring-line ring-inset focus-within:ring-2 focus-within:ring-accent",
             recording && "hidden",
           )}
-          onClick={() => input.current?.click()}
         >
-          <Paperclip aria-hidden className="size-5" />
-        </Button>
-        <CameraButton
-          words={t}
-          onPhoto={(photo) => add([photo])}
-          variant="ghost"
-          size="icon"
-          aria-label={t.takePhoto}
-          title={t.takePhoto}
-          className={cn(
-            "size-10 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text",
-            recording && "hidden",
+          <textarea
+            ref={box}
+            aria-label={t.placeholder}
+            placeholder={t.placeholder}
+            dir="auto"
+            rows={1}
+            maxLength={4000}
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              onTyping();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && replyTo) {
+                e.stopPropagation();
+                onCancelReply();
+              }
+              // Enter sends; composing an Arabic or Asian character must not.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                void send();
+              }
+            }}
+            className="max-h-[30dvh] min-h-10 min-w-0 flex-1 resize-none rounded-lg bg-transparent px-3 py-[9px] leading-5 outline-none"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t.attach}
+            title={t.attach}
+            className={
+              "mb-0.5 size-9 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text"
+            }
+            onClick={() => input.current?.click()}
+          >
+            <Paperclip aria-hidden className="size-5" />
+          </Button>
+          {/* As in WhatsApp, the camera makes way once there are words. */}
+          {!draft.trim() && (
+            <CameraButton
+              words={t}
+              onPhoto={(photo) => add([photo])}
+              variant="ghost"
+              size="icon"
+              aria-label={t.takePhoto}
+              title={t.takePhoto}
+              className={
+                "mb-0.5 me-0.5 size-9 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text"
+              }
+            />
           )}
-        />
-        <VoiceRecorder
-          words={t}
-          disabled={sending}
-          onRecorded={(voice) => add([voice])}
-          onActive={setRecording}
-          onError={onError}
-        />
+        </div>
         <input
           ref={input}
           type="file"
@@ -236,42 +277,27 @@ export function ChatComposer({
             add(files);
           }}
         />
-        <textarea
-          ref={box}
-          aria-label={t.placeholder}
-          placeholder={t.placeholder}
-          dir="auto"
-          rows={1}
-          maxLength={4000}
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            onTyping();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && replyTo) {
-              e.stopPropagation();
-              onCancelReply();
-            }
-            // Enter sends; composing an Arabic or Asian character must not.
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              void send();
-            }
-          }}
-          className={cn(
-            "max-h-[30dvh] min-h-10 min-w-0 flex-1 resize-none rounded-lg border border-line bg-background px-3 py-[9px] leading-5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/25",
-            recording && "hidden",
-          )}
-        />
-        <Button
-          type="submit"
-          loading={sending}
-          disabled={empty}
-          className={recording ? "hidden" : undefined}
-        >
-          {t.send}
-        </Button>
+        {/* Nothing to send yet: the microphone. Something to send: the arrow. As in WhatsApp. */}
+        {empty || recording ? (
+          <VoiceRecorder
+            words={t}
+            disabled={sending}
+            onRecorded={(voice) => add([voice])}
+            onActive={setRecording}
+            onError={onError}
+          />
+        ) : (
+          <Button
+            type="submit"
+            size="icon"
+            loading={sending}
+            aria-label={t.send}
+            title={t.send}
+            className="size-10 shrink-0 rounded-full"
+          >
+            <SendHorizontal aria-hidden className="size-5 rtl:-scale-x-100" />
+          </Button>
+        )}
       </div>
     </form>
   );

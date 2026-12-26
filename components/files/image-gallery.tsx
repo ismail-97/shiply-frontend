@@ -28,6 +28,10 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
   onDownload,
   actions,
   full,
+  caption,
+  open: controlledOpen,
+  onOpenChange,
+  carouselOnly,
 }: {
   dict: FilesDict;
   images: T[];
@@ -36,9 +40,24 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
   actions?: (file: T) => ReactNode;
   /** Shows every picture itself, at its own size up to a comfortable one, not as thumbnails. */
   full?: boolean;
+  /** A line under the picture on show, such as who sent it. */
+  caption?: (file: T) => ReactNode;
+  /** Opens the pictures from outside, as a click on a thumbnail does. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** No thumbnails of its own: only what opens when they are clicked. */
+  carouselOnly?: boolean;
 }) {
   const t = dict.files;
-  const [shown, setShown] = useState<number | null>(null);
+  // Several pictures open as a grid first, where each shows at a size worth looking at; a click
+  // on one opens the window that steps through them. A lone picture goes straight there.
+  const [shownAt, setShown] = useState<number | null>(null);
+  const [ownGrid, setOwnGrid] = useState(false);
+  const grid = controlledOpen ?? ownGrid;
+  const setGrid = (next: boolean) => (onOpenChange ?? setOwnGrid)(next);
+  const single = images.length === 1;
+  const shown = shownAt ?? (grid && single ? 0 : null);
+  const open = (at: number) => (single ? setShown(at) : setGrid(true));
   // The first link that worked is kept, so reloading the list does not download a picture again.
   const [links, setLinks] = useState<Record<string, string>>({});
   const source = (file: T) => links[file.id] ?? file.previewUrl!;
@@ -79,7 +98,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
         <li key={f.id} className="relative max-w-full">
           <button
             type="button"
-            onClick={() => setShown(i)}
+            onClick={() => open(i)}
             aria-label={format(t.view, { name: f.fileName })}
             className="block max-w-full overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-accent"
           >
@@ -103,13 +122,13 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
 
   return (
     <>
-      {full && pictures}
-      <ul className={cn("flex flex-wrap gap-2", full && "hidden")}>
+      {full && !carouselOnly && pictures}
+      <ul className={cn("flex flex-wrap gap-2", (full || carouselOnly) && "hidden")}>
         {images.slice(0, full ? 0 : THUMBNAILS).map((f, i) => (
           <li key={f.id}>
             <button
               type="button"
-              onClick={() => setShown(i)}
+              onClick={() => open(i)}
               aria-label={
                 format(t.view, { name: f.fileName }) +
                 (more > 0 && i === THUMBNAILS - 1 ? ` (+${more})` : "")
@@ -151,7 +170,48 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
         ))}
       </ul>
 
-      <Dialog open={!!current} onOpenChange={(open) => !open && setShown(null)}>
+      <Dialog open={grid && images.length > 1} onOpenChange={setGrid}>
+        <DialogContent title={format(t.pictures, { count: images.length })} className="max-w-5xl">
+          <DialogClose
+            aria-label={t.close}
+            className="absolute end-4 top-4 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <X aria-hidden className="size-4" />
+          </DialogClose>
+          <ul className="grid max-h-[72vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4">
+            {images.map((f, i) => (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  onClick={() => setShown(i)}
+                  aria-label={format(t.view, { name: f.fileName })}
+                  title={f.fileName}
+                  className="block w-full overflow-hidden rounded-lg border border-line bg-surface focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {/* The link is signed and short-lived, so it cannot go through the optimizer. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={source(f)}
+                    alt={f.fileName}
+                    onLoad={() => !links[f.id] && keep(f)}
+                    onError={() => keep(f)}
+                    className="h-44 w-full object-cover"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!current}
+        onOpenChange={(next) => {
+          if (next) return;
+          setShown(null);
+          if (single) setGrid(false);
+        }}
+      >
         {current && (
           <DialogContent
             title={current.fileName}
@@ -215,6 +275,9 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
                 </>
               )}
             </div>
+            {caption?.(current) && (
+              <p className="mt-2 text-center text-sm text-muted">{caption(current)}</p>
+            )}
             <div className="mt-3 flex flex-wrap items-center justify-end gap-3 text-sm">
               {actions?.(current)}
               {download(current)}

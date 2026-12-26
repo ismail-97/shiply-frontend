@@ -1,15 +1,29 @@
 "use client";
 
 import { RemoveButton } from "@/components/ui/remove-button";
-import { Check, FileText, Loader2, Upload } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CornerUpLeft,
+  FileText,
+  Loader2,
+  Paperclip,
+  Upload,
+  X,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { ReplyPicker } from "@/components/chat/reply-picker";
 import { uploadFile } from "@/components/files/upload";
 import { Button } from "@/components/ui/button";
 import { authedApi } from "@/lib/auth/session";
+import { uploadChatFile } from "@/lib/chat/files";
+import type { ChatRef } from "@/lib/chat/types";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
+import { canGoToChat, chatFiles, isShown } from "./files";
 import { NOBODY } from "./senders";
-import type { FileDraft, MessageDraft, Senders, SharedDict } from "./types";
+import type { Destination, FileDraft, MessageDraft, Senders, SharedDict } from "./types";
 
 export function Question({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -162,11 +176,14 @@ export function FilesReview({
   files: FileDraft[];
   onChange: (files: FileDraft[]) => void;
 }) {
+  const t = dict.importer;
+  const set = (name: string, destination: Destination) =>
+    onChange(files.map((x) => (x.name === name ? { ...x, destination } : x)));
   return (
     <Question title={dict.files.title}>
       <div className="grid gap-3 sm:grid-cols-3">
         {files.map((f) => (
-          <label key={f.name} className="flex flex-col gap-2 text-sm">
+          <div key={f.name} className="flex flex-col gap-2 text-sm">
             {f.contentType.startsWith("image/") ? (
               // The bytes are already here: there is no address for the image optimiser to fetch.
               // eslint-disable-next-line @next/next/no-img-element
@@ -180,69 +197,227 @@ export function FilesReview({
                 <FileText aria-hidden className="size-8 text-muted" />
               </span>
             )}
-            <span className="flex items-center gap-2 break-all">
-              <input
-                type="checkbox"
-                checked={f.keep}
-                className="accent-accent"
-                onChange={(e) =>
-                  onChange(
-                    files.map((x) => (x.name === f.name ? { ...x, keep: e.target.checked } : x)),
-                  )
-                }
-              />
-              {f.name}
-            </span>
-          </label>
+            <span className="font-medium break-all">{f.name}</span>
+            {f.author && f.sentAt && (
+              <span className="-mt-1 text-xs text-muted">
+                {format(t.sentBy, { name: f.author, time: f.sentAt.replace("T", " ") })}
+              </span>
+            )}
+            <select
+              aria-label={format(t.fileGoesTo, { name: f.name })}
+              value={f.destination}
+              onChange={(e) => set(f.name, e.target.value as Destination)}
+              className="h-9 rounded-lg border border-line bg-background px-2 text-sm"
+            >
+              <option value="files">{t.toFiles}</option>
+              {canGoToChat(f) && <option value="chat">{t.toChat}</option>}
+              <option value="skip">{t.toSkip}</option>
+            </select>
+            {!canGoToChat(f) && (
+              <span className="-mt-1 text-xs text-muted">
+                {f.author ? t.chatTooBig : t.chatNeedsSender}
+              </span>
+            )}
+          </div>
         ))}
       </div>
     </Question>
   );
 }
 
+/** The picture a file message carries, to show in place of its name. */
+function thumb(m: MessageDraft, files: FileDraft[]): string | undefined {
+  const f = m.file ? files.find((x) => x.name === m.file) : undefined;
+  return f?.contentType.startsWith("image/") ? `data:${f.contentType};base64,${f.data}` : undefined;
+}
+
 export function ChatReview({
   dict,
-  messages,
+  messages: all,
+  files,
   names,
   onChange,
 }: {
   dict: SharedDict;
   messages: MessageDraft[];
+  files: FileDraft[];
   /** The matched account of a sender, where there is one. */
   names: Record<string, string | undefined>;
   onChange: (messages: MessageDraft[]) => void;
 }) {
+  const t = dict.importer;
+  const [cleared, setCleared] = useState(0);
+  // A file that stays in the files section has no message here.
+  const messages = all.filter((m) => isShown(m, files));
+  const byKey = new Map(messages.map((m) => [m.key, m]));
+  const setReply = (key: string, replyToKey: string | undefined) =>
+    onChange(all.map((x) => (x.key === key ? { ...x, replyToKey } : x)));
+
+  // A reply cannot outlive the message it answers.
+  function remove(key: string) {
+    setCleared(messages.filter((x) => x.replyToKey === key).length);
+    onChange(
+      all
+        .filter((x) => x.key !== key)
+        .map((x) => (x.replyToKey === key ? { ...x, replyToKey: undefined } : x)),
+    );
+  }
+
+  // The export only has minutes, so what was said within one can be put in the right order.
+  // A reply must still come after the message it answers.
+  function move(key: string, by: -1 | 1) {
+    const at = messages.findIndex((x) => x.key === key);
+    const other = messages[at + by];
+    if (!other || other.sentAt !== messages[at].sentAt) return;
+    const next = [...all];
+    const i = next.findIndex((x) => x.key === key);
+    const j = next.findIndex((x) => x.key === other.key);
+    [next[i], next[j]] = [next[j], next[i]];
+    const place = new Map(next.map((x, index) => [x.key, index]));
+    const broken = next.filter(
+      (x) =>
+        x.replyToKey !== undefined && (place.get(x.replyToKey) ?? Infinity) > place.get(x.key)!,
+    );
+    setCleared(broken.length);
+    onChange(next.map((x) => (broken.includes(x) ? { ...x, replyToKey: undefined } : x)));
+  }
+  const sameTime = (a?: MessageDraft, b?: MessageDraft) => !!a && !!b && a.sentAt === b.sentAt;
+  const anyTies = messages.some((m, i) => sameTime(m, messages[i + 1]));
+
   return (
-    <Question title={format(dict.importer.chat, { count: messages.length })}>
+    <Question title={format(t.chat, { count: messages.length })}>
+      <p className="-mt-1 text-xs text-muted">
+        {t.repliesHint}
+        {anyTies && ` ${t.orderHint}`}
+      </p>
+      {cleared > 0 && (
+        <p role="status" className="text-xs text-muted">
+          {format(t.repliesCleared, { count: cleared })}
+        </p>
+      )}
       <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-        {messages.map((m) => (
-          <li key={m.key} className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="text-xs text-muted">
-                {names[m.author] ? `${m.author} → ${names[m.author]}` : m.author} ·{" "}
-                <span dir="ltr">{m.sentAt.replace("T", " ")}</span>
-              </p>
-              <textarea
-                dir="auto"
-                aria-label={`${m.author} ${m.sentAt}`}
-                rows={Math.min(m.body.split("\n").length, 6)}
-                maxLength={4000}
-                value={m.body}
-                onChange={(e) =>
-                  onChange(
-                    messages.map((x) => (x.key === m.key ? { ...x, body: e.target.value } : x)),
+        {messages.map((m, index) => {
+          const answered = m.replyToKey ? byKey.get(m.replyToKey) : undefined;
+          // Nearest first: the answer is usually just above.
+          const earlier = messages
+            .slice(0, index)
+            .reverse()
+            .map((x) => ({
+              id: x.key,
+              author: x.author,
+              when: x.sentAt.replace("T", " "),
+              body: x.body || x.file || "",
+            }));
+          return (
+            <li key={m.key} className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-muted">
+                  {names[m.author] ? `${m.author} → ${names[m.author]}` : m.author} ·{" "}
+                  <span dir="ltr">{m.sentAt.replace("T", " ")}</span>
+                </p>
+                {answered ? (
+                  <div className="my-1 flex items-start gap-1 rounded-md border-s-2 border-accent bg-surface px-2 py-1 text-xs">
+                    {thumb(answered, files) && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={thumb(answered, files)}
+                        alt=""
+                        className="size-9 shrink-0 rounded object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <bdi className="block truncate font-medium text-accent-text">
+                        {answered.author}
+                      </bdi>
+                      <bdi className="line-clamp-2 break-words text-muted">
+                        {answered.body || answered.file}
+                      </bdi>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={t.replyRemove}
+                      title={t.replyRemove}
+                      onClick={() => setReply(m.key, undefined)}
+                      className="grid size-6 shrink-0 place-items-center rounded-md text-muted hover:bg-accent-soft hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                      <X aria-hidden className="size-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  index > 0 && (
+                    <div className="my-1 flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setReply(m.key, messages[index - 1].key)}
+                        className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-xs text-muted hover:border-accent/50 hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        <CornerUpLeft aria-hidden className="size-3 rtl:-scale-x-100" />
+                        {t.replyAbove}
+                      </button>
+                      <ReplyPicker
+                        candidates={earlier}
+                        words={{ search: t.replySearch, empty: t.replyEmpty }}
+                        onPick={(key) => setReply(m.key, key)}
+                        trigger={
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-xs text-muted hover:border-accent/50 hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
+                          >
+                            {t.replyTo}
+                          </button>
+                        }
+                      />
+                    </div>
                   )
-                }
-                className="w-full resize-none rounded-lg border border-line bg-background px-3 py-2 text-sm"
+                )}
+                {m.file && (
+                  <p className="mb-1 inline-flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-xs">
+                    <Paperclip aria-hidden className="size-3" />
+                    <bdi>{m.file}</bdi>
+                  </p>
+                )}
+                <textarea
+                  dir="auto"
+                  aria-label={`${m.author} ${m.sentAt}`}
+                  rows={Math.min(m.body.split("\n").length, 6)}
+                  maxLength={4000}
+                  value={m.body}
+                  onChange={(e) =>
+                    onChange(all.map((x) => (x.key === m.key ? { ...x, body: e.target.value } : x)))
+                  }
+                  className="w-full resize-none rounded-lg border border-line bg-background px-3 py-2 text-sm"
+                />
+              </div>
+              {(sameTime(m, messages[index - 1]) || sameTime(m, messages[index + 1])) && (
+                <div className="flex flex-col">
+                  {(
+                    [
+                      [-1, ChevronUp, t.moveUp],
+                      [1, ChevronDown, t.moveDown],
+                    ] as const
+                  ).map(([by, Icon, label]) => (
+                    <button
+                      key={by}
+                      type="button"
+                      aria-label={label}
+                      title={label}
+                      disabled={!sameTime(m, messages[index + by])}
+                      onClick={() => move(m.key, by)}
+                      className="grid size-6 place-items-center rounded-md text-muted hover:bg-accent-soft hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-30 disabled:hover:bg-transparent"
+                    >
+                      <Icon aria-hidden className="size-4" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <RemoveButton
+                words={dict.master}
+                label={dict.master.remove}
+                onConfirm={() => remove(m.key)}
               />
-            </div>
-            <RemoveButton
-              words={dict.master}
-              label={dict.master.remove}
-              onConfirm={() => onChange(messages.filter((x) => x.key !== m.key))}
-            />
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </Question>
   );
@@ -261,27 +436,44 @@ export async function uploadKept(
   uploaded: string[],
   uploadFailed: string,
 ): Promise<void> {
-  for (const file of files.filter((f) => f.keep && !uploaded.includes(f.name))) {
-    await uploadFile(targetType, targetId, toFile(file), uploadFailed);
+  for (const file of files.filter((f) => !uploaded.includes(f.name))) {
+    const sent =
+      file.author && file.sentAt
+        ? { sentBy: file.author, sentAt: new Date(file.sentAt).toISOString() }
+        : undefined;
+    await uploadFile(targetType, targetId, toFile(file), uploadFailed, sent);
     uploaded.push(file.name);
   }
 }
 
+/** The chat goes in after its files: each file that is a message is uploaded to the chat first. */
 export async function importChat(
-  path: string,
-  messages: MessageDraft[],
-  senders: Senders,
+  chat: ChatRef,
+  { messages, files, senders }: { messages: MessageDraft[]; files: FileDraft[]; senders: Senders },
+  uploaded: Record<string, string>,
+  uploadFailed: string,
 ): Promise<void> {
-  const kept = messages.filter((m) => m.body.trim());
+  const toChat = new Map(chatFiles(messages, files).map((f) => [f.name, f]));
+  const kept = messages.filter((m) => (m.file ? toChat.has(m.file) : m.body.trim()));
   if (!kept.length) return;
-  await authedApi(`${path}/messages/import`, {
+  for (const m of kept) {
+    if (m.file && !uploaded[m.file]) {
+      uploaded[m.file] = await uploadChatFile(chat, toFile(toChat.get(m.file)!), uploadFailed);
+    }
+  }
+  const position = new Map(kept.map((m, index) => [m.key, index]));
+  await authedApi(`/${chat.targetType}s/${chat.targetId}/messages/import`, {
     body: {
       messages: kept.map((m) => ({
         author: m.author,
         ...(senders[m.author] !== NOBODY && { userId: senders[m.author] }),
         body: m.body,
+        ...(m.file && { fileIds: [uploaded[m.file]] }),
         // The export has no time zone, so its times are read as this computer's.
         sentAt: new Date(m.sentAt).toISOString(),
+        // A reply whose message was emptied has nothing left to point at.
+        ...(m.replyToKey !== undefined &&
+          position.has(m.replyToKey) && { replyTo: position.get(m.replyToKey) }),
       })),
     },
   });

@@ -1,11 +1,19 @@
 "use client";
 
-import { CornerUpLeft } from "lucide-react";
+import { CornerUpLeft, Images, Link2 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ChatComposer } from "./chat-composer";
 import { MessageFiles } from "./message-files";
+import { ReplyPicker } from "./reply-picker";
+import { useSwipeReply } from "./use-swipe-reply";
+import { canSeeMoney } from "@/components/travel/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { downloadFile } from "@/components/files/download-file";
+import { ImageGallery } from "@/components/files/image-gallery";
+import { senderLine } from "@/components/files/sender";
+import type { Attachment } from "@/components/files/types";
+import type { Paginated } from "@/lib/pagination";
 import { authedApi, useSession } from "@/lib/auth/session";
 import type { ChatRef, Message, MessagePage, ReadState } from "@/lib/chat/types";
 import { announceRead } from "@/lib/chat/use-unread";
@@ -17,6 +25,8 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { cn } from "@/lib/utils";
 
 const PAGE = 30;
+const ACTION =
+  "grid size-6 place-items-center rounded-md text-muted transition-opacity hover:bg-accent-soft hover:text-accent-text focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:opacity-100";
 const TYPING_EVERY_MS = 2000;
 const TYPING_SHOWN_MS = 3500;
 
@@ -39,12 +49,17 @@ export function ChatPanel({
   const t = dict.chat;
   const session = useSession();
   const me = session.status === "authenticated" ? session.session.user.id : null;
+  // Like the import itself, fixing an imported chat's replies is for owners and admins.
+  const fixesImports = session.status === "authenticated" && canSeeMoney(session.session.role);
   const [messages, setMessages] = useState<Message[]>([]);
   const [reads, setReads] = useState<ReadState[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [pictures, setPictures] = useState<Attachment[]>([]);
+  const [picturesOpen, setPicturesOpen] = useState(false);
+  const [noPictures, setNoPictures] = useState(false);
   const [typist, setTypist] = useState<string | null>(null);
   const typistTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastTyped = useRef(0);
@@ -120,6 +135,36 @@ export function ChatPanel({
     if (el) el.scrollTop = el.scrollHeight;
   }, [lastId]);
 
+  // The pictures of the record's files, to step through without leaving the conversation.
+  function openPictures() {
+    authedApi<Paginated<Attachment>>(
+      `/attachments?targetType=${targetType}&targetId=${targetId}&limit=50&archived=active`,
+    )
+      .then((res) => {
+        const images = res.items.filter((f) => f.previewUrl);
+        setPictures(images);
+        setNoPictures(images.length === 0);
+        setPicturesOpen(images.length > 0);
+      })
+      .catch(fail);
+  }
+
+  // Links an imported message to the earlier one it answers, or clears the link.
+  function linkReply(id: string, replyToId: string | null) {
+    authedApi<Message>(`${path}/${id}/reply`, { method: "PATCH", body: { replyToId } })
+      .then((updated) => {
+        setMessages((current) => merge(current, [updated]));
+        setError(null);
+      })
+      .catch(fail);
+  }
+
+  // On a phone, sliding a message answers it; there is no reply button to tap.
+  const swipe = useSwipeReply((id) => {
+    const answered = messages.find((m) => m.id === id);
+    if (answered) setReplyTo(answered);
+  });
+
   // A quote leads to the message it answers, which flashes once so the eye finds it.
   function jumpTo(id: string) {
     const el = list.current?.querySelector<HTMLElement>(`[data-message="${id}"]`);
@@ -139,6 +184,23 @@ export function ChatPanel({
   return (
     <section aria-label={t.title} className="flex h-[78dvh] flex-col gap-1.5 text-sm">
       {error && <Alert>{error}</Alert>}
+
+      <div className="flex items-center justify-end gap-2">
+        {noPictures && <p className="text-xs text-muted">{t.noPictures}</p>}
+        <Button size="sm" variant="ghost" onClick={openPictures}>
+          <Images aria-hidden className="size-4" />
+          {t.pictures}
+        </Button>
+      </div>
+      <ImageGallery
+        dict={dict}
+        images={pictures}
+        carouselOnly
+        open={picturesOpen}
+        onOpenChange={setPicturesOpen}
+        onDownload={(f) => void downloadFile(`/attachments/${f.id}/url`).catch(fail)}
+        caption={(f) => senderLine(f, dict, lang)}
+      />
 
       <ol
         ref={list}
@@ -172,22 +234,68 @@ export function ChatPanel({
               )}
               <li
                 data-message={m.id}
+                {...swipe(m.id)}
                 className={cn(
-                  "group max-w-[85%] shrink-0 rounded-xl px-3 py-2",
+                  "group relative max-w-[85%] shrink-0 touch-pan-y rounded-xl px-3 py-2",
                   mine(m) ? "self-end bg-accent-soft" : "self-start bg-background shadow-xs",
                 )}
               >
+                <span
+                  data-swipe-hint
+                  aria-hidden
+                  className="pointer-events-none absolute end-full top-1/2 me-2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-accent-soft text-accent-text opacity-0"
+                >
+                  <CornerUpLeft className="size-4 rtl:-scale-x-100" />
+                </span>
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-xs font-medium text-muted">{m.author.name}</p>
-                  <button
-                    type="button"
-                    aria-label={format(t.replyTo, { name: m.author.name })}
-                    title={t.reply}
-                    onClick={() => setReplyTo(m)}
-                    className="-me-1 grid size-6 place-items-center rounded-md text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent-soft hover:text-accent-text focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:opacity-100"
-                  >
-                    <CornerUpLeft aria-hidden className="size-3.5 rtl:-scale-x-100" />
-                  </button>
+                  <div className="-me-1 flex">
+                    {fixesImports && m.imported && i > 0 && (
+                      <ReplyPicker
+                        candidates={messages
+                          .slice(0, i)
+                          .reverse()
+                          .map((x) => ({
+                            id: x.id,
+                            author: x.author.name,
+                            when: `${formatDay(x.createdAt, lang)} ${formatTime(x.createdAt, lang)}`,
+                            body: x.body || t.quoteFiles,
+                          }))}
+                        words={{
+                          search: t.replySearch,
+                          empty: t.replyEmpty,
+                          clear: t.replyRemove,
+                        }}
+                        onPick={(id) => linkReply(m.id, id)}
+                        onClear={m.replyTo ? () => linkReply(m.id, null) : undefined}
+                        trigger={
+                          <button
+                            type="button"
+                            aria-label={m.replyTo ? t.changeReply : t.linkReply}
+                            title={m.replyTo ? t.changeReply : t.linkReply}
+                            className={cn(
+                              ACTION,
+                              !m.replyTo && "opacity-0 group-hover:opacity-100",
+                            )}
+                          >
+                            <Link2 aria-hidden className="size-3.5" />
+                          </button>
+                        }
+                      />
+                    )}
+                    <button
+                      type="button"
+                      aria-label={format(t.replyTo, { name: m.author.name })}
+                      title={t.reply}
+                      onClick={() => setReplyTo(m)}
+                      className={cn(
+                        ACTION,
+                        "opacity-0 group-hover:opacity-100 pointer-coarse:hidden",
+                      )}
+                    >
+                      <CornerUpLeft aria-hidden className="size-3.5 rtl:-scale-x-100" />
+                    </button>
+                  </div>
                 </div>
                 {m.replyTo && (
                   <button
@@ -196,12 +304,27 @@ export function ChatPanel({
                     onClick={() => jumpTo(m.replyTo!.id)}
                     className="my-1 block w-full rounded-md border-s-2 border-accent bg-black/5 px-2 py-1 text-start text-xs hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/10"
                   >
-                    <bdi className="block truncate font-medium text-accent-text">
-                      {m.replyTo.author}
-                    </bdi>
-                    <bdi className="line-clamp-2 break-words text-muted">
-                      {m.replyTo.body || t.quoteFiles}
-                    </bdi>
+                    <span className="flex items-center gap-2">
+                      {m.replyTo.thumbnail && (
+                        <>
+                          {/* A signed, short-lived link: it cannot go through the image optimizer. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={m.replyTo.thumbnail}
+                            alt=""
+                            className="size-10 shrink-0 rounded object-cover"
+                          />
+                        </>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <bdi className="block truncate font-medium text-accent-text">
+                          {m.replyTo.author}
+                        </bdi>
+                        <bdi className="line-clamp-2 break-words text-muted">
+                          {m.replyTo.body || t.quoteFiles}
+                        </bdi>
+                      </span>
+                    </span>
                   </button>
                 )}
                 {m.files.length > 0 && (

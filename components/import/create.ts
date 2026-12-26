@@ -1,6 +1,7 @@
 import { minorFactor } from "@/components/travel/format";
 import { toRate, type RateValue } from "@/components/money/rate-field";
 import { authedApi } from "@/lib/auth/session";
+import { sectionFiles } from "./files";
 import { importChat, uploadKept } from "./shared";
 import type { Draft } from "./types";
 
@@ -13,10 +14,18 @@ export interface Progress {
   costUpdated?: boolean;
   costs: string[];
   files: string[];
+  /** The chat files already uploaded, by file name. */
+  chatFiles: Record<string, string>;
   chat?: boolean;
 }
 
-export const newProgress = (): Progress => ({ airlines: {}, flights: {}, costs: [], files: [] });
+export const newProgress = (): Progress => ({
+  airlines: {},
+  flights: {},
+  costs: [],
+  files: [],
+  chatFiles: {},
+});
 
 export type Step = "traveler" | "flight" | "ticket" | "costs" | "files" | "chat";
 
@@ -127,11 +136,18 @@ export async function createAll(
   }
 
   onStep("files");
-  await uploadKept("ticket", ticketId, draft.files, done.files, uploadFailed);
+  await uploadKept(
+    "ticket",
+    ticketId,
+    sectionFiles(draft.messages, draft.files),
+    done.files,
+    uploadFailed,
+  );
 
   onStep("chat");
   if (!done.chat) {
-    await importChat(`/tickets/${ticketId}`, draft.messages, draft.senders);
+    const chat = { targetType: "ticket", targetId: ticketId } as const;
+    await importChat(chat, draft, done.chatFiles, uploadFailed);
     done.chat = true;
   }
   return ticketId;

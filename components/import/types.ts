@@ -9,7 +9,15 @@ export type ImportDict = TravelDict & Pick<Dictionary, "importer">;
 export interface Source {
   title: string;
   messages: { author: string; sentAt: string; body: string }[];
-  files: { name: string; contentType: string; size: number; data: string }[];
+  files: {
+    name: string;
+    contentType: string;
+    size: number;
+    /** The chat's sender of the file and when it was sent, where the chat names it. */
+    author: string | null;
+    sentAt: string | null;
+    data: string;
+  }[];
   skipped: string[];
   contacts: { name: string; phone: string }[];
   amounts: {
@@ -99,8 +107,16 @@ export interface Draft {
   senders: Senders;
 }
 
-export type FileDraft = Source["files"][number] & { keep: boolean };
-export type MessageDraft = Source["messages"][number] & { key: string };
+/** Where a file goes: the record's files, the team conversation, or nowhere. */
+export type Destination = "files" | "chat" | "skip";
+export type FileDraft = Source["files"][number] & { destination: Destination };
+export type MessageDraft = Source["messages"][number] & {
+  key: string;
+  /** The key of the earlier message this one answers. */
+  replyToKey?: string;
+  /** Set on the message that a file makes: the name of the file. */
+  file?: string;
+};
 
 export type SharedDict = Pick<Dictionary, "importer" | "files" | "master">;
 export type GoodsDict = ShipmentsDict & Pick<Dictionary, "importer">;

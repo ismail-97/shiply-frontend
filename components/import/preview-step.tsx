@@ -370,6 +370,7 @@ export function PreviewStep({
         )}
         dict={dict}
         messages={draft.messages}
+        files={draft.files}
         onChange={(messages) => update({ messages })}
       />
 

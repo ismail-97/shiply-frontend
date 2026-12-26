@@ -14,6 +14,7 @@ import type { LegOption } from "@/lib/shipments/types";
 import { findShipment, type Adjustment, type GoodsDraft } from "./goods-create";
 import type { Named } from "./lookup";
 import { ActionBar, Choice, Question } from "./shared";
+import { withFileMessages } from "./files";
 import { authorsOf, SenderQuestion } from "./senders";
 import type { GoodsDict, Source, Member, Senders } from "./types";
 
@@ -50,7 +51,10 @@ export function GoodsDecideStep({
   const [leg, setLeg] = useState<LegOption | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [senders, setSenders] = useState<Senders>({});
-  const authors = authorsOf(source.messages);
+  const authors = authorsOf([
+    ...source.messages,
+    ...source.files.flatMap((f) => (f.author ? [{ author: f.author }] : [])),
+  ]);
   const [busy, setBusy] = useState(false);
   const set = (key: string) => (value: string) => {
     setError(null);
@@ -103,6 +107,7 @@ export function GoodsDecideStep({
 
     setBusy(true);
     try {
+      const files = source.files.map((f) => ({ ...f, destination: "files" as const }));
       onDone({
         customerId: existing?.id ?? null,
         customerName: existing?.name ?? answers.customer.slice("new:".length),
@@ -122,8 +127,11 @@ export function GoodsDecideStep({
         unit: rate && kindOf(info.charges.indexOf(rate)) === "unit" ? "unit" : "kg",
         adjustments,
         senders,
-        files: source.files.map((f) => ({ ...f, keep: true })),
-        messages: source.messages.map((m, i) => ({ ...m, key: `message${i}` })),
+        files,
+        messages: withFileMessages(
+          source.messages.map((m, i) => ({ ...m, key: `message${i}` })),
+          files,
+        ),
       });
     } catch (err) {
       setError(errorMessage(err, dict.errors));

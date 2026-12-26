@@ -10,6 +10,7 @@ import { formatFlightTime } from "@/components/travel/format";
 import { format } from "@/lib/i18n/format";
 import { findTicket, type Found } from "./lookup";
 import { ActionBar, Choice, Question } from "./shared";
+import { withFileMessages } from "./files";
 import { authorsOf, SenderQuestion } from "./senders";
 import type { Draft, ImportDict, Source, Member, Senders } from "./types";
 
@@ -45,7 +46,10 @@ export function DecideStep({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [senders, setSenders] = useState<Senders>({});
-  const authors = authorsOf(source.messages);
+  const authors = authorsOf([
+    ...source.messages,
+    ...source.files.flatMap((f) => (f.author ? [{ author: f.author }] : [])),
+  ]);
   const [busy, setBusy] = useState(false);
   const set = (key: string) => (value: string) => {
     setError(null);
@@ -103,6 +107,7 @@ export function DecideStep({
         all: String(price?.amount ?? ""),
         other: answers.shareAmount ?? "",
       };
+      const files = source.files.map((f) => ({ ...f, destination: "files" as const }));
       onDone({
         travelerId: existing?.id ?? null,
         travelerName: existing?.name ?? answers.traveler.slice("new:".length),
@@ -120,8 +125,11 @@ export function DecideStep({
             : [],
         ),
         senders,
-        files: source.files.map((f) => ({ ...f, keep: true })),
-        messages: source.messages.map((m, i) => ({ ...m, key: `message${i}` })),
+        files,
+        messages: withFileMessages(
+          source.messages.map((m, i) => ({ ...m, key: `message${i}` })),
+          files,
+        ),
       });
     } catch {
       setError(dict.errors.UNKNOWN);

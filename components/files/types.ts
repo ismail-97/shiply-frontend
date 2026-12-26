@@ -17,6 +17,9 @@ export interface PortalFile {
 export interface Attachment extends PortalFile {
   shared: boolean;
   createdBy: string;
+  /** The sender in the chat it was imported from, and when it was sent. */
+  sentBy: string | null;
+  sentAt: string | null;
   archivedAt: string | null;
 }
 

@@ -94,6 +94,9 @@ export const sampleExport = (extra: [string, Buffer][] = []) =>
 const GOODS_CHAT = [
   "12/9/26, 05:57 - ali: الوزن 2350 جرام",
   "12/9/26, 06:09 - ali: الوزن 6250 جرام",
+  "12/9/26, 06:10 - Sami: IMG-1.jpg (file attached)",
+  "12/9/26, 06:11 - Sami: IMG-2.jpg (file attached)",
+  "12/9/26, 06:12 - Sami: IMG-3.jpg (file attached)",
   "12/14/26, 11:36 - ali: 20 قطعة * 50 جنيه عمولة",
   "6250 جرام * 550 جنيه",
   "12/14/26, 11:36 - ali: الحساب 4435 جنيه",
@@ -105,4 +108,6 @@ export const sampleGoodsExport = () =>
     ["WhatsApp Chat.txt", Buffer.from(GOODS_CHAT)],
     // The bytes only have to be stored and listed, not shown.
     ["IMG-1.jpg", Buffer.from("not really a picture")],
+    ["IMG-2.jpg", Buffer.from("another picture")],
+    ["IMG-3.jpg", Buffer.from("a third picture")],
   ]);
