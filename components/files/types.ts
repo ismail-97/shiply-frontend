@@ -16,6 +16,8 @@ export interface PortalFile {
 
 export interface Attachment extends PortalFile {
   shared: boolean;
+  /** How many pieces the picture shows, when someone counted them. */
+  pieces: number | null;
   createdBy: string;
   /** The sender in the chat it was imported from, and when it was sent. */
   sentBy: string | null;

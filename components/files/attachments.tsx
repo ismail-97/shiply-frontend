@@ -16,6 +16,7 @@ import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 import { ImageGallery } from "./image-gallery";
+import { PiecesField } from "./pieces";
 import { senderLine } from "./sender";
 import { downloadFile } from "./download-file";
 import { uploadFile } from "./upload";
@@ -99,6 +100,16 @@ export function Attachments({
 
   const actions = (f: Attachment) => (
     <>
+      {targetType === "shipment" && f.previewUrl && !f.archivedAt && (
+        <PiecesField
+          key={f.id}
+          t={t}
+          id={f.id}
+          value={f.pieces}
+          onSaved={reload}
+          onFailed={(err) => setFailure(errorMessage(err, dict.errors))}
+        />
+      )}
       {targetType === "shipment" && !f.archivedAt && (
         <label className="flex items-center gap-1.5 text-xs">
           <input

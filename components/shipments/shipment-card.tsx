@@ -6,7 +6,6 @@ import { CARD_TONE } from "@/lib/shipments/status";
 import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { shipmentTitle } from "@/lib/shipments/format";
 import { cn } from "@/lib/utils";
-import { StatusSelect } from "./status-select";
 import { useTouchDrag } from "./use-touch-drag";
 
 export const DRAG_TYPE = "application/x-shipment";
@@ -16,7 +15,6 @@ export function ShipmentCard({
   lang,
   shipment: s,
   unread,
-  onChanged,
   onOpen,
   onMove,
 }: {
@@ -24,7 +22,6 @@ export function ShipmentCard({
   lang: string;
   shipment: Shipment;
   unread?: number;
-  onChanged: () => void;
   onOpen: (shipment: Shipment) => void;
   onMove: (status: BackendStatus) => void;
 }) {
@@ -108,15 +105,6 @@ export function ShipmentCard({
             targetId={s.id}
             name={shipmentTitle(s, lang)}
             unread={unread}
-          />
-          {/* The keyboard and touch way to do what dragging does. */}
-          <StatusSelect
-            dict={dict}
-            id={s.id}
-            number={s.number}
-            status={s.status}
-            onChanged={onChanged}
-            small
           />
         </span>
       </div>

@@ -17,7 +17,6 @@ export function BoardColumn({
   status,
   search,
   version,
-  onChanged,
   onMove,
   onOpen,
 }: {
@@ -26,7 +25,6 @@ export function BoardColumn({
   status: BackendStatus;
   search: string;
   version: number;
-  onChanged: () => void;
   onMove: (id: string, status: BackendStatus) => void;
   onOpen: (shipment: Shipment) => void;
 }) {
@@ -104,7 +102,6 @@ export function BoardColumn({
             lang={lang}
             shipment={s}
             unread={unread[s.id]}
-            onChanged={onChanged}
             onOpen={onOpen}
             onMove={(to) => onMove(s.id, to)}
           />

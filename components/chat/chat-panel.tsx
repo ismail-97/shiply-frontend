@@ -6,7 +6,7 @@ import { ChatComposer } from "./chat-composer";
 import { MessageFiles } from "./message-files";
 import { ReplyPicker } from "./reply-picker";
 import { useSwipeReply } from "./use-swipe-reply";
-import { canSeeMoney } from "@/components/travel/types";
+import { canImport } from "@/components/travel/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { downloadFile } from "@/components/files/download-file";
@@ -50,7 +50,7 @@ export function ChatPanel({
   const session = useSession();
   const me = session.status === "authenticated" ? session.session.user.id : null;
   // Like the import itself, fixing an imported chat's replies is for owners and admins.
-  const fixesImports = session.status === "authenticated" && canSeeMoney(session.session.role);
+  const fixesImports = session.status === "authenticated" && canImport(session.session.role);
   const [messages, setMessages] = useState<Message[]>([]);
   const [reads, setReads] = useState<ReadState[]>([]);
   const [page, setPage] = useState(1);

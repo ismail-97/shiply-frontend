@@ -175,10 +175,26 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await expect(viewer.getByRole("heading")).not.toHaveText(first!);
   await page.keyboard.press("ArrowLeft");
   await expect(viewer.getByRole("heading")).toHaveText(first!);
+
+  // The pieces a picture shows are counted here and labelled on the picture.
+  await viewer.getByLabel("Number of pieces").fill("12");
+  await viewer.getByLabel("Number of pieces").press("Enter");
+  await expect(viewer.getByText("12 Pieces")).toBeVisible();
+  await viewer.getByLabel("Number of pieces").fill("1");
+  await viewer.getByLabel("Number of pieces").press("Enter");
+  await expect(viewer.getByText("1 Piece", { exact: true })).toBeVisible();
+  await viewer.getByLabel("Number of pieces").fill("");
+  await viewer.getByLabel("Number of pieces").press("Enter");
+  await expect(viewer.getByText(/Pieces?$/)).toHaveCount(0);
+  await viewer.getByLabel("Number of pieces").fill("12");
+  await viewer.getByLabel("Number of pieces").press("Enter");
+  await expect(viewer.getByText("12 Pieces")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(viewer).toHaveCount(0);
+  await expect(grid.getByText("12 Pieces")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(grid).toHaveCount(0);
+  await expect(drawer.getByText("12 Pieces")).toBeVisible();
 
   // Four thumbnails at most; the grid and the window still hold every image.
   await drawer

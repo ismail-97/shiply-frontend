@@ -16,12 +16,13 @@ import { useUnread } from "@/lib/chat/use-unread";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
 import { TicketDetails } from "./ticket-details";
 import { TicketForm } from "./ticket-form";
-import { canSeeMoney, type Ticket } from "./types";
+import { canImport, canSeeMoney, type Ticket } from "./types";
 
 export function TicketsPage({ dict, lang }: { dict: ImportDict; lang: string }) {
   const t = dict.tickets;
   const session = useSession();
   const money = session.status === "authenticated" && canSeeMoney(session.session.role);
+  const imports = session.status === "authenticated" && canImport(session.session.role);
   const query = usePaginatedQuery<Ticket>({
     path: "/tickets",
     initialSort: { sort: "created", order: "desc" },
@@ -108,7 +109,7 @@ export function TicketsPage({ dict, lang }: { dict: ImportDict; lang: string }) 
           <p className="text-sm text-muted">{t.subtitle}</p>
         </div>
         <div className="flex gap-2">
-          {money && (
+          {imports && (
             <Button variant="outline" onClick={() => setImporting(true)}>
               {dict.importer.button}
             </Button>

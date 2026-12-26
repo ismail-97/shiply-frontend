@@ -42,7 +42,6 @@ export function ShipmentsBoard({
           status={status}
           search={search}
           version={version}
-          onChanged={onChanged}
           onMove={(id, next) => void move(id, next)}
           onOpen={onOpen}
         />

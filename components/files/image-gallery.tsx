@@ -13,6 +13,7 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 import { DownloadButton } from "./download-button";
+import { PiecesBadge } from "./pieces";
 import type { FilesDict, PortalFile } from "./types";
 
 const arrow =
@@ -22,7 +23,7 @@ const THUMBNAILS = 4;
 const SWIPE_PX = 40;
 
 /** Images as small thumbnails; one opens a window that steps through all of them. */
-export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
+export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?: number | null }>({
   dict,
   images,
   onDownload,
@@ -111,6 +112,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
               className="h-auto max-h-72 w-auto max-w-full"
             />
           </button>
+          <PiecesBadge t={t} count={f.pieces} />
           {download(
             f,
             "absolute end-1 top-1 bg-black/55 text-white hover:bg-black/75 hover:text-white",
@@ -157,6 +159,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
                   <Eye aria-hidden className="size-5" />
                 </span>
               )}
+              <PiecesBadge t={t} count={f.pieces} />
               {f.shared && (
                 <span
                   title={t.shared}
@@ -180,7 +183,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
           </DialogClose>
           <ul className="grid max-h-[72vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4">
             {images.map((f, i) => (
-              <li key={f.id}>
+              <li key={f.id} className="relative">
                 <button
                   type="button"
                   onClick={() => setShown(i)}
@@ -198,6 +201,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
                     className="h-44 w-full object-cover"
                   />
                 </button>
+                <PiecesBadge t={t} count={f.pieces} />
               </li>
             ))}
           </ul>
@@ -254,6 +258,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean }>({
                   </div>
                 ))}
               </div>
+              <PiecesBadge t={t} count={current.pieces} />
               {images.length > 1 && (
                 <>
                   <button

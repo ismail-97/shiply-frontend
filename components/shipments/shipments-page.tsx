@@ -2,7 +2,7 @@
 
 import { Columns3, Rows3, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { canSeeMoney } from "@/components/travel/types";
+import { canImport } from "@/components/travel/types";
 import { GoodsImport } from "@/components/import/goods-import";
 import type { GoodsDict } from "@/components/import/types";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ const VIEWS = [
 export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string }) {
   const t = dict.shipments;
   const session = useSession();
-  const money = session.status === "authenticated" && canSeeMoney(session.session.role);
+  const imports = session.status === "authenticated" && canImport(session.session.role);
   const [view, setView] = useState<"board" | "table">("board");
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -92,7 +92,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
               </button>
             ))}
           </div>
-          {money && (
+          {imports && (
             <Button variant="outline" onClick={() => setImporting(true)}>
               {dict.importer.button}
             </Button>

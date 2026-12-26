@@ -68,4 +68,7 @@ export interface Ticket {
 }
 
 /** Roles that see and edit ticket money (the backend enforces it). */
+/** Bringing in a chat or files from another app is for owners only. */
+export const canImport = (role: string) => role === "owner";
+
 export const canSeeMoney = (role: string) => role === "owner" || role === "admin";
