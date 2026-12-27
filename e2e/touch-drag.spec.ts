@@ -8,7 +8,7 @@ test.beforeAll(async () => {
   company = await seedCompany();
 });
 
-test("on a phone a tap opens a shipment and a long press moves it", async ({ page }) => {
+test("on a phone a tap opens a shipment and a long press moves it", async ({ page }, info) => {
   await signIn(page, company.email);
   await page.goto("/en/shipments");
   const columns = page.locator("section[data-drop-status]");
@@ -26,6 +26,13 @@ test("on a phone a tap opens a shipment and a long press moves it", async ({ pag
   await page.touchscreen.tap(place.x + place.width / 2, place.y + place.height * 0.45);
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByText("1 Nile St")).toBeVisible();
+  // On a phone the files can come from the camera; both ways to add one are icons.
+  const camera = drawer.getByRole("button", { name: "Take photo" });
+  await expect(camera).toBeVisible();
+  await expect(camera).toHaveText("");
+  await expect(drawer.getByRole("button", { name: "Add files" })).toHaveText("");
+  await camera.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("files.png"), animations: "disabled" });
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
   await expect(

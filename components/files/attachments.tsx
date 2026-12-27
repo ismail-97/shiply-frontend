@@ -144,18 +144,16 @@ export function Attachments({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t.title}</h2>
         <div className="flex flex-wrap gap-2">
-          {targetType !== "shipment" && (
-            <CameraButton
-              words={t}
-              onPhoto={(photo) => void add([photo])}
-              size="icon"
-              variant="outline"
-              title={t.takePhoto}
-              disabled={busy}
-            >
-              <Camera aria-hidden className="size-4" />
-            </CameraButton>
-          )}
+          <CameraButton
+            words={t}
+            onPhoto={(photo) => void add([photo])}
+            size="icon"
+            variant="outline"
+            title={t.takePhoto}
+            disabled={busy}
+          >
+            <Camera aria-hidden className="size-4" />
+          </CameraButton>
           <Button
             size="icon"
             variant="outline"
