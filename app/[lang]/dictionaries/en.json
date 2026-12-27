@@ -692,6 +692,14 @@
     "defaultOnly": "Default list"
   },
   "files": {
+    "share": "Share pictures",
+    "selectAll": "Select all",
+    "selected": "{count} selected",
+    "gettingPictures": "Getting the pictures…",
+    "shareReady": "The pictures are ready. Tap share again.",
+    "shareMore": "{count} left to share. Tap share again.",
+    "shareFailed": "The pictures couldn't be shared. Try again.",
+    "noPictures": "No pictures yet.",
     "title": "Files",
     "preview": "Preview",
     "previewNamed": "Preview {name}",

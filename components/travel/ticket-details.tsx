@@ -1,5 +1,7 @@
 import { TicketCosts } from "@/components/money/ticket-costs";
 import { Attachments } from "@/components/files/attachments";
+import { loadLegPictures } from "@/components/files/leg-pictures";
+import { SharePictures } from "@/components/files/share-pictures";
 import { DetailList } from "@/components/ui/detail-list";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
 import type { Ticket, TravelDict } from "./types";
@@ -35,10 +37,13 @@ export function TicketDetails({
       />
       {ticket.legs.map((leg) => (
         <section key={leg.id} className="rounded-xl border border-line p-3 text-sm">
-          <h3 className="font-semibold">
-            <span dir="ltr">{leg.flight.flightNumber}</span> · {leg.flight.originCity} →{" "}
-            {leg.flight.destinationCity}
-          </h3>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-semibold">
+              <span dir="ltr">{leg.flight.flightNumber}</span> · {leg.flight.originCity} →{" "}
+              {leg.flight.destinationCity}
+            </h3>
+            <SharePictures dict={dict} load={(signal) => loadLegPictures(leg.id, signal)} />
+          </div>
           <p className="text-muted">
             {formatFlightTime(leg.flight.departsAt, lang)} · {dict.flights.loaded}{" "}
             {formatKg(leg.loadKg, lang)} / {formatKg(leg.capacityKg, lang)}

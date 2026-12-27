@@ -692,6 +692,14 @@
     "defaultOnly": "القائمة الافتراضية"
   },
   "files": {
+    "share": "مشاركة الصور",
+    "selectAll": "تحديد الكل",
+    "selected": "المحدد: {count}",
+    "gettingPictures": "جارٍ تجهيز الصور…",
+    "shareReady": "الصور جاهزة. اضغط على المشاركة مرة أخرى.",
+    "shareMore": "الصور المتبقية: {count}. اضغط على المشاركة مرة أخرى.",
+    "shareFailed": "تعذّرت مشاركة الصور. حاول مرة أخرى.",
+    "noPictures": "لا توجد صور بعد.",
     "title": "الملفات",
     "preview": "معاينة",
     "previewNamed": "معاينة {name}",

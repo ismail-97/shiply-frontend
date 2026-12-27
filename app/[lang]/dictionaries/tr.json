@@ -692,6 +692,14 @@
     "defaultOnly": "Varsayılan liste"
   },
   "files": {
+    "share": "Resimleri paylaş",
+    "selectAll": "Tümünü seç",
+    "selected": "{count} seçildi",
+    "gettingPictures": "Resimler hazırlanıyor…",
+    "shareReady": "Resimler hazır. Paylaş'a tekrar dokunun.",
+    "shareMore": "Paylaşılacak {count} resim kaldı. Paylaş'a tekrar dokunun.",
+    "shareFailed": "Resimler paylaşılamadı. Tekrar deneyin.",
+    "noPictures": "Henüz resim yok.",
     "title": "Dosyalar",
     "preview": "Önizle",
     "previewNamed": "{name} dosyasını önizle",

@@ -17,6 +17,7 @@ import type { Paginated } from "@/lib/pagination";
 import { ImageGallery } from "./image-gallery";
 import { PiecesField } from "./pieces";
 import { senderLine } from "./sender";
+import { SharePictures } from "./share-pictures";
 import { downloadFile } from "./download-file";
 import { rotateFile } from "./rotate-file";
 import { uploadFile } from "./upload";
@@ -144,6 +145,13 @@ export function Attachments({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t.title}</h2>
         <div className="flex flex-wrap gap-2">
+          {targetType === "shipment" && images.length > 0 && (
+            <SharePictures
+              dict={dict}
+              load={async () => [{ id: targetId, pictures: images }]}
+              allPicked
+            />
+          )}
           <CameraButton
             words={t}
             onPhoto={(photo) => void add([photo])}
