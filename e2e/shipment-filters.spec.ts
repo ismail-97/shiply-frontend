@@ -95,6 +95,10 @@ test("shipments are filtered from a drawer, on the board, in the table and after
   await show();
   await both(true, false);
   await page.screenshot({ path: info.outputPath("board.png") });
+  await page.setViewportSize({ width: 700, height: 740 });
+  await expectNoSidewaysScroll(page);
+  await page.screenshot({ path: info.outputPath("tablet.png") });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.getByRole("button", { name: "Table", exact: true }).click();
   const rows = page.getByRole("table").getByRole("row");
   await expect(rows.filter({ hasText: "Mona Adel" })).toBeVisible();
@@ -132,6 +136,21 @@ test("shipments are filtered from a drawer, on the board, in the table and after
   await expect(page.getByText("المسافر: Sara Nabil")).toBeVisible();
   await expect(card("Omar Fathy")).toBeVisible();
   await expectNoSidewaysScroll(page);
+  // Icons that keep their names; then search and filter on one line; then the view switcher.
+  const boxOf = async (name: string | RegExp, role: "button" | "searchbox" = "button") =>
+    (await page.getByRole(role, { name }).boundingBox())!;
+  const [search, filter, create, bring, board] = await Promise.all([
+    boxOf("بحث", "searchbox"),
+    boxOf(/^التصفية/),
+    boxOf("شحنة جديدة"),
+    boxOf("استيراد من واتساب"),
+    boxOf("لوحة"),
+  ]);
+  expect(filter.y).toBe(search.y);
+  for (const icon of [filter, create, bring]) expect(icon.width).toBe(40);
+  expect(create.y).toBeLessThan(search.y);
+  expect(board.y).toBeGreaterThan(search.y + search.height);
+  expect(board.width).toBe(40);
   await page.screenshot({ path: info.outputPath("phone-ar.png") });
   await page.getByRole("button", { name: /^التصفية/ }).click();
   await expect(page.getByRole("dialog", { name: "التصفية" })).toBeVisible();

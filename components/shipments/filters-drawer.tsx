@@ -51,11 +51,16 @@ export function ShipmentFiltersDrawer({
 
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        <SlidersHorizontal aria-hidden className="size-4" />
-        {t.filters}
+      <Button
+        variant="outline"
+        title={t.filters}
+        className="relative shrink-0 max-sm:size-10 max-sm:p-0"
+        onClick={() => setOpen(true)}
+      >
+        <SlidersHorizontal aria-hidden className="size-5 sm:size-4" />
+        <span className="max-sm:sr-only">{t.filters}</span>
         {count > 0 && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs text-white tabular-nums">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs text-white tabular-nums max-sm:absolute max-sm:-end-1.5 max-sm:-top-1.5">
             {count}
           </span>
         )}
