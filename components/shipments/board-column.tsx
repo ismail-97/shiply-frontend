@@ -9,6 +9,7 @@ import { useUnread } from "@/lib/chat/use-unread";
 import { BADGE_KEY, COLUMN_TONE } from "@/lib/shipments/status";
 import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
+import { withMoves, type Moves } from "./moves";
 import { DRAG_TYPE, ShipmentCard } from "./shipment-card";
 
 export function BoardColumn({
@@ -18,6 +19,7 @@ export function BoardColumn({
   search,
   filters,
   version,
+  moves,
   onTotal,
   onMove,
   onOpen,
@@ -29,8 +31,10 @@ export function BoardColumn({
   /** Query parameters of the page's filters. */
   filters: Record<string, string>;
   version: number;
+  /** Cards on their way to another column, shown there before the server confirms. */
+  moves: Moves;
   onTotal: (status: BackendStatus, total: number) => void;
-  onMove: (id: string, status: BackendStatus) => void;
+  onMove: (shipment: Shipment, status: BackendStatus) => void;
   onOpen: (shipment: Shipment) => void;
 }) {
   const [over, setOver] = useState(false);
@@ -39,10 +43,11 @@ export function BoardColumn({
 
   const params = new URLSearchParams({ ...filters, status, sort: "created", order: "desc" });
   if (search) params.set("q", search);
-  const { items, total, failed, hasMore, showMore } = useLoadMore<Shipment>(
+  const { failed, hasMore, showMore, ...loaded } = useLoadMore<Shipment>(
     `/shipments?${params}`,
     version,
   );
+  const { items, total } = withMoves(status, loaded, moves);
 
   useEffect(() => {
     if (total !== null) onTotal(status, total);
@@ -58,8 +63,8 @@ export function BoardColumn({
     setOver(false);
     const data = e.dataTransfer.getData(DRAG_TYPE);
     if (!data) return;
-    const { id, from } = JSON.parse(data) as { id: string; from: BackendStatus };
-    if (from !== status) onMove(id, status);
+    const shipment = JSON.parse(data) as Shipment;
+    if (shipment.status !== status) onMove(shipment, status);
   }
 
   return (
@@ -112,7 +117,7 @@ export function BoardColumn({
             shipment={s}
             unread={unread[s.id]}
             onOpen={onOpen}
-            onMove={(to) => onMove(s.id, to)}
+            onMove={(to) => onMove(s, to)}
           />
         ))}
         {hasMore && (

@@ -29,7 +29,10 @@ export function BoardScroller({
     const fromStart = Math.abs(el.scrollLeft);
     const rtl = getComputedStyle(el).direction === "rtl";
     const fromLeft = rtl ? max - fromStart : fromStart;
-    setCan({ left: fromLeft > 1, right: fromLeft < max - 1 });
+    const left = fromLeft > 1;
+    const right = fromLeft < max - 1;
+    // Runs on every scrolled frame: draw again only when an arrow comes or goes.
+    setCan((was) => (was.left === left && was.right === right ? was : { left, right }));
   }, []);
 
   useEffect(() => {

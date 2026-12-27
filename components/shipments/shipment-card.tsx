@@ -38,7 +38,7 @@ export function ShipmentCard({
       onDragStart={(e) => {
         // A finger has its own drag below; the browser's would fight it.
         if (drag.touching.current) return e.preventDefault();
-        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify({ id: s.id, from: s.status }));
+        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(s));
       }}
       onPointerDown={drag.onPointerDown}
       onContextMenu={(e) => drag.touching.current && e.preventDefault()}

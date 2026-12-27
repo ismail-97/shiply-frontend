@@ -12,6 +12,8 @@ interface State<T> {
   items: T[];
   total: number | null;
   failed: boolean;
+  /** The `refreshKey` the items were loaded for. */
+  loadedFor: number;
 }
 
 /**
@@ -23,7 +25,12 @@ export function useLoadMore<T extends { id: string }>(path: string, refreshKey =
   const session = useSession();
   const tenantId = session.status === "authenticated" ? session.session.tenant.id : null;
   const [wanted, setWanted] = useState(PAGE);
-  const [state, setState] = useState<State<T>>({ items: [], total: null, failed: false });
+  const [state, setState] = useState<State<T>>({
+    items: [],
+    total: null,
+    failed: false,
+    loadedFor: -1,
+  });
   const loaded = useRef({ key: "", count: 0 });
 
   useEffect(() => {
@@ -54,6 +61,7 @@ export function useLoadMore<T extends { id: string }>(path: string, refreshKey =
             items: append ? [...prev.items, ...added] : added.slice(0, wanted),
             total: pages[0].meta.total,
             failed: false,
+            loadedFor: refreshKey,
           };
         });
       })

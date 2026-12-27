@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ShipmentFiltersState } from "@/hooks/use-shipment-filters";
@@ -10,6 +10,7 @@ import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/typ
 import { BoardColumn } from "./board-column";
 import { BoardScroller } from "./board-scroller";
 import { changeStatus } from "./change-status";
+import type { Moves } from "./moves";
 
 /** Mounted again by the page for every new search or filter, so each starts from a clean board. */
 export function ShipmentsBoard({
@@ -39,13 +40,35 @@ export function ShipmentsBoard({
   );
   const nothing = filters.count > 0 && columns.every((s) => totals[s] === 0);
 
-  async function move(id: string, status: BackendStatus) {
-    try {
-      await changeStatus(id, status);
-      onChanged();
-    } catch (err) {
-      toast.error(errorMessage(err, dict.errors));
-    }
+  const [moves, setMoves] = useState<Moves>({});
+  const latestVersion = useRef(version);
+  useEffect(() => {
+    latestVersion.current = version;
+  });
+  // One at a time, so two quick moves of a card reach the server in order.
+  const queue = useRef(Promise.resolve());
+
+  /** The card changes column at once, and goes back if the server refuses. */
+  function move(shipment: Shipment, to: BackendStatus) {
+    const { id } = shipment;
+    const entry = { shipment: { ...shipment, status: to }, settledAt: null };
+    setMoves((all) => ({ ...all, [id]: entry }));
+    queue.current = queue.current.then(async () => {
+      try {
+        await changeStatus(id, to);
+        const settledAt = latestVersion.current + 1;
+        setMoves((all) => (all[id] === entry ? { ...all, [id]: { ...entry, settledAt } } : all));
+        onChanged();
+      } catch (err) {
+        setMoves((all) => {
+          if (all[id] !== entry) return all;
+          const rest = { ...all };
+          delete rest[id];
+          return rest;
+        });
+        toast.error(errorMessage(err, dict.errors));
+      }
+    });
   }
 
   return (
@@ -60,8 +83,9 @@ export function ShipmentsBoard({
             search={search}
             filters={filters.params}
             version={version}
+            moves={moves}
             onTotal={onTotal}
-            onMove={(id, next) => void move(id, next)}
+            onMove={move}
             onOpen={onOpen}
           />
         ))}
