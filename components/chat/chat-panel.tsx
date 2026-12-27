@@ -138,7 +138,7 @@ export function ChatPanel({
   // The pictures of the record's files, to step through without leaving the conversation.
   function openPictures() {
     authedApi<Paginated<Attachment>>(
-      `/attachments?targetType=${targetType}&targetId=${targetId}&limit=50&archived=active`,
+      `/attachments?targetType=${targetType}&targetId=${targetId}&limit=50`,
     )
       .then((res) => {
         const images = res.items.filter((f) => f.previewUrl);

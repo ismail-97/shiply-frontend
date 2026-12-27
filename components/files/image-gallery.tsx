@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, Users, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, RotateCw, Users, X } from "lucide-react";
 import {
   useRef,
   useState,
@@ -9,7 +9,11 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { errorMessage } from "@/lib/errors";
+import { ApiError } from "@/lib/http";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 import { DownloadButton } from "./download-button";
@@ -28,6 +32,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
   images,
   onDownload,
   actions,
+  onRotate,
   full,
   caption,
   open: controlledOpen,
@@ -39,6 +44,8 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
   onDownload: (file: T) => void;
   /** What can be done with the image on show. */
   actions?: (file: T) => ReactNode;
+  /** Saves the picture turned clockwise, and gives the link of the new one. */
+  onRotate?: (file: T, degrees: number) => Promise<string>;
   /** Shows every picture itself, at its own size up to a comfortable one, not as thumbnails. */
   full?: boolean;
   /** A line under the picture on show, such as who sent it. */
@@ -67,7 +74,37 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
   // Removing the image on show moves to its neighbour.
   const index = shown === null ? 0 : Math.min(shown, images.length - 1);
   const current = shown === null ? undefined : images[index];
-  const step = (by: number) => setShown((index + by + images.length) % images.length);
+  const [turn, setTurn] = useState({ id: "", degrees: 0 });
+  const [saving, setSaving] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  // A turn belongs to the picture on show, and is only on screen until it is saved.
+  const degrees = current && turn.id === current.id ? turn.degrees : 0;
+  const undoTurn = () => {
+    setTurn({ id: "", degrees: 0 });
+    setFailure(null);
+  };
+
+  async function saveTurn(file: T) {
+    setSaving(true);
+    setFailure(null);
+    try {
+      const url = await onRotate!(file, degrees);
+      // Loaded first, so the picture does not flash back to how it was.
+      const next = new Image();
+      next.src = url;
+      await next.decode().catch(() => undefined);
+      setLinks((l) => ({ ...l, [file.id]: url }));
+      undoTurn();
+    } catch (err) {
+      setFailure(err instanceof ApiError ? errorMessage(err, dict.errors) : (err as Error).message);
+    }
+    setSaving(false);
+  }
+
+  const step = (by: number) => {
+    // An unsaved turn is saved or cancelled first.
+    if (!degrees) setShown((index + by + images.length) % images.length);
+  };
   const more = images.length - THUMBNAILS;
 
   const rtl = () => document.documentElement.dir === "rtl";
@@ -198,7 +235,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
                     alt={f.fileName}
                     onLoad={() => !links[f.id] && keep(f)}
                     onError={() => keep(f)}
-                    className="h-44 w-full object-cover"
+                    className="h-44 w-full object-contain"
                   />
                 </button>
                 <PiecesBadge t={t} count={f.pieces} />
@@ -211,7 +248,8 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
       <Dialog
         open={!!current}
         onOpenChange={(next) => {
-          if (next) return;
+          if (next || saving) return;
+          undoTurn();
           setShown(null);
           if (single) setGrid(false);
         }}
@@ -244,7 +282,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
                   <div
                     key={f.id}
                     inert={i !== index}
-                    className="grid h-full w-full shrink-0 place-items-center"
+                    className="relative grid h-full w-full shrink-0 place-items-center [container-type:size]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -253,13 +291,20 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
                       draggable={false}
                       onLoad={() => !links[f.id] && keep(f)}
                       onError={() => keep(f)}
-                      className="max-h-[62vh] max-w-full object-contain"
+                      style={i === index && degrees ? { rotate: `${degrees}deg` } : undefined}
+                      className={cn(
+                        "max-h-[62vh] max-w-full object-contain",
+                        // On its side, the picture's width has to fit the height of the window.
+                        i === index &&
+                          degrees % 180 !== 0 &&
+                          "absolute left-1/2 top-1/2 max-h-[100cqw] max-w-[100cqh] -translate-x-1/2 -translate-y-1/2",
+                      )}
                     />
                   </div>
                 ))}
               </div>
               <PiecesBadge t={t} count={current.pieces} />
-              {images.length > 1 && (
+              {images.length > 1 && !degrees && (
                 <>
                   <button
                     type="button"
@@ -283,9 +328,41 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
             {caption?.(current) && (
               <p className="mt-2 text-center text-sm text-muted">{caption(current)}</p>
             )}
+            {failure && (
+              <div className="mt-3">
+                <Alert>{failure}</Alert>
+              </div>
+            )}
             <div className="mt-3 flex flex-wrap items-center justify-end gap-3 text-sm">
-              {actions?.(current)}
-              {download(current)}
+              {!degrees && actions?.(current)}
+              {onRotate && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t.rotate}
+                  title={t.rotate}
+                  disabled={saving}
+                  className="size-8 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text"
+                  onClick={() => {
+                    setFailure(null);
+                    setTurn({ id: current.id, degrees: (degrees + 90) % 360 });
+                  }}
+                >
+                  <RotateCw aria-hidden className="size-4" />
+                </Button>
+              )}
+              {degrees ? (
+                <>
+                  <Button size="sm" variant="outline" disabled={saving} onClick={undoTurn}>
+                    {t.cancel}
+                  </Button>
+                  <Button size="sm" loading={saving} onClick={() => void saveTurn(current)}>
+                    {t.save}
+                  </Button>
+                </>
+              ) : (
+                download(current)
+              )}
             </div>
           </DialogContent>
         )}

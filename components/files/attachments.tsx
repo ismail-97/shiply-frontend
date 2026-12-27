@@ -14,11 +14,11 @@ import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
-import { cn } from "@/lib/utils";
 import { ImageGallery } from "./image-gallery";
 import { PiecesField } from "./pieces";
 import { senderLine } from "./sender";
 import { downloadFile } from "./download-file";
+import { rotateFile } from "./rotate-file";
 import { uploadFile } from "./upload";
 import {
   FILE_TYPES,
@@ -29,7 +29,7 @@ import {
   type FilesDict,
 } from "./types";
 
-/** The files of one record: upload, open, share with the customer, remove and restore. */
+/** The files of one record: upload, open, turn, share with the customer and remove. */
 export function Attachments({
   dict,
   lang,
@@ -44,13 +44,11 @@ export function Attachments({
   const t = dict.files;
   const input = useRef<HTMLInputElement>(null);
   const [version, setVersion] = useState(0);
-  const [removed, setRemoved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [previewing, setPreviewing] = useState<Attachment | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const { data, error } = useApiResource<Paginated<Attachment>>(
-    `/attachments?targetType=${targetType}&targetId=${targetId}&limit=50` +
-      `&archived=${removed ? "archived" : "active"}`,
+    `/attachments?targetType=${targetType}&targetId=${targetId}&limit=50`,
     dict.errors,
     version,
   );
@@ -93,14 +91,18 @@ export function Attachments({
 
   const open = (f: Attachment) => void act(() => downloadFile(`/attachments/${f.id}/url`));
 
-  const setArchived = (f: Attachment, archived: boolean) =>
-    void act(() =>
-      authedApi(`/attachments/${f.id}/${archived ? "archive" : "unarchive"}`, { method: "POST" }),
-    );
+  const remove = (f: Attachment) =>
+    void act(() => authedApi(`/attachments/${f.id}`, { method: "DELETE" }));
+
+  async function rotate(f: Attachment, degrees: number) {
+    const turned = await rotateFile(f.id, degrees, t);
+    reload();
+    return turned.previewUrl!;
+  }
 
   const actions = (f: Attachment) => (
     <>
-      {targetType === "shipment" && f.previewUrl && !f.archivedAt && (
+      {targetType === "shipment" && f.previewUrl && (
         <PiecesField
           key={f.id}
           t={t}
@@ -110,7 +112,7 @@ export function Attachments({
           onFailed={(err) => setFailure(errorMessage(err, dict.errors))}
         />
       )}
-      {targetType === "shipment" && !f.archivedAt && (
+      {targetType === "shipment" && (
         <label className="flex items-center gap-1.5 text-xs">
           <input
             type="checkbox"
@@ -125,18 +127,12 @@ export function Attachments({
           {t.shared}
         </label>
       )}
-      {f.archivedAt ? (
-        <Button size="sm" variant="ghost" onClick={() => setArchived(f, false)}>
-          {t.restore}
-        </Button>
-      ) : (
-        <RemoveButton
-          words={dict.master}
-          name={f.fileName}
-          label={t.remove}
-          onConfirm={() => setArchived(f, true)}
-        />
-      )}
+      <RemoveButton
+        words={dict.master}
+        name={format(t.removeForGood, { name: f.fileName })}
+        label={t.remove}
+        onConfirm={() => remove(f)}
+      />
     </>
   );
 
@@ -148,19 +144,27 @@ export function Attachments({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t.title}</h2>
         <div className="flex flex-wrap gap-2">
-          <CameraButton
-            words={t}
-            onPhoto={(photo) => void add([photo])}
-            size="sm"
+          {targetType !== "shipment" && (
+            <CameraButton
+              words={t}
+              onPhoto={(photo) => void add([photo])}
+              size="icon"
+              variant="outline"
+              title={t.takePhoto}
+              disabled={busy}
+            >
+              <Camera aria-hidden className="size-4" />
+            </CameraButton>
+          )}
+          <Button
+            size="icon"
             variant="outline"
-            disabled={busy}
+            loading={busy}
+            aria-label={t.add}
+            title={t.add}
+            onClick={() => input.current?.click()}
           >
-            <Camera aria-hidden className="size-4" />
-            {t.takePhoto}
-          </CameraButton>
-          <Button size="sm" variant="outline" loading={busy} onClick={() => input.current?.click()}>
-            <Paperclip aria-hidden className="size-4" />
-            {t.add}
+            {!busy && <Paperclip aria-hidden className="size-4" />}
           </Button>
         </div>
         <input
@@ -178,7 +182,7 @@ export function Attachments({
       </div>
       <p className="text-xs text-muted">{t.hint}</p>
       {(failure ?? error) && <Alert>{failure ?? error}</Alert>}
-      {data?.items.length === 0 && <p className="text-muted">{removed ? t.noneRemoved : t.none}</p>}
+      {data?.items.length === 0 && <p className="text-muted">{t.none}</p>}
 
       {images.length > 0 && (
         <ImageGallery
@@ -186,6 +190,7 @@ export function Attachments({
           images={images}
           onDownload={open}
           actions={actions}
+          onRotate={rotate}
           caption={(f) => senderLine(f, dict, lang)}
         />
       )}
@@ -201,10 +206,7 @@ export function Attachments({
                 title={format(isPdf(f.contentType) ? t.previewNamed : t.downloadNamed, {
                   name: f.fileName,
                 })}
-                className={cn(
-                  "block max-w-full truncate rounded text-start font-medium hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent",
-                  f.archivedAt && "text-muted",
-                )}
+                className="block max-w-full truncate rounded text-start font-medium hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <bdi>{f.fileName}</bdi>
               </button>
@@ -225,13 +227,6 @@ export function Attachments({
         ))}
       </ul>
 
-      <button
-        type="button"
-        onClick={() => setRemoved((v) => !v)}
-        className="self-start rounded text-xs text-muted underline focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        {removed ? t.showCurrent : t.showRemoved}
-      </button>
       {previewing && (
         <PdfPreview
           dict={dict}

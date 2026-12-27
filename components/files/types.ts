@@ -22,7 +22,6 @@ export interface Attachment extends PortalFile {
   /** The sender in the chat it was imported from, and when it was sent. */
   sentBy: string | null;
   sentAt: string | null;
-  archivedAt: string | null;
 }
 
 export const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
