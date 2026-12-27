@@ -17,6 +17,8 @@ interface Options {
   refreshKey?: number;
   /** A search term owned (and debounced) by the caller, replacing the built-in one. */
   search?: string;
+  /** Filters owned by the caller, sent along with the ones set here. */
+  params?: Record<string, string>;
 }
 
 interface Result<T> {
@@ -37,6 +39,7 @@ export function usePaginatedQuery<T>({
   initialFilters = {},
   refreshKey = 0,
   search: external,
+  params: externalParams = {},
 }: Options) {
   const session = useSession();
   const tenantId = session.status === "authenticated" ? session.session.tenant.id : null;
@@ -55,10 +58,11 @@ export function usePaginatedQuery<T>({
     return () => clearTimeout(t);
   }, [q]);
 
-  // A new term starts again from the first page.
-  const [seen, setSeen] = useState(external);
-  if (seen !== external) {
-    setSeen(external);
+  // A new term or filter starts again from the first page.
+  const outside = JSON.stringify([external, externalParams]);
+  const [seen, setSeen] = useState(outside);
+  if (seen !== outside) {
+    setSeen(outside);
     setPage(1);
   }
   const term = external ?? search;
@@ -69,7 +73,7 @@ export function usePaginatedQuery<T>({
     params.set("sort", sort.sort);
     params.set("order", sort.order);
   }
-  for (const [k, v] of Object.entries(filters)) if (v) params.set(k, v);
+  for (const [k, v] of Object.entries({ ...filters, ...externalParams })) if (v) params.set(k, v);
   const query = params.toString();
   const key = `${tenantId}|${path}|${query}|${nonce}|${refreshKey}`;
 

@@ -7,12 +7,13 @@ import { ArchivedFilter } from "@/components/master/archived-filter";
 import { RowActions } from "@/components/master/row-actions";
 import { formatKg } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
-import { Select } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import type { ShipmentFiltersState } from "@/hooks/use-shipment-filters";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { useUnread } from "@/lib/chat/use-unread";
 import { flightLine, shipmentTitle } from "@/lib/shipments/format";
-import { BADGE_KEY, STATUSES } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { AssigneeAvatars } from "./assignee-avatars";
 import { ShipmentDetail } from "./shipment-detail";
 import { StatusSelect } from "./status-select";
 
@@ -20,12 +21,14 @@ export function ShipmentsTable({
   dict,
   lang,
   search,
+  filters,
   version,
   onEdit,
 }: {
   dict: ShipmentsDict;
   lang: string;
   search: string;
+  filters: ShipmentFiltersState;
   /** Bumped by the page after a save, to reload the list. */
   version: number;
   onEdit: (shipment: Shipment) => void;
@@ -37,6 +40,7 @@ export function ShipmentsTable({
     initialFilters: { archived: "active" },
     refreshKey: version,
     search,
+    params: filters.params,
   });
 
   const unread = useUnread(
@@ -84,6 +88,11 @@ export function ShipmentsTable({
     },
     { key: "weight", header: t.weight, cell: (r) => formatKg(r.weightKg, lang) },
     {
+      key: "assignees",
+      header: t.assignees,
+      cell: (r) => <AssigneeAvatars dict={dict} assignees={r.assignees} />,
+    },
+    {
       key: "status",
       header: t.status,
       cell: (r) => (
@@ -127,29 +136,21 @@ export function ShipmentsTable({
       )}
       getRowId={(r) => r.id}
       dict={dict.table}
-      emptyTitle={t.empty}
+      emptyTitle={filters.count ? t.noMatch : t.empty}
+      emptyAction={
+        filters.count > 0 && (
+          <Button variant="outline" size="sm" onClick={filters.clear}>
+            {t.clearFilters}
+          </Button>
+        )
+      }
       hideSearch
       toolbar={
-        <>
-          <Select
-            aria-label={t.status}
-            className="h-9 w-44"
-            value={query.filters.status ?? ""}
-            onChange={(e) => query.setFilter("status", e.target.value || undefined)}
-          >
-            <option value="">{t.allStatuses}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {dict.status[BADGE_KEY[s]]}
-              </option>
-            ))}
-          </Select>
-          <ArchivedFilter
-            dict={dict.master}
-            value={(query.filters.archived as "active" | "archived" | "all") ?? "active"}
-            onChange={(v) => query.setFilter("archived", v)}
-          />
-        </>
+        <ArchivedFilter
+          dict={dict.master}
+          value={(query.filters.archived as "active" | "archived" | "all") ?? "active"}
+          onChange={(v) => query.setFilter("archived", v)}
+        />
       }
     />
   );

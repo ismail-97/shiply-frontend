@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLocalDay } from "@/lib/dates";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
@@ -18,7 +19,7 @@ export function PaymentsPage({ lang, dict }: { lang: string; dict: Dict }) {
   const title = (p: Payment) => `#${p.shipment.number} · ${p.shipment.customerName}`;
 
   const columns: Column<Payment>[] = [
-    { key: "date", header: t.date, sortKey: "paid", cell: (p) => p.paidOn },
+    { key: "date", header: t.date, sortKey: "paid", cell: (p) => formatLocalDay(p.paidOn, lang) },
     {
       key: "shipment",
       header: t.shipment,

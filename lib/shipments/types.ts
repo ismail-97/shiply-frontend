@@ -43,6 +43,12 @@ export interface Delivery {
   phone: string | null;
 }
 
+/** A team member working on a shipment; `id` is their user id. */
+export interface Assignee {
+  id: string;
+  name: string;
+}
+
 export interface Shipment {
   id: string;
   number: number;
@@ -52,6 +58,7 @@ export interface Shipment {
   priceLocked: boolean;
   customer: { id: string; name: string };
   leg: LegOption;
+  assignees: Assignee[];
   delivery: Delivery;
   notes: string | null;
   items: ShipmentItem[];

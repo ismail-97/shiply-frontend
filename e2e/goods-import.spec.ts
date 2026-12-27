@@ -40,7 +40,7 @@ test("a WhatsApp export becomes a priced shipment", async ({ page }, info) => {
   await expect(page.getByText(/Total:.*4,435/)).toBeVisible();
   // Pictures: one stays in the files section, the other becomes a message from its sender.
   const review = page.getByRole("group", { name: /^Chat \(/ }).getByRole("listitem");
-  await expect(page.getByText("Sent by Sami · 2026-12-09 06:10")).toBeVisible();
+  await expect(page.getByText(/Sent by Sami · \W*9 Dec 2026, 6:10\sAM/)).toBeVisible();
   await expect(review.filter({ hasText: "IMG-2.jpg" })).toHaveCount(0);
   await page.getByLabel("Where IMG-2.jpg goes").selectOption("chat");
   await expect(review.filter({ hasText: "IMG-2.jpg" })).toHaveCount(1);

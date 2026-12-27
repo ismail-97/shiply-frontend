@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/dates";
 import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -42,7 +43,6 @@ export function MembersTable({
   const t = dict.team;
   const [roleFor, setRoleFor] = useState<Member | null>(null);
   const [removeFor, setRemoveFor] = useState<Member | null>(null);
-  const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium" });
 
   async function setStatus(m: Member, status: "active" | "suspended") {
     try {
@@ -101,7 +101,7 @@ export function MembersTable({
       key: "joined",
       header: t.columns.joined,
       sortKey: "joined",
-      cell: (m) => date.format(new Date(m.joinedAt)),
+      cell: (m) => formatDay(m.joinedAt, lang),
     },
     {
       key: "actions",

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLocalDay } from "@/lib/dates";
 import { useState, type FormEvent } from "react";
 import { Attachments } from "@/components/files/attachments";
 import { formatMoney } from "@/components/travel/format";
@@ -52,7 +53,7 @@ export function PaymentsList({
               </p>
               <p className="text-xs text-muted">
                 {[
-                  p.paidOn,
+                  formatLocalDay(p.paidOn, lang),
                   p.createdBy,
                   p.currency !== p.invoiceCurrency &&
                     format(t.settles, { amount: money(p.invoiceAmount, p.invoiceCurrency) }),

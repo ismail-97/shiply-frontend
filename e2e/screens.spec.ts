@@ -250,7 +250,7 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   await chat.press("Enter");
   await expect(window.getByText("Second one", { exact: true })).toBeVisible();
   // One date for the two of them.
-  await expect(window.getByText(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/)).toHaveCount(1);
+  await expect(window.getByText(/^\W*\d{1,2} [A-Z][a-z]{2} \d{4}\W*$/)).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("shipment-chat.png") });
   // Clicking inside the window must not open the card behind it.
   await window.getByText("Second one", { exact: true }).click();

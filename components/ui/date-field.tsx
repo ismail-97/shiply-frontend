@@ -1,5 +1,7 @@
 "use client";
 
+import { dateText } from "@/lib/dates";
+import { useLang } from "@/hooks/use-lang";
 import { CalendarDays } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -29,8 +31,8 @@ function mask(raw: string): string {
 }
 
 /**
- * A date written as dd/mm/yyyy whatever the browser's language, with a calendar to pick from. The
- * value is `yyyy-mm-dd`, or "" while the date is incomplete.
+ * A date shown like every other ("29 Dec 2026") and typed as dd/mm/yyyy, with a calendar to pick
+ * from. The value is `yyyy-mm-dd`, or "" while the date is incomplete.
  */
 export function DateField({
   label,
@@ -53,7 +55,9 @@ export function DateField({
   className?: string;
 }) {
   const id = useId();
+  const lang = useLang();
   const [text, setText] = useState(isoToDisplay(value));
+  const [typing, setTyping] = useState(false);
   const native = useRef<HTMLInputElement>(null);
 
   // A value set from outside (a template, "same as departure") replaces what was typed. Adjusting
@@ -72,12 +76,15 @@ export function DateField({
       <div className="relative">
         <input
           id={id}
-          dir="ltr"
+          // Digits and slashes read left to right; the written date follows the page.
+          dir={typing ? "ltr" : undefined}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           inputMode="numeric"
           autoComplete="off"
           placeholder="dd/mm/yyyy"
           disabled={disabled}
-          value={text}
+          value={!typing && value ? dateText(new Date(`${value}T00:00:00Z`), lang, "UTC") : text}
           aria-invalid={error ? true : undefined}
           onChange={(e) => {
             const next = mask(e.target.value);
@@ -85,7 +92,9 @@ export function DateField({
             onChange(displayToIso(next));
           }}
           className={cn(
-            "h-10 w-full rounded-lg border bg-transparent ps-3 pe-11 text-start text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:opacity-60",
+            "h-10 w-full rounded-lg border bg-transparent pr-11 pl-3 text-left text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:opacity-60",
+            // Physical sides: the icon follows the page's direction, not this input's.
+            "rtl:pr-3 rtl:pl-11 rtl:text-right",
             error ? "border-red-500" : "border-black/15 dark:border-white/20",
           )}
         />

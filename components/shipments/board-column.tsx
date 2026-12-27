@@ -1,7 +1,7 @@
 "use client";
 
 import { Package } from "lucide-react";
-import { useState, type DragEvent } from "react";
+import { useEffect, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLoadMore } from "@/hooks/use-load-more";
@@ -16,7 +16,9 @@ export function BoardColumn({
   lang,
   status,
   search,
+  filters,
   version,
+  onTotal,
   onMove,
   onOpen,
 }: {
@@ -24,7 +26,10 @@ export function BoardColumn({
   lang: string;
   status: BackendStatus;
   search: string;
+  /** Query parameters of the page's filters. */
+  filters: Record<string, string>;
   version: number;
+  onTotal: (status: BackendStatus, total: number) => void;
   onMove: (id: string, status: BackendStatus) => void;
   onOpen: (shipment: Shipment) => void;
 }) {
@@ -32,12 +37,16 @@ export function BoardColumn({
   const label = dict.status[BADGE_KEY[status]];
   const tone = COLUMN_TONE[status];
 
-  const params = new URLSearchParams({ status, sort: "created", order: "desc" });
+  const params = new URLSearchParams({ ...filters, status, sort: "created", order: "desc" });
   if (search) params.set("q", search);
   const { items, total, failed, hasMore, showMore } = useLoadMore<Shipment>(
     `/shipments?${params}`,
     version,
   );
+
+  useEffect(() => {
+    if (total !== null) onTotal(status, total);
+  }, [onTotal, status, total]);
 
   const unread = useUnread(
     "shipment",
@@ -65,7 +74,7 @@ export function BoardColumn({
       onDragLeave={() => setOver(false)}
       onDrop={drop}
       className={cn(
-        "flex h-[calc(100dvh-131px)] min-h-96 w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-line",
+        "flex h-[calc(100dvh-131px-var(--chips-height,0px))] min-h-96 w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-line",
         tone.surface,
         over && "border-accent ring-2 ring-accent/30",
         "data-[touch-over]:border-accent data-[touch-over]:ring-2 data-[touch-over]:ring-accent/30",

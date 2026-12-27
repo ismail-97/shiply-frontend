@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/dates";
 import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable } from "@/components/data-table/data-table";
@@ -30,7 +31,6 @@ export function InvitationsTable({
   query: ReturnType<typeof usePaginatedQuery<Invitation>>;
 }) {
   const t = dict.team;
-  const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium" });
 
   async function act(i: Invitation, kind: "resend" | "revoke") {
     try {
@@ -60,9 +60,9 @@ export function InvitationsTable({
       key: "sent",
       header: t.columns.sent,
       sortKey: "created",
-      cell: (i) => date.format(new Date(i.createdAt)),
+      cell: (i) => formatDay(i.createdAt, lang),
     },
-    { key: "expires", header: t.columns.expires, cell: (i) => date.format(new Date(i.expiresAt)) },
+    { key: "expires", header: t.columns.expires, cell: (i) => formatDay(i.expiresAt, lang) },
     {
       key: "actions",
       header: t.columns.actions,

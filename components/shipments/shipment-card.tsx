@@ -1,3 +1,4 @@
+import { formatLocalDay } from "@/lib/dates";
 import { ArrowRight, Plane, UserRound, Weight } from "lucide-react";
 import { ChatButton } from "@/components/chat/chat-button";
 import { formatKg } from "@/components/travel/format";
@@ -6,6 +7,7 @@ import { CARD_TONE } from "@/lib/shipments/status";
 import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { shipmentTitle } from "@/lib/shipments/format";
 import { cn } from "@/lib/utils";
+import { AssigneeAvatars } from "./assignee-avatars";
 import { useTouchDrag } from "./use-touch-drag";
 
 export const DRAG_TYPE = "application/x-shipment";
@@ -28,12 +30,7 @@ export function ShipmentCard({
   const drag = useTouchDrag({ status: s.status, onDrop: onMove });
   const { flight } = s.leg;
   const tone = CARD_TONE[s.status];
-  const date = new Intl.DateTimeFormat(lang, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${flight.departsAt}Z`));
+  const date = formatLocalDay(flight.departsAt, lang);
 
   return (
     <li
@@ -97,7 +94,8 @@ export function ShipmentCard({
           <Weight aria-hidden className="size-3.5 text-muted" />
           {formatKg(s.weightKg, lang)}
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-2">
+          <AssigneeAvatars dict={dict} assignees={s.assignees} />
           <ChatButton
             dict={dict}
             lang={lang}

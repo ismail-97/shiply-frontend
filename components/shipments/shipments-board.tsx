@@ -1,6 +1,9 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import type { ShipmentFiltersState } from "@/hooks/use-shipment-filters";
 import { errorMessage } from "@/lib/errors";
 import { STATUSES } from "@/lib/shipments/status";
 import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
@@ -8,10 +11,12 @@ import { BoardColumn } from "./board-column";
 import { BoardScroller } from "./board-scroller";
 import { changeStatus } from "./change-status";
 
+/** Mounted again by the page for every new search or filter, so each starts from a clean board. */
 export function ShipmentsBoard({
   dict,
   lang,
   search,
+  filters,
   version,
   onChanged,
   onOpen,
@@ -19,10 +24,21 @@ export function ShipmentsBoard({
   dict: ShipmentsDict;
   lang: string;
   search: string;
+  filters: ShipmentFiltersState;
   version: number;
   onChanged: () => void;
   onOpen: (shipment: Shipment) => void;
 }) {
+  const t = dict.shipments;
+  const chosen = filters.filters.status;
+  const columns = chosen.length ? chosen : STATUSES;
+  const [totals, setTotals] = useState<Partial<Record<BackendStatus, number>>>({});
+  const onTotal = useCallback(
+    (status: BackendStatus, total: number) => setTotals((prev) => ({ ...prev, [status]: total })),
+    [],
+  );
+  const nothing = filters.count > 0 && columns.every((s) => totals[s] === 0);
+
   async function move(id: string, status: BackendStatus) {
     try {
       await changeStatus(id, status);
@@ -33,19 +49,34 @@ export function ShipmentsBoard({
   }
 
   return (
-    <BoardScroller leftLabel={dict.shipments.scrollLeft} rightLabel={dict.shipments.scrollRight}>
-      {STATUSES.map((status) => (
-        <BoardColumn
-          key={`${status}|${search}`}
-          dict={dict}
-          lang={lang}
-          status={status}
-          search={search}
-          version={version}
-          onMove={(id, next) => void move(id, next)}
-          onOpen={onOpen}
-        />
-      ))}
-    </BoardScroller>
+    <div className="relative">
+      <BoardScroller leftLabel={t.scrollLeft} rightLabel={t.scrollRight}>
+        {columns.map((status) => (
+          <BoardColumn
+            key={status}
+            dict={dict}
+            lang={lang}
+            status={status}
+            search={search}
+            filters={filters.params}
+            version={version}
+            onTotal={onTotal}
+            onMove={(id, next) => void move(id, next)}
+            onOpen={onOpen}
+          />
+        ))}
+      </BoardScroller>
+      {nothing && (
+        <div
+          role="status"
+          className="absolute inset-x-4 top-1/3 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-col items-center gap-3 rounded-2xl border border-line bg-background px-6 py-5 text-center text-sm shadow-lg"
+        >
+          <p className="text-muted">{t.noMatch}</p>
+          <Button variant="outline" size="sm" onClick={filters.clear}>
+            {t.clearFilters}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }

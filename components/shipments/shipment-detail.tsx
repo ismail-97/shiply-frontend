@@ -16,6 +16,7 @@ import { formatFlightClock, formatWhen, shipmentTitle } from "@/lib/shipments/fo
 import { cityName } from "@/lib/travel/cities";
 import { BADGE_KEY } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { AssigneeAvatars } from "./assignee-avatars";
 import { ItemsList } from "./items-list";
 import { ShipmentForm } from "./shipment-form";
 import { StatusSelect } from "./status-select";
@@ -46,11 +47,14 @@ export function ShipmentDetail({
     setVersion((v) => v + 1);
     onChanged?.();
   };
-  const { data: shipment, error } = useApiResource<Shipment>(
+  const { data, error, missing } = useApiResource<Shipment>(
     `/shipments/${id}`,
     dict.errors,
     version,
   );
+
+  // Taken off the shipment while it is open: what was loaded must not stay on screen.
+  const shipment = missing ? null : data;
 
   // Someone else changed this shipment.
   useRealtime("shipment:changed", (e) => {
@@ -120,6 +124,7 @@ export function ShipmentDetail({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <AssigneeAvatars dict={dict} assignees={shipment.assignees} />
               <PaymentBadge
                 status={shipment.paymentStatus}
                 label={dict.payment[shipment.paymentStatus]}

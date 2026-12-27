@@ -11,6 +11,7 @@ import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
 import { legLabel } from "@/lib/shipments/format";
 import type { LegOption, ShipmentsDict } from "@/lib/shipments/types";
+import { AssigneesField } from "./assignees-field";
 import type { CustomerContacts } from "./delivery-fields";
 
 /** One shipment for each chosen customer on one ticket leg. Items are added to each afterwards. */
@@ -32,6 +33,7 @@ export function BulkShipmentsForm({
   const t = dict.shipments;
   const [leg, setLeg] = useState<LegOption | null>(null);
   const [customers, setCustomers] = useState<Picked[]>([]);
+  const [assignees, setAssignees] = useState<Picked[]>([]);
   const [failures, setFailures] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -52,6 +54,7 @@ export function BulkShipmentsForm({
             ticketLegId: leg.id,
             addressId: contacts.addresses.find((a) => a.isDefault)?.id ?? null,
             phoneId: contacts.phones.find((p) => p.isDefault)?.id ?? null,
+            assigneeIds: assignees.map((a) => a.id),
           },
         });
       } catch (err) {
@@ -109,6 +112,7 @@ export function BulkShipmentsForm({
         toLabel={(x) => x.name}
         onChange={setCustomers}
       />
+      <AssigneesField dict={dict} value={assignees} onChange={setAssignees} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onClose}>
           {dict.master.cancel}

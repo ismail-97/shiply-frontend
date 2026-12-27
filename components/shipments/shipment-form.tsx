@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { formatKg } from "@/components/travel/format";
+import type { Picked } from "@/components/travel/remote-multi-select";
 import { RemoteSelect } from "@/components/travel/remote-select";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
 import { legLabel } from "@/lib/shipments/format";
 import type { LegOption, Shipment, ShipmentsDict } from "@/lib/shipments/types";
+import { AssigneesField } from "./assignees-field";
 import { DeliveryFields, KEEP, type CustomerContacts } from "./delivery-fields";
 import { isValidItem, toItemRows, type Category, type ItemRow } from "./item-rows";
 import { ItemsEditor } from "./items-editor";
@@ -47,6 +49,10 @@ export function ShipmentForm({
   const [addressId, setAddressId] = useState(shipment?.delivery.line ? KEEP : "");
   const [phoneId, setPhoneId] = useState(shipment?.delivery.phone ? KEEP : "");
   const [rows, setRows] = useState<ItemRow[]>(() => toItemRows(shipment?.items ?? []));
+  const [assigneesTouched, setAssigneesTouched] = useState(false);
+  const [assignees, setAssignees] = useState<Picked[]>(() =>
+    (shipment?.assignees ?? []).map((a) => ({ id: a.id, label: a.name })),
+  );
   const [notes, setNotes] = useState(shipment?.notes ?? "");
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -105,6 +111,8 @@ export function ShipmentForm({
       // Leaving a key out keeps the shipment's copy.
       ...(addressId !== KEEP && { addressId: addressId || null }),
       ...(phoneId !== KEEP && { phoneId: phoneId || null }),
+      // Sent only when changed here, so an old copy never undoes someone else's change.
+      ...(assigneesTouched && { assigneeIds: assignees.map((a) => a.id) }),
       // Notes are written when a shipment is created; editing leaves them alone.
       ...(!shipment && { notes: notes.trim() || null }),
       ...(!locked &&
@@ -175,6 +183,17 @@ export function ShipmentForm({
       )}
       {over > 0 && !only && (
         <Alert tone="info">{format(t.overbooked, { over: formatKg(over, lang) })}</Alert>
+      )}
+
+      {!only && (
+        <AssigneesField
+          dict={dict}
+          value={assignees}
+          onChange={(value) => {
+            setAssignees(value);
+            setAssigneesTouched(true);
+          }}
+        />
       )}
 
       {/* An existing shipment's delivery and items are edited from their own sections. */}

@@ -11,17 +11,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { logout, useSession } from "@/lib/auth/session";
+import { initials } from "@/lib/initials";
 import type { Locale } from "@/lib/i18n/config";
 import type { ShellDict } from "./types";
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join("");
-}
 
 export function UserMenu({ lang, dict }: { lang: Locale; dict: ShellDict }) {
   const state = useSession();

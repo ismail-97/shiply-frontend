@@ -1,5 +1,6 @@
 "use client";
 
+import { formatLocalDay } from "@/lib/dates";
 import { useState } from "react";
 import { formatMoney } from "@/components/travel/format";
 import { Alert } from "@/components/ui/alert";
@@ -54,7 +55,7 @@ export function PriceListDetail({
       {data?.items.map((v) => (
         <section key={v.id} className="rounded-xl border border-line p-3">
           <h3 className="mb-1 font-semibold">
-            {t.effectiveFrom} {v.effectiveFrom}
+            {t.effectiveFrom} {formatLocalDay(v.effectiveFrom, lang)}
             {v.id === list.current?.id && (
               <span className="ms-2 text-xs font-medium text-accent">{t.inForce}</span>
             )}

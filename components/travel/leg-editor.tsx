@@ -1,9 +1,10 @@
 "use client";
 
+import { flightLine } from "@/lib/shipments/format";
 import { RemoveButton } from "@/components/ui/remove-button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
-import { formatFlightTime, formatKg } from "./format";
+import { formatKg } from "./format";
 import { RemoteSelect } from "./remote-select";
 import type { Flight, Leg, TravelDict } from "./types";
 
@@ -36,12 +37,7 @@ type FlightSummary = Pick<
   "flightNumber" | "originCity" | "destinationCity" | "departsAt"
 >;
 
-export const flightLabel = (f: FlightSummary, lang: string) =>
-  [
-    f.flightNumber,
-    `${f.originCity} → ${f.destinationCity}`,
-    formatFlightTime(f.departsAt, lang),
-  ].join(" · ");
+export const flightLabel = (f: FlightSummary, lang: string) => flightLine(f, lang);
 
 export const emptyLeg = (): LegRow => ({
   key: crypto.randomUUID(),

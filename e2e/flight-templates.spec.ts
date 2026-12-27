@@ -62,7 +62,7 @@ test("a saved flight number fills in a new flight, except its dates", async ({ p
   await expect(flight.getByRole("textbox", { name: "Departure date" })).toHaveValue("");
   await expect(flight.getByRole("textbox", { name: "Arrival date" })).toHaveValue("");
   await flight.getByRole("textbox", { name: "Departure date" }).fill("05/04/2030");
-  await expect(flight.getByRole("textbox", { name: "Arrival date" })).toHaveValue("06/04/2030");
+  await expect(flight.getByRole("textbox", { name: "Arrival date" })).toHaveValue("6 Apr 2030");
   // Every filled field can still be changed.
   await flight.getByLabel("Departure time").fill("23:30");
   await page.screenshot({ path: info.outputPath("filled.png") });

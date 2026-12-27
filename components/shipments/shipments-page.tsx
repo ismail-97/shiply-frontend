@@ -6,12 +6,15 @@ import { canImport } from "@/components/travel/types";
 import { GoodsImport } from "@/components/import/goods-import";
 import type { GoodsDict } from "@/components/import/types";
 import { Button } from "@/components/ui/button";
+import { useShipmentFilters } from "@/hooks/use-shipment-filters";
 import { useSession } from "@/lib/auth/session";
 import { shipmentTitle } from "@/lib/shipments/format";
 import type { Shipment } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/ui/drawer";
 import { useRealtime } from "@/lib/realtime";
+import { FilterChips } from "./filter-chips";
+import { ShipmentFiltersDrawer } from "./filters-drawer";
 import { ShipmentDetail } from "./shipment-detail";
 import { NewShipmentDialog } from "./shipment-dialog";
 import { ShipmentsBoard } from "./shipments-board";
@@ -33,6 +36,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
   const [opened, setOpened] = useState<{ shipment: Shipment; edit: boolean } | null>(null);
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
+  const filters = useShipmentFilters(lang);
   const reload = () => setVersion((v) => v + 1);
 
   useEffect(() => {
@@ -50,7 +54,8 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
   useRealtime("connect", reloadSoon);
 
   return (
-    <div className="flex flex-col gap-3">
+    // The chips' line and its gap, which the board gives up when they show.
+    <div className={cn("flex flex-col gap-3", filters.count > 0 && "[--chips-height:44px]")}>
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
         <label className="relative w-full max-w-xs">
@@ -67,6 +72,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
             className="h-10 w-full rounded-lg border border-line bg-background ps-9 pe-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
           />
         </label>
+        <ShipmentFiltersDrawer dict={dict} lang={lang} state={filters} />
         <div className="ms-auto flex items-center gap-2">
           <div
             role="group"
@@ -100,12 +106,15 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
           <Button onClick={() => setCreating(true)}>{t.new}</Button>
         </div>
       </header>
+      <FilterChips dict={dict} lang={lang} state={filters} />
 
       {view === "board" ? (
         <ShipmentsBoard
+          key={JSON.stringify([search, filters.params])}
           dict={dict}
           lang={lang}
           search={search}
+          filters={filters}
           version={version}
           onChanged={reload}
           onOpen={(shipment) => setOpened({ shipment, edit: false })}
@@ -115,6 +124,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
           dict={dict}
           lang={lang}
           search={search}
+          filters={filters}
           version={version}
           onEdit={(shipment) => setOpened({ shipment, edit: true })}
         />

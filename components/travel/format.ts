@@ -1,10 +1,5 @@
-/** Flight times are airport wall-clock time: format them without shifting into the viewer's zone. */
-export const formatFlightTime = (value: string, lang: string) =>
-  new Intl.DateTimeFormat(lang, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${value}Z`));
+/** Flight times are airport wall-clock time. */
+export { formatLocalTime as formatFlightTime } from "@/lib/dates";
 
 export const formatKg = (kg: number, lang: string) =>
   new Intl.NumberFormat(lang, { style: "unit", unit: "kilogram" }).format(kg);

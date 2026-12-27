@@ -67,11 +67,14 @@ export interface Ticket {
   archivedAt: string | null;
 }
 
-/** Roles that see and edit ticket money (the backend enforces it). */
 /** Bringing in a chat or files from another app is for owners only. */
 export const canImport = (role: string) => role === "owner";
 
+/** Roles that see and edit ticket money (the backend enforces it). */
 export const canSeeMoney = (role: string) => role === "owner" || role === "admin";
+
+/** Everyone else sees only the shipments they are assigned to. */
+export const canSeeAllShipments = (role: string) => role === "owner" || role === "admin";
 
 /** A saved flight number that fills in a new flight's form. Times are times of day (`HH:mm`). */
 export interface FlightTemplate {

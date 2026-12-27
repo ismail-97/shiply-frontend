@@ -1,5 +1,7 @@
 "use client";
 
+import { formatLocalTime } from "@/lib/dates";
+import { useLang } from "@/hooks/use-lang";
 import { RemoveButton } from "@/components/ui/remove-button";
 import {
   Check,
@@ -177,6 +179,7 @@ export function FilesReview({
   onChange: (files: FileDraft[]) => void;
 }) {
   const t = dict.importer;
+  const lang = useLang();
   const set = (name: string, destination: Destination) =>
     onChange(files.map((x) => (x.name === name ? { ...x, destination } : x)));
   return (
@@ -200,7 +203,7 @@ export function FilesReview({
             <span className="font-medium break-all">{f.name}</span>
             {f.author && f.sentAt && (
               <span className="-mt-1 text-xs text-muted">
-                {format(t.sentBy, { name: f.author, time: f.sentAt.replace("T", " ") })}
+                {format(t.sentBy, { name: f.author, time: formatLocalTime(f.sentAt, lang) })}
               </span>
             )}
             <select
@@ -246,6 +249,7 @@ export function ChatReview({
   onChange: (messages: MessageDraft[]) => void;
 }) {
   const t = dict.importer;
+  const lang = useLang();
   const [cleared, setCleared] = useState(0);
   // A file that stays in the files section has no message here.
   const messages = all.filter((m) => isShown(m, files));
@@ -305,7 +309,7 @@ export function ChatReview({
             .map((x) => ({
               id: x.key,
               author: x.author,
-              when: x.sentAt.replace("T", " "),
+              when: formatLocalTime(x.sentAt, lang),
               body: x.body || x.file || "",
             }));
           return (
@@ -313,7 +317,7 @@ export function ChatReview({
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted">
                   {names[m.author] ? `${m.author} → ${names[m.author]}` : m.author} ·{" "}
-                  <span dir="ltr">{m.sentAt.replace("T", " ")}</span>
+                  {formatLocalTime(m.sentAt, lang)}
                 </p>
                 {answered ? (
                   <div className="my-1 flex items-start gap-1 rounded-md border-s-2 border-accent bg-surface px-2 py-1 text-xs">
@@ -378,7 +382,7 @@ export function ChatReview({
                 )}
                 <textarea
                   dir="auto"
-                  aria-label={`${m.author} ${m.sentAt}`}
+                  aria-label={`${m.author} ${formatLocalTime(m.sentAt, lang)}`}
                   rows={Math.min(m.body.split("\n").length, 6)}
                   maxLength={4000}
                   value={m.body}

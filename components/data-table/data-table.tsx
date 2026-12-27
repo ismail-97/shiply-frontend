@@ -27,6 +27,8 @@ interface Props<T> {
   /** Filters and actions shown beside the search box. */
   toolbar?: ReactNode;
   emptyTitle?: string;
+  /** Shown under the empty message, e.g. a way to clear filters. */
+  emptyAction?: ReactNode;
   /** For pages that put the search box elsewhere. */
   hideSearch?: boolean;
   /** Heading of the drawer that opens when a row is clicked. */
@@ -43,6 +45,7 @@ export function DataTable<T>({
   dict,
   toolbar,
   emptyTitle,
+  emptyAction,
   hideSearch,
   rowTitle,
   renderDetail,
@@ -164,9 +167,12 @@ export function DataTable<T>({
             </TableBody>
           </Table>
           {!firstLoad && items.length === 0 && (
-            <p className="px-4 py-12 text-center text-sm text-muted">
-              {query.q ? dict.noResults : (emptyTitle ?? dict.emptyTitle)}
-            </p>
+            <div className="flex flex-col items-center gap-3 px-4 py-12 text-center text-sm">
+              <p className="text-muted">
+                {query.q ? dict.noResults : (emptyTitle ?? dict.emptyTitle)}
+              </p>
+              {emptyAction}
+            </div>
           )}
           {error && meta && (
             <p
