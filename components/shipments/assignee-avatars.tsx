@@ -1,10 +1,12 @@
+"use client";
+
+import { Avatar } from "@/components/ui/avatar";
 import { format } from "@/lib/i18n/format";
-import { initials } from "@/lib/initials";
-import type { Assignee, ShipmentsDict } from "@/lib/shipments/types";
+import { useOwnAvatar } from "@/lib/profile";
+import type { ShipmentAssignee, ShipmentsDict } from "@/lib/shipments/types";
 
 const SHOWN = 3;
-const CIRCLE =
-  "grid size-6 place-items-center rounded-full text-[10px] font-semibold ring-2 ring-background";
+const CIRCLE = "size-6 text-[10px] ring-2 ring-background";
 
 /** Overlapping circles for the people on a shipment; past three, the rest become a "+N". */
 export function AssigneeAvatars({
@@ -12,8 +14,10 @@ export function AssigneeAvatars({
   assignees,
 }: {
   dict: ShipmentsDict;
-  assignees: Assignee[];
+  assignees: ShipmentAssignee[];
 }) {
+  // Newer than what the shipment came with, when the person has just changed it.
+  const own = useOwnAvatar();
   if (assignees.length === 0) return null;
   const rest = assignees.slice(SHOWN);
   const all = assignees.map((a) => a.name).join(", ");
@@ -24,15 +28,19 @@ export function AssigneeAvatars({
       className="flex shrink-0 -space-x-1.5 rtl:space-x-reverse"
     >
       {assignees.slice(0, SHOWN).map((a) => (
-        <span key={a.id} title={a.name} className={`${CIRCLE} bg-accent-soft text-accent-text`}>
-          {initials(a.name)}
-        </span>
+        <Avatar
+          key={a.id}
+          name={a.name}
+          url={own?.userId === a.id ? own.avatarUrl : a.avatarUrl}
+          title={a.name}
+          className={CIRCLE}
+        />
       ))}
       {rest.length > 0 && (
         <span
           dir="ltr"
           title={rest.map((a) => a.name).join(", ")}
-          className={`${CIRCLE} bg-surface text-muted`}
+          className={`${CIRCLE} grid place-items-center rounded-full bg-surface font-semibold text-muted`}
         >
           +{rest.length}
         </span>

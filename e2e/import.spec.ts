@@ -9,7 +9,7 @@ test("a WhatsApp export becomes a ticket after questions and a preview", async (
   const errors = watchErrors(page);
   await page.goto("/en/tickets");
   await page.getByRole("button", { name: "Import from WhatsApp" }).click();
-  await page.locator("input[type=file]").setInputFiles({
+  await page.locator("input[type=file][accept*=zip]").setInputFiles({
     name: "WhatsApp Chat with Salma.zip",
     mimeType: "application/zip",
     buffer: sampleExport(),
@@ -82,7 +82,7 @@ test("a WhatsApp export becomes a ticket after questions and a preview", async (
   await page.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Import from WhatsApp" }).click();
   await page.screenshot({ path: info.outputPath("upload.png") });
-  await page.locator("input[type=file]").setInputFiles({
+  await page.locator("input[type=file][accept*=zip]").setInputFiles({
     name: "WhatsApp Chat with Salma.zip",
     mimeType: "application/zip",
     // Bigger than a proxy's usual 10 MB limit, as a chat with videos is.

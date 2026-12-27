@@ -145,6 +145,10 @@
     "tickets": "Tickets"
   },
   "shell": {
+    "addPicture": "Add profile picture",
+    "changePicture": "Change profile picture",
+    "removePicture": "Remove profile picture",
+    "pictureFailed": "The profile picture couldn't be saved. Try again.",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "mainNavigation": "Main navigation",
@@ -692,6 +696,11 @@
     "defaultOnly": "Default list"
   },
   "files": {
+    "firstShipments": "Showing the newest {count} of {total} shipments. Narrow the filters to see the others.",
+    "crop": "Crop",
+    "cropArea": "Part to keep",
+    "cropCorner": "Corner {n}",
+    "editFailed": "The picture couldn't be changed. Try again.",
     "share": "Share pictures",
     "selectAll": "Select all",
     "selected": "{count} selected",
@@ -722,7 +731,6 @@
     "removeForGood": "{name} will be deleted for good. It can't be restored.",
     "rotate": "Rotate",
     "save": "Save",
-    "rotateFailed": "The picture couldn't be rotated. Try again.",
     "badType": "Only JPG, PNG, WebP or PDF files can be added.",
     "badSize": "The file must not be empty or larger than 10 MB.",
     "uploadFailed": "The upload didn't finish. Try again.",

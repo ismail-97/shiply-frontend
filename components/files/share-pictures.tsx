@@ -9,17 +9,24 @@ import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import { canSharePictures, nextShare } from "@/lib/files/share";
 import { format } from "@/lib/i18n/format";
+import { cn } from "@/lib/utils";
 import { PiecesBadge } from "./pieces";
 import type { Attachment, FilesDict } from "./types";
 
-export interface PictureGroup {
+interface PictureGroup {
   id: string;
-  /** The customer, when pictures of several are listed together. */
+  /** The customer, when pictures of several shipments are listed together. */
   name?: string;
   pictures: Attachment[];
 }
 
-type Load = (signal: AbortSignal) => Promise<PictureGroup[]>;
+export interface Pictures {
+  groups: PictureGroup[];
+  /** How many shipments there are; more than `groups` when only the first are listed. */
+  total: number;
+}
+
+type Load = (signal: AbortSignal) => Promise<Pictures>;
 
 const never = () => () => {};
 
@@ -28,11 +35,13 @@ export function SharePictures({
   dict,
   load,
   allPicked = false,
+  className,
 }: {
   dict: FilesDict;
   load: Load;
   /** Starts with every picture picked. Not for several customers: each should get only their own. */
   allPicked?: boolean;
+  className?: string;
 }) {
   const t = dict.files;
   const [open, setOpen] = useState(false);
@@ -43,7 +52,7 @@ export function SharePictures({
       <Button
         size="icon"
         variant="outline"
-        className="shrink-0"
+        className={cn("shrink-0", className)}
         aria-label={t.share}
         title={t.share}
         onClick={() => setOpen(true)}
@@ -85,7 +94,8 @@ async function fetchPicture(p: Attachment, signal: AbortSignal): Promise<File> {
 
 function Picker({ dict, load, allPicked }: { dict: FilesDict; load: Load; allPicked: boolean }) {
   const t = dict.files;
-  const [groups, setGroups] = useState<PictureGroup[] | null>(null);
+  const [found, setFound] = useState<Pictures | null>(null);
+  const groups = found?.groups;
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -100,10 +110,10 @@ function Picker({ dict, load, allPicked }: { dict: FilesDict; load: Load; allPic
     closed.current = controller;
     const { load: read, allPicked: all, errors } = first.current;
     read(controller.signal)
-      .then((found) => {
+      .then((result) => {
         if (controller.signal.aborted) return;
-        setGroups(found);
-        if (all) setPicked(new Set(found.flatMap((g) => g.pictures.map((p) => p.id))));
+        setFound(result);
+        if (all) setPicked(new Set(result.groups.flatMap((g) => g.pictures.map((p) => p.id))));
       })
       .catch((err: unknown) => {
         if (!controller.signal.aborted) setFailure(errorMessage(err, errors));
@@ -217,6 +227,11 @@ function Picker({ dict, load, allPicked }: { dict: FilesDict; load: Load; allPic
             ))}
           </div>
         </>
+      )}
+      {found && found.groups.length < found.total && (
+        <p className="text-muted">
+          {format(t.firstShipments, { count: found.groups.length, total: found.total })}
+        </p>
       )}
       {failure && <Alert>{failure}</Alert>}
       {pictures.length > 0 && (

@@ -1,7 +1,7 @@
 import { TicketCosts } from "@/components/money/ticket-costs";
 import { Attachments } from "@/components/files/attachments";
-import { loadLegPictures } from "@/components/files/leg-pictures";
 import { SharePictures } from "@/components/files/share-pictures";
+import { loadShipmentPictures } from "@/components/files/shipment-pictures";
 import { DetailList } from "@/components/ui/detail-list";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
 import type { Ticket, TravelDict } from "./types";
@@ -42,7 +42,10 @@ export function TicketDetails({
               <span dir="ltr">{leg.flight.flightNumber}</span> · {leg.flight.originCity} →{" "}
               {leg.flight.destinationCity}
             </h3>
-            <SharePictures dict={dict} load={(signal) => loadLegPictures(leg.id, signal)} />
+            <SharePictures
+              dict={dict}
+              load={(signal) => loadShipmentPictures({ ticketLegId: leg.id }, signal)}
+            />
           </div>
           <p className="text-muted">
             {formatFlightTime(leg.flight.departsAt, lang)} · {dict.flights.loaded}{" "}

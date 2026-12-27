@@ -145,6 +145,10 @@
     "tickets": "Biletler"
   },
   "shell": {
+    "addPicture": "Profil resmi ekle",
+    "changePicture": "Profil resmini değiştir",
+    "removePicture": "Profil resmini kaldır",
+    "pictureFailed": "Profil resmi kaydedilemedi. Tekrar deneyin.",
     "openMenu": "Menüyü aç",
     "closeMenu": "Menüyü kapat",
     "mainNavigation": "Ana gezinme",
@@ -692,6 +696,11 @@
     "defaultOnly": "Varsayılan liste"
   },
   "files": {
+    "firstShipments": "{total} gönderinin en yeni {count} tanesi gösteriliyor. Diğerlerini görmek için filtreleri daraltın.",
+    "crop": "Kırp",
+    "cropArea": "Kalacak bölüm",
+    "cropCorner": "Köşe {n}",
+    "editFailed": "Resim değiştirilemedi. Tekrar deneyin.",
     "share": "Resimleri paylaş",
     "selectAll": "Tümünü seç",
     "selected": "{count} seçildi",
@@ -722,7 +731,6 @@
     "removeForGood": "{name} kalıcı olarak silinecek. Geri getirilemez.",
     "rotate": "Döndür",
     "save": "Kaydet",
-    "rotateFailed": "Resim döndürülemedi. Tekrar deneyin.",
     "badType": "Yalnızca JPG, PNG, WebP veya PDF dosyaları eklenebilir.",
     "badSize": "Dosya boş veya 10 MB'tan büyük olmamalı.",
     "uploadFailed": "Yükleme tamamlanmadı. Tekrar deneyin.",

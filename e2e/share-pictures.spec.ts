@@ -94,6 +94,29 @@ test("pictures of a shipment, and of a whole ticket leg, go to the share menu", 
   expect(sent.map((s) => s.length)).toEqual([10, 2]);
   expect(new Set(sent.flat()).size).toBe(12);
 
+  // Filtered or searched shipments share theirs together; without either there is no button.
+  await page.goto("/en/shipments");
+  await expect(page.getByRole("button", { name: "Sami Ali", exact: true })).toBeVisible();
+  const header = page.locator("header").getByRole("button", { name: "Share pictures" });
+  await expect(header).toHaveCount(0);
+  await api.patch(`/shipments/${second.id}/status`, { data: { status: "prepared" } });
+  await page.goto("/en/shipments?status=drafted,prepared");
+  await header.click();
+  await expect(picker.getByText("0 selected")).toBeVisible();
+  await expect(
+    picker.getByRole("checkbox", { name: /^(Mona|Sami) .*TK690 · .10 Mar 2030.$/ }),
+  ).toHaveCount(2);
+  await page.screenshot({ path: info.outputPath("filtered.png"), animations: "disabled" });
+  await picker.getByRole("button", { name: "Close" }).click();
+  await page.screenshot({ path: info.outputPath("header.png"), animations: "disabled" });
+  await page.goto("/en/shipments?status=prepared");
+  await header.click();
+  await picker.getByRole("checkbox", { name: "Select all" }).check();
+  await expect(picker.getByText("1 selected")).toBeVisible();
+  await send.click();
+  await expect(picker.getByText("0 selected")).toBeVisible();
+  expect(await shares(page)).toEqual([["sami-1.png"]]);
+
   // On a ticket leg nothing is picked at first, and a customer is picked in one tap.
   await page.goto("/en/tickets");
   await page.getByText("ahmed hassan", { exact: true }).first().click();

@@ -49,6 +49,11 @@ export interface Assignee {
   name: string;
 }
 
+/** On a shipment they come with their picture. */
+export interface ShipmentAssignee extends Assignee {
+  avatarUrl: string | null;
+}
+
 export interface Shipment {
   id: string;
   number: number;
@@ -58,7 +63,7 @@ export interface Shipment {
   priceLocked: boolean;
   customer: { id: string; name: string };
   leg: LegOption;
-  assignees: Assignee[];
+  assignees: ShipmentAssignee[];
   delivery: Delivery;
   notes: string | null;
   items: ShipmentItem[];

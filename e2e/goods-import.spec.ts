@@ -15,7 +15,7 @@ test("a WhatsApp export becomes a priced shipment", async ({ page }, info) => {
   const errors = watchErrors(page);
   await page.goto("/en/shipments");
   await page.getByRole("button", { name: "Import from WhatsApp" }).click();
-  await page.locator("input[type=file]").setInputFiles(FILE);
+  await page.locator("input[type=file][accept*=zip]").setInputFiles(FILE);
 
   await page.getByRole("button", { name: "Preview" }).click();
   await expect(page.getByText(/Questions still without an answer/)).toBeVisible();
@@ -145,7 +145,7 @@ test("a WhatsApp export becomes a priced shipment", async ({ page }, info) => {
   // The same export again: the customer and their shipment on the flight are found.
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Import from WhatsApp" }).click();
-  await page.locator("input[type=file]").setInputFiles(FILE);
+  await page.locator("input[type=file][accept*=zip]").setInputFiles(FILE);
   await page.getByLabel("Hala Samir (already saved)").check();
   await amounts.filter({ hasText: "عمولة" }).getByLabel("Do not add").check();
   await amounts.filter({ hasText: "550" }).getByLabel("Do not add").check();

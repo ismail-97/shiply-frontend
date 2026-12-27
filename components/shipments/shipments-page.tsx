@@ -6,6 +6,8 @@ import { canImport } from "@/components/travel/types";
 import { GoodsImport } from "@/components/import/goods-import";
 import type { GoodsDict } from "@/components/import/types";
 import { Button } from "@/components/ui/button";
+import { SharePictures } from "@/components/files/share-pictures";
+import { loadShipmentPictures } from "@/components/files/shipment-pictures";
 import { useShipmentFilters } from "@/hooks/use-shipment-filters";
 import { useSession } from "@/lib/auth/session";
 import { shipmentTitle } from "@/lib/shipments/format";
@@ -75,6 +77,19 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
             />
           </label>
           <ShipmentFiltersDrawer dict={dict} lang={lang} state={filters} />
+          {(filters.count > 0 || search) && (
+            <SharePictures
+              dict={dict}
+              className="size-10"
+              load={(signal) =>
+                loadShipmentPictures(
+                  { ...filters.params, ...(search && { q: search }) },
+                  signal,
+                  lang,
+                )
+              }
+            />
+          )}
         </div>
         <div
           role="group"

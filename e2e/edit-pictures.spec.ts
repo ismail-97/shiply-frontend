@@ -22,7 +22,9 @@ async function widePicture(page: Page): Promise<Buffer> {
   return Buffer.from(url.split(",")[1], "base64");
 }
 
-test("a picture is turned and saved, and a removed one leaves storage", async ({ page }, info) => {
+test("a picture is turned, cropped and saved, and a removed one leaves storage", async ({
+  page,
+}, info) => {
   await signIn(page, company.email);
   await page.goto("/en/shipments");
   await page.getByRole("button", { name: "Mona Adel", exact: true }).click();
@@ -65,7 +67,7 @@ test("a picture is turned and saved, and a removed one leaves storage", async ({
   await expect(viewer.getByRole("button", { name: "Save" })).toHaveCount(0);
   await expect.poll(shape).toBe("400x1200");
   await page.screenshot({ path: info.outputPath("saved.png"), animations: "disabled" });
-  // Clockwise: what was on the left is now on top.
+  // To the left: what was on the right is now on top.
   const src = (await picture.getAttribute("src"))!;
   const top = await page.evaluate(async (url) => {
     const bitmap = await createImageBitmap(await (await fetch(url, { cache: "no-store" })).blob());
@@ -76,10 +78,37 @@ test("a picture is turned and saved, and a removed one leaves storage", async ({
     context.drawImage(bitmap, 0, 0);
     return [...context.getImageData(200, 100, 1, 1).data];
   }, src);
-  expect(top[0]).toBeGreaterThan(200);
-  expect(top[2]).toBeLessThan(60);
+  expect(top[2]).toBeGreaterThan(200);
+  expect(top[0]).toBeLessThan(60);
   // The old picture is gone from storage, not only hidden.
   expect((await page.request.get(before)).status()).toBe(404);
+
+  // Cropped by two corners, one with the mouse and one with the keyboard, to its upper part.
+  await viewer.getByRole("button", { name: "Crop" }).click();
+  const drag = async (name: string, dx: number, dy: number) => {
+    const at = (await viewer.getByRole("button", { name }).boundingBox())!;
+    const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 5 });
+    await page.mouse.up();
+  };
+  const shown = (await picture.boundingBox())!;
+  // From a tenth inside the edges to the very corner, and past it: it stops there.
+  await drag("Corner 1", -shown.width, -shown.height);
+  await viewer.getByRole("button", { name: "Corner 4" }).focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowUp");
+  await page.screenshot({ path: info.outputPath("crop.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.screenshot({ path: info.outputPath("crop-phone.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await viewer.getByRole("button", { name: "Save" }).click();
+  await expect(viewer.getByRole("button", { name: "Save" })).toHaveCount(0);
+  // The whole width, and half of the height.
+  await expect.poll(shape).toBe("400x600");
+  expect((await page.request.get(src)).status()).toBe(404);
+  const cropped = (await picture.getAttribute("src"))!;
 
   await viewer.getByRole("button", { name: "Remove" }).click();
   const asking = page.getByRole("dialog", { name: "Remove this?" });
@@ -89,5 +118,5 @@ test("a picture is turned and saved, and a removed one leaves storage", async ({
   await page.keyboard.press("Escape");
   await expect(drawer.getByRole("img", { name: "one.jpg" })).toHaveCount(0);
   await expect(drawer.getByText("Show removed")).toHaveCount(0);
-  expect((await page.request.get(src)).status()).toBe(404);
+  expect((await page.request.get(cropped)).status()).toBe(404);
 });

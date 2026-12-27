@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Eye, RotateCw, Users, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Crop, Eye, RotateCcw, Users, X } from "lucide-react";
 import {
   useRef,
   useState,
@@ -13,9 +13,11 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/errors";
+import type { Area, PictureEdit } from "@/lib/files/edit-picture";
 import { ApiError } from "@/lib/http";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
+import { CropBox } from "./crop-box";
 import { DownloadButton } from "./download-button";
 import { PiecesBadge } from "./pieces";
 import type { FilesDict, PortalFile } from "./types";
@@ -25,6 +27,12 @@ const arrow =
 
 const THUMBNAILS = 4;
 const SWIPE_PX = 40;
+/** Where a crop starts: a little inside the edges, so its corners are easy to see. */
+const FIRST_CROP: Area = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
+const NO_EDIT = { id: "", degrees: 0, crop: null };
+
+const tool =
+  "size-8 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text";
 
 /** Images as small thumbnails; one opens a window that steps through all of them. */
 export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?: number | null }>({
@@ -32,7 +40,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
   images,
   onDownload,
   actions,
-  onRotate,
+  onEdit,
   full,
   caption,
   open: controlledOpen,
@@ -44,8 +52,8 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
   onDownload: (file: T) => void;
   /** What can be done with the image on show. */
   actions?: (file: T) => ReactNode;
-  /** Saves the picture turned clockwise, and gives the link of the new one. */
-  onRotate?: (file: T, degrees: number) => Promise<string>;
+  /** Saves the edited picture, and gives the link of the new one. */
+  onEdit?: (file: T, edit: PictureEdit) => Promise<string>;
   /** Shows every picture itself, at its own size up to a comfortable one, not as thumbnails. */
   full?: boolean;
   /** A line under the picture on show, such as who sent it. */
@@ -74,27 +82,29 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
   // Removing the image on show moves to its neighbour.
   const index = shown === null ? 0 : Math.min(shown, images.length - 1);
   const current = shown === null ? undefined : images[index];
-  const [turn, setTurn] = useState({ id: "", degrees: 0 });
+  const [edit, setEdit] = useState<PictureEdit & { id: string }>(NO_EDIT);
+  const [onShow, setOnShow] = useState<HTMLImageElement | null>(null);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  // A turn belongs to the picture on show, and is only on screen until it is saved.
-  const degrees = current && turn.id === current.id ? turn.degrees : 0;
-  const undoTurn = () => {
-    setTurn({ id: "", degrees: 0 });
+  // An edit belongs to the picture on show, and is only on screen until it is saved.
+  const { degrees, crop } = current && edit.id === current.id ? edit : NO_EDIT;
+  const editing = degrees !== 0 || crop !== null;
+  const undoEdit = () => {
+    setEdit(NO_EDIT);
     setFailure(null);
   };
 
-  async function saveTurn(file: T) {
+  async function saveEdit(file: T) {
     setSaving(true);
     setFailure(null);
     try {
-      const url = await onRotate!(file, degrees);
+      const url = await onEdit!(file, { degrees, crop });
       // Loaded first, so the picture does not flash back to how it was.
       const next = new Image();
       next.src = url;
       await next.decode().catch(() => undefined);
       setLinks((l) => ({ ...l, [file.id]: url }));
-      undoTurn();
+      undoEdit();
     } catch (err) {
       setFailure(err instanceof ApiError ? errorMessage(err, dict.errors) : (err as Error).message);
     }
@@ -102,8 +112,8 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
   }
 
   const step = (by: number) => {
-    // An unsaved turn is saved or cancelled first.
-    if (!degrees) setShown((index + by + images.length) % images.length);
+    // An unsaved edit is saved or cancelled first.
+    if (!editing) setShown((index + by + images.length) % images.length);
   };
   const more = images.length - THUMBNAILS;
 
@@ -249,7 +259,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
         open={!!current}
         onOpenChange={(next) => {
           if (next || saving) return;
-          undoTurn();
+          undoEdit();
           setShown(null);
           if (single) setGrid(false);
         }}
@@ -286,6 +296,7 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
+                      ref={i === index ? setOnShow : undefined}
                       src={source(f)}
                       alt={f.fileName}
                       draggable={false}
@@ -300,11 +311,19 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
                           "absolute left-1/2 top-1/2 max-h-[100cqw] max-w-[100cqh] -translate-x-1/2 -translate-y-1/2",
                       )}
                     />
+                    {i === index && crop && onShow && (
+                      <CropBox
+                        t={t}
+                        picture={onShow}
+                        area={crop}
+                        onChange={(next) => setEdit((e) => ({ ...e, crop: next }))}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
-              <PiecesBadge t={t} count={current.pieces} />
-              {images.length > 1 && !degrees && (
+              {!crop && <PiecesBadge t={t} count={current.pieces} />}
+              {images.length > 1 && !editing && (
                 <>
                   <button
                     type="button"
@@ -334,29 +353,45 @@ export function ImageGallery<T extends PortalFile & { shared?: boolean; pieces?:
               </div>
             )}
             <div className="mt-3 flex flex-wrap items-center justify-end gap-3 text-sm">
-              {!degrees && actions?.(current)}
-              {onRotate && (
+              {!editing && actions?.(current)}
+              {onEdit && !editing && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t.crop}
+                  title={t.crop}
+                  className={tool}
+                  onClick={() => {
+                    setFailure(null);
+                    setEdit({ id: current.id, degrees: 0, crop: FIRST_CROP });
+                  }}
+                >
+                  <Crop aria-hidden className="size-4" />
+                </Button>
+              )}
+              {onEdit && !crop && (
                 <Button
                   variant="ghost"
                   size="icon"
                   aria-label={t.rotate}
                   title={t.rotate}
                   disabled={saving}
-                  className="size-8 shrink-0 rounded-full border-0 text-muted hover:bg-accent-soft hover:text-accent-text"
+                  className={tool}
                   onClick={() => {
                     setFailure(null);
-                    setTurn({ id: current.id, degrees: (degrees + 90) % 360 });
+                    // A quarter turn to the left.
+                    setEdit({ id: current.id, degrees: (degrees + 270) % 360, crop: null });
                   }}
                 >
-                  <RotateCw aria-hidden className="size-4" />
+                  <RotateCcw aria-hidden className="size-4" />
                 </Button>
               )}
-              {degrees ? (
+              {editing ? (
                 <>
-                  <Button size="sm" variant="outline" disabled={saving} onClick={undoTurn}>
+                  <Button size="sm" variant="outline" disabled={saving} onClick={undoEdit}>
                     {t.cancel}
                   </Button>
-                  <Button size="sm" loading={saving} onClick={() => void saveTurn(current)}>
+                  <Button size="sm" loading={saving} onClick={() => void saveEdit(current)}>
                     {t.save}
                   </Button>
                 </>

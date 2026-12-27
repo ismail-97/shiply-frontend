@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
+import type { PictureEdit } from "@/lib/files/edit-picture";
 import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
 import { ImageGallery } from "./image-gallery";
@@ -19,7 +20,7 @@ import { PiecesField } from "./pieces";
 import { senderLine } from "./sender";
 import { SharePictures } from "./share-pictures";
 import { downloadFile } from "./download-file";
-import { rotateFile } from "./rotate-file";
+import { replacePicture } from "./replace-picture";
 import { uploadFile } from "./upload";
 import {
   FILE_TYPES,
@@ -30,7 +31,7 @@ import {
   type FilesDict,
 } from "./types";
 
-/** The files of one record: upload, open, turn, share with the customer and remove. */
+/** The files of one record: upload, open, edit, share with the customer and remove. */
 export function Attachments({
   dict,
   lang,
@@ -95,10 +96,10 @@ export function Attachments({
   const remove = (f: Attachment) =>
     void act(() => authedApi(`/attachments/${f.id}`, { method: "DELETE" }));
 
-  async function rotate(f: Attachment, degrees: number) {
-    const turned = await rotateFile(f.id, degrees, t);
+  async function edit(f: Attachment, change: PictureEdit) {
+    const edited = await replacePicture(f.id, change, t);
     reload();
-    return turned.previewUrl!;
+    return edited.previewUrl!;
   }
 
   const actions = (f: Attachment) => (
@@ -148,7 +149,7 @@ export function Attachments({
           {targetType === "shipment" && images.length > 0 && (
             <SharePictures
               dict={dict}
-              load={async () => [{ id: targetId, pictures: images }]}
+              load={async () => ({ groups: [{ id: targetId, pictures: images }], total: 1 })}
               allPicked
             />
           )}
@@ -196,7 +197,7 @@ export function Attachments({
           images={images}
           onDownload={open}
           actions={actions}
-          onRotate={rotate}
+          onEdit={edit}
           caption={(f) => senderLine(f, dict, lang)}
         />
       )}
