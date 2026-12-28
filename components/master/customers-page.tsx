@@ -11,7 +11,6 @@ import type { Column } from "@/components/data-table/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Field } from "@/components/ui/field";
 import { useZodForm } from "@/hooks/use-zod-form";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
@@ -81,31 +80,6 @@ export function CustomersPage({ lang, dict }: { lang: string; dict: Dict }) {
       cell: (c) => <span dir="ltr">{c.phones[0]?.number ?? "—"}</span>,
     },
     { key: "portal", header: t.portal.label, cell: (c) => t.portal[c.portal] },
-    ...(canEdit
-      ? [
-          {
-            key: "actions",
-            header: dict.master.actions,
-            className: "w-12 text-end",
-            cell: (c: Customer) => (
-              <RowActions
-                dict={dict}
-                path="/customers"
-                item={c}
-                onEdit={() => setEditing(c)}
-                onChanged={query.refetch}
-                extra={
-                  c.portal === "active" || c.archivedAt ? null : (
-                    <DropdownMenuItem onSelect={() => setInviting(c)}>
-                      {t.portal.invite}
-                    </DropdownMenuItem>
-                  )
-                }
-              />
-            ),
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -143,6 +117,28 @@ export function CustomersPage({ lang, dict }: { lang: string; dict: Dict }) {
             ]}
           />
         )}
+        renderActions={(c, close) =>
+          canEdit && (
+            <RowActions
+              dict={dict}
+              path="/customers"
+              item={c}
+              onEdit={() => setEditing(c)}
+              onArchived={() => {
+                close();
+                query.refetch();
+              }}
+              extra={
+                c.portal !== "active" &&
+                !c.archivedAt && (
+                  <Button size="sm" variant="outline" onClick={() => setInviting(c)}>
+                    {t.portal.invite}
+                  </Button>
+                )
+              }
+            />
+          )
+        }
         getRowId={(c) => c.id}
         dict={dict.table}
         emptyTitle={t.empty}

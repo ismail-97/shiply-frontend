@@ -5,7 +5,7 @@ export type ReportsDict = Pick<
   "reports" | "money" | "errors" | "table" | "master" | "validation"
 >;
 
-export type Missing = "NO_COST" | "NO_SHARE" | "NO_RATE";
+export type Missing = "NO_COST" | "NO_SHARE" | "NO_RATE" | "NO_GOODS_COST";
 
 /** Amounts are minor units of the company's currency. */
 export interface Totals {
@@ -14,6 +14,7 @@ export interface Totals {
   collected: number;
   ticketShare: number;
   otherCosts: number;
+  goodsCosts: number;
 }
 
 export interface TripReport extends Totals {

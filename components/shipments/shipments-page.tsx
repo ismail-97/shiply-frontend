@@ -35,7 +35,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
   const [version, setVersion] = useState(0);
-  const [opened, setOpened] = useState<{ shipment: Shipment; edit: boolean } | null>(null);
+  const [opened, setOpened] = useState<Shipment | null>(null);
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const filters = useShipmentFilters(lang);
@@ -148,7 +148,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
           filters={filters}
           version={version}
           onChanged={reload}
-          onOpen={(shipment) => setOpened({ shipment, edit: false })}
+          onOpen={setOpened}
         />
       ) : (
         <ShipmentsTable
@@ -157,24 +157,23 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
           search={search}
           filters={filters}
           version={version}
-          onEdit={(shipment) => setOpened({ shipment, edit: true })}
         />
       )}
 
       <Drawer
         open={opened !== null}
         onClose={() => setOpened(null)}
-        title={opened ? shipmentTitle(opened.shipment, lang) : ""}
+        title={opened ? shipmentTitle(opened, lang) : ""}
         closeLabel={dict.table.close}
       >
         {opened && (
           <ShipmentDetail
-            key={opened.shipment.id}
+            key={opened.id}
             dict={dict}
             lang={lang}
-            id={opened.shipment.id}
-            startEditing={opened.edit}
+            id={opened.id}
             onChanged={reload}
+            onArchived={() => setOpened(null)}
           />
         )}
       </Drawer>

@@ -50,20 +50,6 @@ export function FlightTemplatesSection({ dict, lang }: { dict: TravelDict; lang:
         </span>
       ),
     },
-    {
-      key: "actions",
-      header: dict.master.actions,
-      className: "w-12 text-end",
-      cell: (f) => (
-        <RowActions
-          dict={dict}
-          path="/flight-templates"
-          item={{ id: f.id, name: f.flightNumber, archivedAt: f.archivedAt }}
-          onEdit={() => setEditing(f)}
-          onChanged={query.refetch}
-        />
-      ),
-    },
   ];
 
   return (
@@ -92,6 +78,18 @@ export function FlightTemplatesSection({ dict, lang }: { dict: TravelDict; lang:
             columns={columns}
             query={query}
             rowTitle={(f) => f.flightNumber}
+            renderActions={(f, close) => (
+              <RowActions
+                dict={dict}
+                path="/flight-templates"
+                item={{ id: f.id, name: f.flightNumber, archivedAt: f.archivedAt }}
+                onEdit={() => setEditing(f)}
+                onArchived={() => {
+                  close();
+                  query.refetch();
+                }}
+              />
+            )}
             getRowId={(f) => f.id}
             dict={dict.table}
             emptyTitle={t.templatesEmpty}

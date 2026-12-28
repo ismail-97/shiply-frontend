@@ -10,6 +10,7 @@ const SCREENS = [
   "customers",
   "travelers",
   "categories",
+  "goods",
   "airlines",
   "baggage-types",
   "pricing",

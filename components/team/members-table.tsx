@@ -1,19 +1,11 @@
 "use client";
 
 import { formatDay } from "@/lib/dates";
-import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Select } from "@/components/ui/select";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { authedApi } from "@/lib/auth/session";
@@ -103,41 +95,6 @@ export function MembersTable({
       sortKey: "joined",
       cell: (m) => formatDay(m.joinedAt, lang),
     },
-    {
-      key: "actions",
-      header: t.columns.actions,
-      className: "w-12 text-end",
-      cell: (m) =>
-        m.userId === actorUserId || !canManage(actorRole, m.role) ? null : (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={format(t.actions.menu, { name: m.fullName })}
-              >
-                <MoreHorizontal aria-hidden className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {m.role !== "customer" && (
-                <DropdownMenuItem onSelect={() => setRoleFor(m)}>
-                  {t.actions.changeRole}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                onSelect={() => void setStatus(m, m.status === "active" ? "suspended" : "active")}
-              >
-                {m.status === "active" ? t.actions.suspend : t.actions.reactivate}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-danger" onSelect={() => setRemoveFor(m)}>
-                {t.actions.remove}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
-    },
   ];
 
   return (
@@ -146,6 +103,36 @@ export function MembersTable({
         columns={columns}
         query={query}
         rowTitle={(m) => m.fullName}
+        renderActions={(m, close) =>
+          m.userId !== actorUserId &&
+          canManage(actorRole, m.role) && (
+            <div className="flex flex-wrap gap-2">
+              {m.role !== "customer" && (
+                <Button size="sm" variant="outline" onClick={() => setRoleFor(m)}>
+                  {t.actions.changeRole}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void setStatus(m, m.status === "active" ? "suspended" : "active")}
+              >
+                {m.status === "active" ? t.actions.suspend : t.actions.reactivate}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-danger"
+                onClick={() => {
+                  close();
+                  setRemoveFor(m);
+                }}
+              >
+                {t.actions.remove}
+              </Button>
+            </div>
+          )
+        }
         getRowId={(m) => m.id}
         dict={dict.table}
         emptyTitle={t.emptyMembers}

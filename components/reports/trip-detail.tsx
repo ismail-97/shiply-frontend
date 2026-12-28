@@ -47,6 +47,7 @@ export function TripDetail({
             label: t.ticketShare,
             value: trip.missing.includes("NO_COST") ? null : money(trip.ticketShare),
           },
+          { label: t.goodsCosts, value: money(trip.goodsCosts) },
           { label: t.otherCosts, value: money(trip.otherCosts) },
           { label: t.profit, value: trip.profit === null ? null : money(trip.profit) },
         ]}

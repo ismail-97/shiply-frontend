@@ -8,6 +8,7 @@ import {
   Package,
   Plane,
   Settings,
+  ShoppingBasket,
   Tag,
   Ticket as TicketIcon,
   UserRound,
@@ -48,6 +49,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "customers", path: "/customers", icon: Users, roles: STAFF_ROLES, available: true },
   { key: "travelers", path: "/travelers", icon: Briefcase, roles: STAFF_ROLES, available: true },
   { key: "categories", path: "/categories", icon: Layers, roles: STAFF_ROLES, available: true },
+  { key: "goods", path: "/goods", icon: ShoppingBasket, roles: STAFF_ROLES, available: true },
   { key: "airlines", path: "/airlines", icon: PlaneTakeoff, roles: STAFF_ROLES, available: true },
   {
     key: "baggageTypes",

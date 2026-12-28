@@ -23,6 +23,8 @@ export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
     initialFilters: { archived: "active", when: "upcoming" },
   });
   const [editing, setEditing] = useState<Flight | "new" | null>(null);
+  // The open drawer loads its own copy of the flight; a save makes it load again.
+  const [saves, setSaves] = useState(0);
 
   const columns: Column<Flight>[] = [
     {
@@ -45,20 +47,6 @@ export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
     },
     { key: "travelers", header: t.travelers, cell: (f) => f.travelers },
     { key: "capacity", header: t.capacity, cell: (f) => formatKg(f.capacityKg, lang) },
-    {
-      key: "actions",
-      header: dict.master.actions,
-      className: "w-12 text-end",
-      cell: (f) => (
-        <RowActions
-          dict={dict}
-          path="/flights"
-          item={{ id: f.id, name: f.flightNumber, archivedAt: f.archivedAt }}
-          onEdit={() => setEditing(f)}
-          onChanged={query.refetch}
-        />
-      ),
-    },
   ];
 
   return (
@@ -75,7 +63,21 @@ export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
         columns={columns}
         query={query}
         rowTitle={(f) => `${f.flightNumber} · ${f.originCity} → ${f.destinationCity}`}
-        renderDetail={(f) => <FlightDetail key={f.id} dict={dict} lang={lang} id={f.id} />}
+        renderDetail={(f) => (
+          <FlightDetail key={`${f.id}:${saves}`} dict={dict} lang={lang} id={f.id} />
+        )}
+        renderActions={(f, close) => (
+          <RowActions
+            dict={dict}
+            path="/flights"
+            item={{ id: f.id, name: f.flightNumber, archivedAt: f.archivedAt }}
+            onEdit={() => setEditing(f)}
+            onArchived={() => {
+              close();
+              query.refetch();
+            }}
+          />
+        )}
         getRowId={(f) => f.id}
         dict={dict.table}
         emptyTitle={t.empty}
@@ -115,6 +117,7 @@ export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) 
               flight={editing === "new" ? null : editing}
               onDone={() => {
                 setEditing(null);
+                setSaves((n) => n + 1);
                 query.refetch();
               }}
             />

@@ -2,14 +2,18 @@
 
 import { ArrowRight, Pencil } from "lucide-react";
 import { useState } from "react";
+import type { GoodsCosts } from "@/components/goods/types";
+import { canSeeMoney } from "@/components/travel/types";
 import { formatKg } from "@/components/travel/format";
 import { ChatButton } from "@/components/chat/chat-button";
 import { Attachments } from "@/components/files/attachments";
+import { RowActions } from "@/components/master/row-actions";
 import { Alert } from "@/components/ui/alert";
 import { PaymentBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { PriceSection } from "@/components/money/price-section";
+import { useSession } from "@/lib/auth/session";
 import { format } from "@/lib/i18n/format";
 import { useRealtime } from "@/lib/realtime";
 import { formatFlightClock, formatWhen, shipmentTitle } from "@/lib/shipments/format";
@@ -17,31 +21,33 @@ import { cityName } from "@/lib/travel/cities";
 import { BADGE_KEY } from "@/lib/shipments/status";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { AssigneeAvatars } from "./assignee-avatars";
+import { GoodsList } from "./goods-list";
 import { ItemsList } from "./items-list";
 import { ShipmentForm } from "./shipment-form";
 import { StatusSelect } from "./status-select";
+
+type Part = "items" | "goods" | "delivery";
 
 export function ShipmentDetail({
   dict,
   lang,
   id,
   onChanged,
+  onArchived,
   withChat,
-  startEditing = false,
 }: {
   dict: ShipmentsDict;
   lang: string;
   id: string;
   /** Tells the list behind a drawer to reload. */
   onChanged?: () => void;
+  /** Closes the drawer around it. */
+  onArchived?: () => void;
   /** Where there is no card or row to open the chat from. */
   withChat?: boolean;
-  startEditing?: boolean;
 }) {
   const t = dict.shipments;
-  const [editing, setEditing] = useState<"all" | "items" | "delivery" | null>(
-    startEditing ? "all" : null,
-  );
+  const [editing, setEditing] = useState<"all" | Part | null>(null);
   const [version, setVersion] = useState(0);
   const reload = () => {
     setVersion((v) => v + 1);
@@ -52,6 +58,15 @@ export function ShipmentDetail({
     dict.errors,
     version,
   );
+
+  const session = useSession();
+  const seesCosts = session.status === "authenticated" && canSeeMoney(session.session.role);
+  const { data: loadedCosts, error: costsError } = useApiResource<GoodsCosts>(
+    seesCosts && data?.goods.length ? `/shipments/${id}/goods-costs` : null,
+    dict.errors,
+    version,
+  );
+  const costs = seesCosts ? loadedCosts : null;
 
   // Taken off the shipment while it is open: what was loaded must not stay on screen.
   const shipment = missing ? null : data;
@@ -65,17 +80,18 @@ export function ShipmentDetail({
     setEditing(null);
     reload();
   };
-  const form = (only?: "items" | "delivery") => (
+  const form = (only?: Part) => (
     <ShipmentForm
       dict={dict}
       lang={lang}
       shipment={shipment!}
       only={only}
+      costs={costs}
       onCancel={() => setEditing(null)}
       onDone={saved}
     />
   );
-  const pencil = (part: "items" | "delivery", label: string) => (
+  const pencil = (part: Part, label: string) => (
     <Button
       variant="ghost"
       size="icon"
@@ -90,7 +106,7 @@ export function ShipmentDetail({
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <Alert>{error}</Alert>}
+      {(error ?? costsError) && <Alert>{error ?? costsError}</Alert>}
       {shipment && editing === "all" && (
         <>
           <h2 className="text-lg font-semibold tracking-tight">{t.editTitle}</h2>
@@ -99,6 +115,20 @@ export function ShipmentDetail({
       )}
       {shipment && editing !== "all" && (
         <>
+          <RowActions
+            dict={dict}
+            path="/shipments"
+            item={{
+              id: shipment.id,
+              name: `#${shipment.number}`,
+              archivedAt: shipment.archivedAt,
+            }}
+            onEdit={() => setEditing("all")}
+            onArchived={() => {
+              reload();
+              onArchived?.();
+            }}
+          />
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
               {/* A drawer already names the shipment in its own heading. */}
@@ -145,14 +175,6 @@ export function ShipmentDetail({
                   name={shipmentTitle(shipment, lang)}
                 />
               )}
-              <Button
-                size="sm"
-                className="rounded-full bg-accent-soft px-4 text-accent-text hover:bg-accent hover:text-white"
-                onClick={() => setEditing("all")}
-              >
-                <Pencil aria-hidden className="size-3.5" />
-                {dict.master.edit}
-              </Button>
             </div>
           </header>
 
@@ -173,10 +195,31 @@ export function ShipmentDetail({
               dict={dict}
               lang={lang}
               items={shipment.items}
-              totalKg={shipment.weightKg}
               // A priced shipment's items are fixed.
               action={!shipment.priceLocked && pencil("items", t.items)}
             />
+          )}
+
+          {editing === "goods" ? (
+            <section className="rounded-xl border border-line bg-background p-4">
+              {form("goods")}
+            </section>
+          ) : (
+            (shipment.goods.length > 0 || !shipment.priceLocked) && (
+              <GoodsList
+                dict={dict}
+                lang={lang}
+                shipment={shipment}
+                costs={costs}
+                onChanged={reload}
+                action={
+                  !shipment.priceLocked &&
+                  // Editing without the costs at hand would show them as missing.
+                  (!seesCosts || costs || shipment.goods.length === 0) &&
+                  pencil("goods", dict.goods.title)
+                }
+              />
+            )
           )}
 
           <Attachments dict={dict} lang={lang} targetType="shipment" targetId={shipment.id} />

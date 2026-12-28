@@ -25,6 +25,7 @@ async function ShipmentDetail({ params }: { params: Params }) {
       status: dict.status,
       payment: dict.payment,
       money: dict.money,
+      goods: dict.goods,
     },
   };
   return (

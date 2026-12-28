@@ -2,7 +2,10 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 import type { MasterDict } from "@/components/master/types";
 
 export type ShipmentsDict = MasterDict &
-  Pick<Dictionary, "shipments" | "status" | "payment" | "flights" | "money" | "files" | "chat">;
+  Pick<
+    Dictionary,
+    "shipments" | "status" | "payment" | "flights" | "money" | "files" | "chat" | "goods"
+  >;
 
 export type BackendStatus =
   "drafted" | "prepared" | "on_way" | "arrived" | "ready_to_deliver" | "delivered";
@@ -36,6 +39,17 @@ export interface ShipmentItem {
   weightKg: number;
 }
 
+/** Bought and resold; the price is of one piece, in the shipment's `goodsCurrency`. */
+export interface ShipmentGoods {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  /** Of the whole line. */
+  weightKg: number | null;
+  price: number;
+}
+
 export interface Delivery {
   countryCode: string | null;
   city: string | null;
@@ -67,6 +81,9 @@ export interface Shipment {
   delivery: Delivery;
   notes: string | null;
   items: ShipmentItem[];
+  goods: ShipmentGoods[];
+  /** Set while there are goods. */
+  goodsCurrency: string | null;
   weightKg: number;
   createdAt: string;
   archivedAt: string | null;
@@ -86,6 +103,7 @@ export interface PortalShipment {
   flight: FlightInfo;
   delivery: Delivery;
   items: Omit<ShipmentItem, "id" | "categoryId">[];
+  goods: Pick<ShipmentGoods, "productName" | "quantity" | "weightKg">[];
   weightKg: number;
   createdAt: string;
   history?: { status: BackendStatus; changedAt: string }[];

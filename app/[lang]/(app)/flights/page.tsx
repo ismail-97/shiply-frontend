@@ -18,6 +18,7 @@ export default async function Page({ params }: PageProps<"/[lang]/flights">) {
     status: dict.status,
     payment: dict.payment,
     money: dict.money,
+    goods: dict.goods,
   };
   const staff = (
     <FlightsPage

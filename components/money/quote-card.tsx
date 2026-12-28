@@ -19,7 +19,7 @@ export function QuoteCard({
   const money = (minor: number) => formatMoney(minor, quote.currency, lang);
   const basis = (l: QuoteLine) =>
     [
-      l.unit === "unit" ? `× ${l.quantity}` : formatKg(l.weightKg, lang),
+      l.unit === "unit" ? `× ${l.quantity}` : formatKg(l.weightKg ?? 0, lang),
       l.unitAmount !== null && `${money(l.unitAmount)} ${l.unit === "unit" ? t.perUnit : t.perKg}`,
       l.manual && t.byHand,
     ]

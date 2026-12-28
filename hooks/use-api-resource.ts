@@ -5,8 +5,12 @@ import { authedApi, useSession } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import { ApiError } from "@/lib/http";
 
-/** Loads one record. Reloads when the path, company or `refreshKey` changes. */
-export function useApiResource<T>(path: string, errors: Record<string, string>, refreshKey = 0) {
+/** Loads one record. Reloads when the path, company or `refreshKey` changes; null loads nothing. */
+export function useApiResource<T>(
+  path: string | null,
+  errors: Record<string, string>,
+  refreshKey = 0,
+) {
   const session = useSession();
   const tenantId = session.status === "authenticated" ? session.session.tenant.id : null;
   const [data, setData] = useState<T | null>(null);
@@ -14,7 +18,7 @@ export function useApiResource<T>(path: string, errors: Record<string, string>, 
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
-    if (!tenantId) return;
+    if (!tenantId || !path) return;
     const controller = new AbortController();
     authedApi<T>(path, { signal: controller.signal })
       .then((res) => {

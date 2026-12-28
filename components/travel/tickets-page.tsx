@@ -85,20 +85,6 @@ export function TicketsPage({ dict, lang }: { dict: ImportDict; lang: string }) 
           },
         ]
       : []),
-    {
-      key: "actions",
-      header: dict.master.actions,
-      className: "w-12 text-end",
-      cell: (r) => (
-        <RowActions
-          dict={dict}
-          path="/tickets"
-          item={{ id: r.id, name: r.traveler.name, archivedAt: r.archivedAt }}
-          onEdit={() => setEditing(r)}
-          onChanged={query.refetch}
-        />
-      ),
-    },
   ];
 
   return (
@@ -123,6 +109,18 @@ export function TicketsPage({ dict, lang }: { dict: ImportDict; lang: string }) 
         query={query}
         rowTitle={(r) => r.traveler.name}
         renderDetail={(r) => <TicketDetails dict={dict} lang={lang} ticket={r} />}
+        renderActions={(r, close) => (
+          <RowActions
+            dict={dict}
+            path="/tickets"
+            item={{ id: r.id, name: r.traveler.name, archivedAt: r.archivedAt }}
+            onEdit={() => setEditing(r)}
+            onArchived={() => {
+              close();
+              query.refetch();
+            }}
+          />
+        )}
         getRowId={(r) => r.id}
         dict={dict.table}
         emptyTitle={t.empty}

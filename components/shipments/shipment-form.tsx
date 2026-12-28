@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import type { GoodsCosts } from "@/components/goods/types";
+import { canSeeMoney } from "@/components/travel/types";
 import { formatKg } from "@/components/travel/format";
 import type { Picked } from "@/components/travel/remote-multi-select";
 import { RemoteSelect } from "@/components/travel/remote-select";
@@ -9,14 +11,25 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
-import { authedApi } from "@/lib/auth/session";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { authedApi, useSession } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import { format } from "@/lib/i18n/format";
+import type { Quote } from "@/lib/money/types";
 import type { Paginated } from "@/lib/pagination";
 import { legLabel } from "@/lib/shipments/format";
 import type { LegOption, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { AssigneesField } from "./assignees-field";
 import { DeliveryFields, KEEP, type CustomerContacts } from "./delivery-fields";
+import { GoodsEditor } from "./goods-editor";
+import {
+  isValidGoods,
+  lacksRate,
+  savedRates,
+  toGoodsBody,
+  toGoodsRows,
+  type GoodsRow,
+} from "./goods-rows";
 import { isValidItem, toItemRows, type Category, type ItemRow } from "./item-rows";
 import { ItemsEditor } from "./items-editor";
 
@@ -27,6 +40,7 @@ export function ShipmentForm({
   onDone,
   onCancel,
   only,
+  costs = null,
 }: {
   dict: ShipmentsDict;
   lang: string;
@@ -35,7 +49,9 @@ export function ShipmentForm({
   /** Outside a dialog, where there is nothing to close. */
   onCancel?: () => void;
   /** Edits one part of an existing shipment. */
-  only?: "items" | "delivery";
+  only?: "items" | "goods" | "delivery";
+  /** What the shipment's goods cost, for roles that may see it. */
+  costs?: GoodsCosts | null;
 }) {
   const t = dict.shipments;
   const nameOf = (l: LegOption) => legLabel(l, lang);
@@ -49,6 +65,12 @@ export function ShipmentForm({
   const [addressId, setAddressId] = useState(shipment?.delivery.line ? KEEP : "");
   const [phoneId, setPhoneId] = useState(shipment?.delivery.phone ? KEEP : "");
   const [rows, setRows] = useState<ItemRow[]>(() => toItemRows(shipment?.items ?? []));
+  const [goods, setGoods] = useState<GoodsRow[]>(() =>
+    toGoodsRows(shipment?.goods ?? [], shipment?.goodsCurrency ?? null, costs),
+  );
+  const [initialRates] = useState(() => savedRates(costs));
+  const [rates, setRates] = useState(initialRates);
+  const [chosenCurrency, setChosenCurrency] = useState(shipment?.goodsCurrency ?? null);
   const [assigneesTouched, setAssigneesTouched] = useState(false);
   const [assignees, setAssignees] = useState<Picked[]>(() =>
     (shipment?.assignees ?? []).map((a) => ({ id: a.id, label: a.name })),
@@ -60,6 +82,28 @@ export function ShipmentForm({
 
   const originalCustomerId = shipment?.customer.id;
   const locked = !!shipment?.priceLocked;
+  const session = useSession();
+  const seesCosts = session.status === "authenticated" && canSeeMoney(session.session.role);
+  const editsGoods = !locked && (!shipment || only === "goods");
+
+  // Goods are sold in what the shipment is priced in; alone in it, in the company's currency.
+  const { data: usual } = useApiResource<{ currency: string; baseCurrency: string }>(
+    editsGoods
+      ? `/shipments/price-currency${customer.id ? `?customerId=${customer.id}` : ""}`
+      : null,
+    dict.errors,
+  );
+  const { data: quote } = useApiResource<Quote>(
+    editsGoods && shipment ? `/shipments/${shipment.id}/price` : null,
+    dict.errors,
+  );
+  const base = usual?.baseCurrency;
+  const priced = shipment
+    ? quote && (quote.lines.length || quote.adjustments.length ? quote.currency : base)
+    : rows.length
+      ? usual?.currency
+      : base;
+  const goodsCurrency = chosenCurrency ?? priced ?? undefined;
 
   useEffect(() => {
     authedApi<Paginated<Category>>("/categories?sort=name&limit=100")
@@ -91,7 +135,7 @@ export function ShipmentForm({
     setPhoneId(back && shipment?.delivery.phone ? KEEP : "");
   }
 
-  const weight = rows.reduce((sum, r) => sum + (Number(r.weightKg) || 0), 0);
+  const weight = [...rows, ...goods].reduce((sum, r) => sum + (Number(r.weightKg) || 0), 0);
   // The leg's load already counts this shipment if it rides that leg.
   const counted = shipment && leg?.id === shipment.leg.id && !shipment.archivedAt;
   const total = (leg?.loadKg ?? 0) - (counted ? shipment.weightKg : 0) + weight;
@@ -103,6 +147,12 @@ export function ShipmentForm({
     if (!customer.id || !leg) return setError(t.incomplete);
     if ((!shipment || only === "items") && !rows.every(isValidItem))
       return setError(t.invalidItems);
+    const context = goodsCurrency && base && { currency: goodsCurrency, base, rates, initialRates };
+    if (editsGoods && goods.length) {
+      if (!goods.every(isValidGoods)) return setError(dict.goods.incomplete);
+      if (!context) return setError(dict.errors.UNKNOWN);
+      if (seesCosts && lacksRate(goods, context)) return setError(dict.errors.RATE_REQUIRED);
+    }
 
     const body = {
       // A paid shipment refuses changes to these, so they are not sent at all.
@@ -115,6 +165,7 @@ export function ShipmentForm({
       ...(assigneesTouched && { assigneeIds: assignees.map((a) => a.id) }),
       // Notes are written when a shipment is created; editing leaves them alone.
       ...(!shipment && { notes: notes.trim() || null }),
+      ...(editsGoods && context && { goods: toGoodsBody(goods, context, seesCosts) }),
       ...(!locked &&
         (!shipment || only === "items") && {
           items: rows.map((r) => ({
@@ -211,6 +262,22 @@ export function ShipmentForm({
 
       {!locked && (!shipment || only === "items") && (
         <ItemsEditor dict={dict} rows={rows} categories={categories} onChange={setRows} />
+      )}
+
+      {editsGoods && (
+        <GoodsEditor
+          dict={dict}
+          lang={lang}
+          rows={goods}
+          onChange={setGoods}
+          currency={goodsCurrency}
+          onCurrency={setChosenCurrency}
+          base={base}
+          rates={rates}
+          initialRates={initialRates}
+          setRates={setRates}
+          seesCosts={seesCosts}
+        />
       )}
 
       {!shipment && (

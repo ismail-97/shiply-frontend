@@ -74,24 +74,6 @@ export function SimpleMasterPage<T extends Archivable>({
       ),
     },
     ...columns,
-    ...(canEdit
-      ? [
-          {
-            key: "actions",
-            header: t.actions,
-            className: "w-12 text-end",
-            cell: (r: T) => (
-              <RowActions
-                dict={dict}
-                path={path}
-                item={r}
-                onEdit={() => setEditing(r)}
-                onChanged={query.refetch}
-              />
-            ),
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -109,6 +91,20 @@ export function SimpleMasterPage<T extends Archivable>({
         columns={cols}
         query={query}
         rowTitle={(r) => r.name}
+        renderActions={(r, close) =>
+          canEdit && (
+            <RowActions
+              dict={dict}
+              path={path}
+              item={r}
+              onEdit={() => setEditing(r)}
+              onArchived={() => {
+                close();
+                query.refetch();
+              }}
+            />
+          )
+        }
         getRowId={(r) => r.id}
         dict={dict.table}
         emptyTitle={emptyLabel}

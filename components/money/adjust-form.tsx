@@ -31,7 +31,9 @@ export function AdjustForm({
   const t = dict.money;
   const factor = minorFactor(quote.currency);
   const [prices, setPrices] = useState(() => {
-    const byCategory = new Map(quote.lines.map((l) => [l.categoryId!, l]));
+    // Goods have a price of their own.
+    const items = quote.lines.filter((l) => l.kind === "item");
+    const byCategory = new Map(items.map((l) => [l.categoryId!, l]));
     return [...byCategory.values()].map((l) => ({
       categoryId: l.categoryId!,
       name: l.categoryName,

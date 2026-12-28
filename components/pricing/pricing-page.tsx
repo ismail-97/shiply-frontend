@@ -44,20 +44,6 @@ export function PricingPage({ lang, dict }: { lang: string; dict: PricingDict })
       header: t.current,
       cell: (l) => (l.current ? format(t.itemCount, { count: l.current.items.length }) : t.none),
     },
-    {
-      key: "actions",
-      header: dict.master.actions,
-      className: "w-12 text-end",
-      cell: (l) => (
-        <RowActions
-          dict={dict}
-          path="/price-lists"
-          item={l}
-          onEdit={() => setEditing(l)}
-          onChanged={query.refetch}
-        />
-      ),
-    },
   ];
 
   return (
@@ -76,6 +62,18 @@ export function PricingPage({ lang, dict }: { lang: string; dict: PricingDict })
         rowTitle={(l) => `${l.name} · ${l.currency}`}
         renderDetail={(l) => (
           <PriceListDetail key={l.id} dict={dict} lang={lang} list={l} onChanged={query.refetch} />
+        )}
+        renderActions={(l, close) => (
+          <RowActions
+            dict={dict}
+            path="/price-lists"
+            item={l}
+            onEdit={() => setEditing(l)}
+            onArchived={() => {
+              close();
+              query.refetch();
+            }}
+          />
         )}
         getRowId={(l) => l.id}
         dict={dict.table}

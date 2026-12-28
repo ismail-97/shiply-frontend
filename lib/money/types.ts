@@ -1,11 +1,13 @@
 export type PriceUnit = "kg" | "unit";
 
 export interface QuoteLine {
+  /** `goods` were bought to be resold: `categoryName` is the product. */
+  kind: "item" | "goods";
   categoryId: string | null;
   categoryName: string;
   description: string | null;
   quantity: number;
-  weightKg: number;
+  weightKg: number | null;
   unit: PriceUnit | null;
   unitAmount: number | null;
   amount: number | null;

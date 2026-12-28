@@ -1,17 +1,10 @@
 "use client";
 
 import { formatDay } from "@/lib/dates";
-import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Select } from "@/components/ui/select";
 import type { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { authedApi } from "@/lib/auth/session";
@@ -63,33 +56,6 @@ export function InvitationsTable({
       cell: (i) => formatDay(i.createdAt, lang),
     },
     { key: "expires", header: t.columns.expires, cell: (i) => formatDay(i.expiresAt, lang) },
-    {
-      key: "actions",
-      header: t.columns.actions,
-      className: "w-12 text-end",
-      cell: (i) =>
-        i.status === "accepted" || i.status === "revoked" ? null : (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={format(t.actions.menu, { name: i.email })}
-              >
-                <MoreHorizontal aria-hidden className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => void act(i, "resend")}>
-                {t.actions.resend}
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-danger" onSelect={() => void act(i, "revoke")}>
-                {t.actions.revoke}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
-    },
   ];
 
   return (
@@ -97,6 +63,27 @@ export function InvitationsTable({
       columns={columns}
       query={query}
       rowTitle={(i) => i.email}
+      renderActions={(i, close) =>
+        i.status !== "accepted" &&
+        i.status !== "revoked" && (
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => void act(i, "resend")}>
+              {t.actions.resend}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-danger"
+              onClick={() => {
+                close();
+                void act(i, "revoke");
+              }}
+            >
+              {t.actions.revoke}
+            </Button>
+          </div>
+        )
+      }
       getRowId={(i) => i.id}
       dict={dict.table}
       emptyTitle={t.emptyInvitations}

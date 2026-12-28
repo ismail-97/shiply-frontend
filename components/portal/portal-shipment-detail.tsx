@@ -59,7 +59,18 @@ export function PortalShipmentDetail({
             </p>
           </section>
 
-          <ItemsList dict={dict} lang={lang} items={shipment.items} totalKg={shipment.weightKg} />
+          <ItemsList
+            dict={dict}
+            lang={lang}
+            items={[
+              ...shipment.items,
+              ...shipment.goods.map(({ productName, ...g }) => ({
+                ...g,
+                categoryName: productName,
+                description: null,
+              })),
+            ]}
+          />
 
           {quote && <QuoteCard dict={dict} lang={lang} quote={quote} />}
 

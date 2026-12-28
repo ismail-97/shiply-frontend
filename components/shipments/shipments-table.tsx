@@ -4,7 +4,6 @@ import { ChatButton } from "@/components/chat/chat-button";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { ArchivedFilter } from "@/components/master/archived-filter";
-import { RowActions } from "@/components/master/row-actions";
 import { formatKg } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,6 @@ export function ShipmentsTable({
   search,
   filters,
   version,
-  onEdit,
 }: {
   dict: ShipmentsDict;
   lang: string;
@@ -31,7 +29,6 @@ export function ShipmentsTable({
   filters: ShipmentFiltersState;
   /** Bumped by the page after a save, to reload the list. */
   version: number;
-  onEdit: (shipment: Shipment) => void;
 }) {
   const t = dict.shipments;
   const query = usePaginatedQuery<Shipment>({
@@ -110,20 +107,6 @@ export function ShipmentsTable({
       header: t.payment,
       cell: (r) => <PaymentBadge status={r.paymentStatus} label={dict.payment[r.paymentStatus]} />,
     },
-    {
-      key: "actions",
-      header: dict.master.actions,
-      className: "w-12 text-end",
-      cell: (r) => (
-        <RowActions
-          dict={dict}
-          path="/shipments"
-          item={{ id: r.id, name: `#${r.number}`, archivedAt: r.archivedAt }}
-          onEdit={() => onEdit(r)}
-          onChanged={query.refetch}
-        />
-      ),
-    },
   ];
 
   return (
@@ -131,8 +114,15 @@ export function ShipmentsTable({
       columns={columns}
       query={query}
       rowTitle={(r) => shipmentTitle(r, lang)}
-      renderDetail={(r) => (
-        <ShipmentDetail key={r.id} dict={dict} lang={lang} id={r.id} onChanged={query.refetch} />
+      renderDetail={(r, close) => (
+        <ShipmentDetail
+          key={r.id}
+          dict={dict}
+          lang={lang}
+          id={r.id}
+          onChanged={query.refetch}
+          onArchived={close}
+        />
       )}
       getRowId={(r) => r.id}
       dict={dict.table}

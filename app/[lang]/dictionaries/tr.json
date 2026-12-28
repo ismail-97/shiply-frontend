@@ -142,7 +142,8 @@
     "categories": "Kategoriler",
     "airlines": "Havayolları",
     "baggageTypes": "Bagaj türleri",
-    "tickets": "Biletler"
+    "tickets": "Biletler",
+    "goods": "Ürünler"
   },
   "shell": {
     "addPicture": "Profil resmi ekle",
@@ -200,7 +201,6 @@
       "role": "Rol",
       "status": "Durum",
       "joined": "Katılma",
-      "actions": "İşlemler",
       "invitedBy": "Davet eden",
       "sent": "Gönderildi",
       "expires": "Bitiş"
@@ -218,7 +218,6 @@
       "allStatuses": "Tüm durumlar"
     },
     "actions": {
-      "menu": "{name} için işlemler",
       "changeRole": "Rolü değiştir…",
       "suspend": "Askıya al",
       "reactivate": "Yeniden etkinleştir",
@@ -278,13 +277,11 @@
     "archive": "Arşivle",
     "unarchive": "Geri yükle",
     "status": "Durum",
-    "actions": "İşlemler",
     "active": "Aktif",
     "archived": "Arşivlendi",
     "showActive": "Aktif",
     "showArchived": "Arşivlenen",
     "showAll": "Tümü",
-    "rowMenu": "{name} için işlemler",
     "saved": "Kaydedildi",
     "archivedToast": "{name} arşivlendi",
     "restoredToast": "{name} geri yüklendi",
@@ -450,7 +447,10 @@
     "MESSAGE_NOT_FOUND": "Bu mesaj artık yok.",
     "IMPORT_NOT_ALLOWED": "Bir dosyanın göndereni yalnızca sahipler ve yöneticiler tarafından belirlenebilir.",
     "IMPORT_UNKNOWN_SENDER": "Seçilen gönderenlerden biri artık ekipte değil.",
-    "CHAT_FILE_NOT_FOUND": "Bu dosya artık mevcut değil."
+    "CHAT_FILE_NOT_FOUND": "Bu dosya artık mevcut değil.",
+    "PRODUCT_NOT_FOUND": "Bu ürün bulunamadı veya arşivlenmiş.",
+    "GOODS_NOT_FOUND": "Bu ürün satırı artık yok. Sayfayı yenileyip tekrar deneyin.",
+    "GOODS_CURRENCY_MISMATCH": "Bir gönderinin tek para birimi olur. Bu gönderide başka bir para biriminde fiyatlar var."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -652,7 +652,7 @@
     "voided": "{name} iptal etti: {reason}",
     "recorded": "Ödeme kaydedildi",
     "incomplete": "Tutarı, tarihi ve tüm kurları girin.",
-    "locked": "Bu gönderide ödeme olduğu için kalemler ve müşteri kilitli.",
+    "locked": "Bu gönderide ödeme olduğu için kalemler, ürünler ve müşteri kilitli.",
     "paymentsTitle": "Ödemeler",
     "paymentsSubtitle": "Müşterilerden alınan paralar.",
     "shipment": "Gönderi",
@@ -806,8 +806,10 @@
     "missing": {
       "NO_COST": "Bilet ücreti eksik.",
       "NO_SHARE": "Bilet payınız eksik.",
-      "NO_RATE": "Döviz kuru eksik."
-    }
+      "NO_RATE": "Döviz kuru eksik.",
+      "NO_GOODS_COST": "Bazı ürünlerin maliyeti eksik."
+    },
+    "goodsCosts": "Ürün maliyeti"
   },
   "importer": {
     "button": "WhatsApp'tan içe aktar",
@@ -957,5 +959,31 @@
     "sendersQuestion": "Sohbetteki her gönderen kim?",
     "sender": "Sohbetteki \"{name}\"",
     "notUser": "Kullanıcı değil: adı kalsın"
+  },
+  "goods": {
+    "title": "Ürünler",
+    "subtitle": "Gönderilerde satmak için satın aldığınız ürünler.",
+    "new": "Yeni ürün",
+    "editTitle": "Ürünü düzenle",
+    "empty": "Henüz ürün yok.",
+    "usualHint": "Bir adedin olağan değerleri. Yeni gönderileri doldurur, eskileri asla değiştirmez.",
+    "product": "Ürün",
+    "choose": "Ürün seçin",
+    "cost": "Adet maliyeti",
+    "price": "Adet satış fiyatı",
+    "pieceWeight": "Adet ağırlığı (kg)",
+    "lineWeight": "Toplam ağırlık (kg)",
+    "add": "Ürün ekle",
+    "none": "Satılacak ürün yok.",
+    "currency": "Satış para birimi",
+    "currencyHint": "Gönderinin tamamı bu para biriminde fiyatlanır.",
+    "totalCost": "Toplam maliyet",
+    "sales": "Satış",
+    "profit": "Kâr",
+    "noCost": "Maliyet eksik",
+    "setCost": "Maliyeti değiştir",
+    "costByAdmin": "Ürünlerin maliyetini sahip veya yönetici ekler.",
+    "invalid": "Sıfır veya daha büyük bir tutar girin.",
+    "incomplete": "Her ürün satırında ürün, adet ve satış fiyatı olmalı."
   }
 }

@@ -33,8 +33,10 @@ interface Props<T> {
   hideSearch?: boolean;
   /** Heading of the drawer that opens when a row is clicked. */
   rowTitle: (row: T) => string;
+  /** Buttons above the drawer's content. `close` closes the drawer. */
+  renderActions?: (row: T, close: () => void) => ReactNode;
   /** Drawer content. Without it the drawer lists the row's columns. */
-  renderDetail?: (row: T) => ReactNode;
+  renderDetail?: (row: T, close: () => void) => ReactNode;
 }
 
 /** Table over a `usePaginatedQuery`: server-side search, sort and paging with loading, empty and error states. */
@@ -48,6 +50,7 @@ export function DataTable<T>({
   emptyAction,
   hideSearch,
   rowTitle,
+  renderActions,
   renderDetail,
 }: Props<T>) {
   const { items, meta, loading, error, sort } = query;
@@ -55,6 +58,8 @@ export function DataTable<T>({
   const [picked, setPicked] = useState<T | null>(null);
   // Prefer the reloaded row, so the drawer follows edits made while it is open.
   const open = picked && (items.find((r) => getRowId(r) === getRowId(picked)) ?? picked);
+
+  const close = () => setPicked(null);
 
   /** Clicks on controls, and on menus rendered outside the row, are theirs, not the row's. */
   function openRow(row: T, e: SyntheticEvent<HTMLElement>) {
@@ -198,18 +203,18 @@ export function DataTable<T>({
 
       <Drawer
         open={open !== null}
-        onClose={() => setPicked(null)}
+        onClose={close}
         title={open ? rowTitle(open) : ""}
         closeLabel={dict.close}
       >
-        {open &&
-          (renderDetail?.(open) ?? (
-            <DetailList
-              items={columns
-                .filter((c) => c.key !== "actions")
-                .map((c) => ({ label: c.header, value: c.cell(open) }))}
-            />
-          ))}
+        {open && (
+          <div className="flex flex-col gap-5">
+            {renderActions?.(open, close)}
+            {renderDetail?.(open, close) ?? (
+              <DetailList items={columns.map((c) => ({ label: c.header, value: c.cell(open) }))} />
+            )}
+          </div>
+        )}
       </Drawer>
     </section>
   );

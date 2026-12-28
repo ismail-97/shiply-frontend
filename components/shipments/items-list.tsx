@@ -6,17 +6,16 @@ export function ItemsList({
   dict,
   lang,
   items,
-  totalKg,
   action,
 }: {
   dict: ShipmentsDict;
   lang: string;
-  items: Omit<ShipmentItem, "id" | "categoryId">[];
-  totalKg: number;
+  items: (Omit<ShipmentItem, "id" | "categoryId" | "weightKg"> & { weightKg: number | null })[];
   /** Sits beside the heading. */
   action?: ReactNode;
 }) {
   const t = dict.shipments;
+  const totalKg = items.reduce((sum, i) => sum + (i.weightKg ?? 0), 0);
   return (
     <section className="rounded-xl border border-line bg-background p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -36,7 +35,8 @@ export function ItemsList({
                 {i.description && <span className="text-muted"> · {i.description}</span>}
               </span>
               <span className="shrink-0">
-                × {i.quantity} · {formatKg(i.weightKg, lang)}
+                × {i.quantity}
+                {i.weightKg !== null && ` · ${formatKg(i.weightKg, lang)}`}
               </span>
             </li>
           ))}

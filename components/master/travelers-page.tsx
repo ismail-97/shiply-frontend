@@ -62,24 +62,6 @@ export function TravelersPage({ dict, lang }: { dict: Dict; lang: string }) {
       cell: (r) => <span dir="ltr">{r.phones[0]?.number ?? "—"}</span>,
     },
     { key: "idNote", header: t.idNote, cell: (r) => r.idNote ?? "—" },
-    ...(canEdit
-      ? [
-          {
-            key: "actions",
-            header: dict.master.actions,
-            className: "w-12 text-end",
-            cell: (r: Traveler) => (
-              <RowActions
-                dict={dict}
-                path="/travelers"
-                item={r}
-                onEdit={() => setEditing(r)}
-                onChanged={query.refetch}
-              />
-            ),
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -119,6 +101,20 @@ export function TravelersPage({ dict, lang }: { dict: Dict; lang: string }) {
             )}
           </div>
         )}
+        renderActions={(r, close) =>
+          canEdit && (
+            <RowActions
+              dict={dict}
+              path="/travelers"
+              item={r}
+              onEdit={() => setEditing(r)}
+              onArchived={() => {
+                close();
+                query.refetch();
+              }}
+            />
+          )
+        }
         getRowId={(r) => r.id}
         dict={dict.table}
         emptyTitle={t.empty}
