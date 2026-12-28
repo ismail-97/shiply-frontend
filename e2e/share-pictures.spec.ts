@@ -44,9 +44,9 @@ test("pictures of a shipment, and of a whole ticket leg, go to the share menu", 
     expect(res.ok(), `${path}: ${res.status()}`).toBeTruthy();
     return res.json();
   };
-  const upload = async (targetId: string, fileName: string) => {
+  const upload = async (targetId: string, fileName: string, targetType = "shipment") => {
     const { id, uploadUrl } = await json("/attachments", {
-      ...{ targetType: "shipment", targetId, fileName },
+      ...{ targetType, targetId, fileName },
       ...{ contentType: "image/png", size: PIXEL.length },
     });
     // Not through `api`: storage refuses the sign-in header it adds.
@@ -131,6 +131,23 @@ test("pictures of a shipment, and of a whole ticket leg, go to the share menu", 
   expect(await shares(page)).toEqual([["sami-1.png"]]);
   await picker.getByRole("checkbox", { name: "Select all" }).check();
   await expect(picker.getByText("13 selected")).toBeVisible();
+
+  // The ticket's own files share their pictures too, all picked.
+  const ticket = (await json("/tickets")).items[0];
+  await upload(ticket.id, "ticket-1.png", "ticket");
+  await page.goto("/en/tickets");
+  await page.getByText("ahmed hassan", { exact: true }).first().click();
+  const files = drawer.locator("section").filter({
+    has: page.getByRole("heading", { name: "Files", exact: true }),
+  });
+  await files.getByRole("button", { name: "Share pictures" }).click();
+  await expect(picker.getByText("1 selected")).toBeVisible();
+  await send.click();
+  await expect(picker.getByText("0 selected")).toBeVisible();
+  expect(await shares(page)).toEqual([["ticket-1.png"]]);
+  await picker.getByRole("button", { name: "Close" }).click();
+  await files.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("ticket.png"), animations: "disabled" });
 });
 
 test("a browser that cannot share pictures shows no button", async ({ page }) => {

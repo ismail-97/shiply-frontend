@@ -146,7 +146,7 @@ export function Attachments({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t.title}</h2>
         <div className="flex flex-wrap gap-2">
-          {targetType === "shipment" && images.length > 0 && (
+          {(targetType === "shipment" || targetType === "ticket") && images.length > 0 && (
             <SharePictures
               dict={dict}
               load={async () => ({ groups: [{ id: targetId, pictures: images }], total: 1 })}
