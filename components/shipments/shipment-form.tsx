@@ -220,7 +220,7 @@ export function ShipmentForm({
           />
           <RemoteSelect<LegOption>
             label={t.flight}
-            path="/shipments/leg-options?when=upcoming"
+            path="/shipments/leg-options?when=all&sort=departs&order=desc"
             value={leg?.id ?? ""}
             selectedLabel={leg ? nameOf(leg) : undefined}
             searchLabel={dict.table.search}
