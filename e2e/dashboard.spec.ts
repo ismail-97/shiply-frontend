@@ -66,9 +66,9 @@ test("the dashboard shows flights to prepare for, stages, payments and recent fl
   await expect(stages.getByRole("link", { name: /Drafted/ })).toContainText("1");
   await expect(stages.getByRole("link", { name: /Delivered/ })).toHaveCount(0);
 
-  // Payments to collect: it has no payment yet.
+  // Payments to collect: it has no payment yet, but a draft is not waited for.
   const payments = page.getByRole("region", { name: "Payments to collect" });
-  await expect(payments.getByRole("link", { name: /Unpaid/ })).toContainText("1");
+  await expect(payments.getByRole("link", { name: /Unpaid/ })).toContainText("0");
   await expect(payments.getByRole("link", { name: /Partially paid/ })).toContainText("0");
 
   // The last flights are listed, newest first, and open the flight.
