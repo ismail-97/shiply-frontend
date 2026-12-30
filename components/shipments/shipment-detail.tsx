@@ -223,16 +223,6 @@ export function ShipmentDetail({
             )
           )}
 
-          <Attachments dict={dict} lang={lang} targetType="shipment" targetId={shipment.id} />
-
-          <PriceSection
-            dict={dict}
-            lang={lang}
-            shipmentId={shipment.id}
-            version={version}
-            onChanged={reload}
-          />
-
           {seesCosts && (
             <CostsSection
               dict={dict}
@@ -244,6 +234,16 @@ export function ShipmentDetail({
               onChanged={reload}
             />
           )}
+
+          <Attachments dict={dict} lang={lang} targetType="shipment" targetId={shipment.id} />
+
+          <PriceSection
+            dict={dict}
+            lang={lang}
+            shipmentId={shipment.id}
+            version={version}
+            onChanged={reload}
+          />
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <div className="mb-1 flex items-center justify-between gap-2">
