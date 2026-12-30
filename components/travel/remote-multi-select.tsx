@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { authedApi } from "@/lib/auth/session";
 import type { Paginated } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,7 @@ export function RemoteMultiSelect<T extends { id: string }>({
   removeLabel,
   toLabel,
   onChange,
+  action,
 }: {
   label: string;
   path: string;
@@ -34,6 +35,8 @@ export function RemoteMultiSelect<T extends { id: string }>({
   removeLabel: (name: string) => string;
   toLabel: (item: T) => string;
   onChange: (value: Picked[]) => void;
+  /** Sits beside the field, such as a button that creates a missing one. */
+  action?: ReactNode;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -80,15 +83,18 @@ export function RemoteMultiSelect<T extends { id: string }>({
           if (!o) setQ("");
         }}
       >
-        <Popover.Trigger
-          id={id}
-          type="button"
-          role="combobox"
-          className="flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-line bg-background px-3 text-start text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25"
-        >
-          <span className="truncate text-muted">{placeholder}</span>
-          <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
-        </Popover.Trigger>
+        <div className="flex gap-2">
+          <Popover.Trigger
+            id={id}
+            type="button"
+            role="combobox"
+            className="flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-background px-3 text-start text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25"
+          >
+            <span className="truncate text-muted">{placeholder}</span>
+            <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
+          </Popover.Trigger>
+          {action}
+        </div>
         <Popover.Portal>
           <Popover.Content
             align="start"

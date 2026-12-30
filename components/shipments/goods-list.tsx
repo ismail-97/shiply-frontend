@@ -36,6 +36,7 @@ export function GoodsList({
   const { goods } = shipment;
   const currency = shipment.goodsCurrency!;
   const [editing, setEditing] = useState<ShipmentGoods | null>(null);
+  const totalKg = goods.reduce((sum, g) => sum + (g.weightKg ?? 0), 0);
   const costOf = (g: ShipmentGoods) => costs?.lines.find((l) => l.id === g.id)?.cost ?? null;
 
   return (
@@ -44,7 +45,10 @@ export function GoodsList({
       className="rounded-xl border border-line bg-background p-4 text-sm"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="font-semibold">{t.title}</h2>
+        <h2 className="font-semibold">
+          {t.title}
+          {goods.length > 0 && ` · ${formatKg(totalKg, lang)}`}
+        </h2>
         {action}
       </div>
       {goods.length === 0 ? (

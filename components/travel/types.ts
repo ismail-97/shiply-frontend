@@ -2,7 +2,7 @@ import type { Dictionary } from "@/app/[lang]/dictionaries";
 import type { MasterDict } from "@/components/master/types";
 
 export type TravelDict = MasterDict &
-  Pick<Dictionary, "flights" | "tickets" | "files" | "money" | "chat">;
+  Pick<Dictionary, "flights" | "tickets" | "travelers" | "files" | "money" | "chat">;
 
 export interface Flight {
   id: string;

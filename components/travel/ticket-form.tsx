@@ -4,8 +4,11 @@ import { RemoveButton } from "@/components/ui/remove-button";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { RateField, toRate, type RateValue } from "@/components/money/rate-field";
+import { TravelerForm } from "@/components/master/traveler-form";
+import { canEditMasterData } from "@/components/master/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { CreateButton } from "@/components/ui/create-button";
 import { DialogClose } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
@@ -34,10 +37,11 @@ export function TicketForm({
   dict: TravelDict;
   lang: string;
   ticket: Ticket | null;
-  onDone: () => void;
+  onDone: (saved: Ticket) => void;
 }) {
   const t = dict.tickets;
   const session = useSession();
+  const canCreate = session.status === "authenticated" && canEditMasterData(session.session.role);
   const money = session.status === "authenticated" && canSeeMoney(session.session.role);
 
   const [traveler, setTraveler] = useState({
@@ -131,10 +135,11 @@ export function TicketForm({
 
     setSubmitting(true);
     try {
-      if (ticket) await authedApi(`/tickets/${ticket.id}`, { method: "PATCH", body });
-      else await authedApi("/tickets", { body });
+      const saved = ticket
+        ? await authedApi<Ticket>(`/tickets/${ticket.id}`, { method: "PATCH", body })
+        : await authedApi<Ticket>("/tickets", { body });
       toast.success(dict.master.saved);
-      onDone();
+      onDone(saved);
     } catch (err) {
       setError(errorMessage(err, dict.errors));
     } finally {
@@ -156,6 +161,22 @@ export function TicketForm({
           placeholder={t.chooseTraveler}
           toLabel={(x) => x.name}
           onChange={(id, name) => setTraveler({ id, name })}
+          action={
+            canCreate && (
+              <CreateButton label={dict.travelers.new}>
+                {(close) => (
+                  <TravelerForm
+                    dict={dict}
+                    traveler={null}
+                    onDone={({ id, name }) => {
+                      setTraveler({ id, name });
+                      close();
+                    }}
+                  />
+                )}
+              </CreateButton>
+            )
+          }
         />
         <Field
           label={t.bookingRef}

@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Search } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { authedApi } from "@/lib/auth/session";
 import type { Paginated } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,8 @@ interface Props<T extends { id: string }> {
   /** `item` is missing when the value is cleared. */
   onChange: (id: string, label: string, item?: T) => void;
   disabled?: boolean;
+  /** Sits beside the field, such as a button that creates a missing one. */
+  action?: ReactNode;
 }
 
 /** A dropdown over a paginated endpoint: type to narrow, the server returns the first 20 matches. */
@@ -35,6 +37,7 @@ export function RemoteSelect<T extends { id: string }>({
   toLabel,
   onChange,
   disabled,
+  action,
 }: Props<T>) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -99,18 +102,21 @@ export function RemoteSelect<T extends { id: string }>({
           if (!o) setQ("");
         }}
       >
-        <Popover.Trigger
-          id={id}
-          type="button"
-          role="combobox"
-          disabled={disabled}
-          className="flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-line bg-background px-3 text-start text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <span className={cn("truncate", !value && "text-muted")}>
-            {value ? (selectedLabel ?? value) : placeholder}
-          </span>
-          <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
-        </Popover.Trigger>
+        <div className="flex gap-2">
+          <Popover.Trigger
+            id={id}
+            type="button"
+            role="combobox"
+            disabled={disabled}
+            className="flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-background px-3 text-start text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span className={cn("truncate", !value && "text-muted")}>
+              {value ? (selectedLabel ?? value) : placeholder}
+            </span>
+            <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
+          </Popover.Trigger>
+          {action}
+        </div>
         <Popover.Portal>
           <Popover.Content
             align="start"

@@ -1,23 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { ArchivedFilter } from "@/components/master/archived-filter";
 import { RowActions } from "@/components/master/row-actions";
 import { canEditMasterData, type MasterDict } from "@/components/master/types";
-import { formatKg, formatMoney, minorFactor } from "@/components/travel/format";
+import { formatKg, formatMoney } from "@/components/travel/format";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
-import { Field } from "@/components/ui/field";
-import { useApiResource } from "@/hooks/use-api-resource";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
-import { authedApi, useSession } from "@/lib/auth/session";
-import { errorMessage } from "@/lib/errors";
-import { AmountField } from "./amount-field";
+import { useSession } from "@/lib/auth/session";
+import { ProductForm } from "./product-form";
 import type { Amount, Product } from "./types";
 
 type Dict = MasterDict & Pick<Dictionary, "goods" | "money">;
@@ -118,97 +114,5 @@ export function GoodsPage({ dict, lang }: { dict: Dict; lang: string }) {
         )}
       </Dialog>
     </div>
-  );
-}
-
-const typed = (a: Amount | null | undefined) =>
-  a ? String(a.amount / minorFactor(a.currency)) : "";
-
-function ProductForm({
-  dict,
-  product,
-  onDone,
-}: {
-  dict: Dict;
-  product: Product | null;
-  onDone: () => void;
-}) {
-  const t = dict.goods;
-  const { data: settings } = useApiResource<{ baseCurrency: string }>("/settings", dict.errors);
-  const base = settings?.baseCurrency ?? "EGP";
-  const [name, setName] = useState(product?.name ?? "");
-  const [cost, setCost] = useState(typed(product?.cost));
-  const [costCurrency, setCostCurrency] = useState(product?.cost?.currency ?? null);
-  const [price, setPrice] = useState(typed(product?.price));
-  const [priceCurrency, setPriceCurrency] = useState(product?.price?.currency ?? null);
-  const [weightKg, setWeightKg] = useState(product?.weightKg ? String(product.weightKg) : "");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const amount = (text: string, currency: string): Amount | null =>
-    text === "" ? null : { amount: Math.round(Number(text) * minorFactor(currency)), currency };
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return setError(dict.validation.required);
-    if (Number(cost) < 0 || Number(price) < 0 || Number(weightKg) < 0) return setError(t.invalid);
-    setError(null);
-    setSubmitting(true);
-    const body = {
-      name: name.trim(),
-      cost: amount(cost, costCurrency ?? base),
-      price: amount(price, priceCurrency ?? base),
-      weightKg: Math.round(Number(weightKg) * 1000) / 1000 || null,
-    };
-    try {
-      if (product) await authedApi(`/products/${product.id}`, { method: "PATCH", body });
-      else await authedApi("/products", { body });
-      toast.success(dict.master.saved);
-      onDone();
-    } catch (err) {
-      setError(errorMessage(err, dict.errors));
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {error && <Alert>{error}</Alert>}
-      <Field label={t.product} value={name} onChange={(e) => setName(e.target.value)} />
-      <AmountField
-        dict={dict}
-        label={t.cost}
-        amount={cost}
-        currency={costCurrency ?? base}
-        onAmount={setCost}
-        onCurrency={setCostCurrency}
-      />
-      <AmountField
-        dict={dict}
-        label={t.price}
-        amount={price}
-        currency={priceCurrency ?? base}
-        onAmount={setPrice}
-        onCurrency={setPriceCurrency}
-      />
-      <Field
-        label={t.pieceWeight}
-        type="number"
-        min="0"
-        step="any"
-        value={weightKg}
-        onChange={(e) => setWeightKg(e.target.value)}
-      />
-      <div className="flex justify-end gap-2">
-        <DialogClose asChild>
-          <Button type="button" variant="outline">
-            {dict.master.cancel}
-          </Button>
-        </DialogClose>
-        <Button type="submit" loading={submitting}>
-          {product ? dict.master.save : dict.master.create}
-        </Button>
-      </div>
-    </form>
   );
 }

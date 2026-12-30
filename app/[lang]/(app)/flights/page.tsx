@@ -19,6 +19,10 @@ export default async function Page({ params }: PageProps<"/[lang]/flights">) {
     payment: dict.payment,
     money: dict.money,
     goods: dict.goods,
+    tickets: dict.tickets,
+    travelers: dict.travelers,
+    customers: dict.customers,
+    categories: dict.categories,
   };
   const staff = (
     <FlightsPage
@@ -32,6 +36,7 @@ export default async function Page({ params }: PageProps<"/[lang]/flights">) {
         master: dict.master,
         flights: dict.flights,
         tickets: dict.tickets,
+        travelers: dict.travelers,
         chat: dict.chat,
         money: dict.money,
       }}

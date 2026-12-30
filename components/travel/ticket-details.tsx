@@ -1,10 +1,13 @@
+"use client";
+
+import { useState } from "react";
 import { TicketCosts } from "@/components/money/ticket-costs";
 import { Attachments } from "@/components/files/attachments";
 import { SharePictures } from "@/components/files/share-pictures";
 import { loadShipmentPictures } from "@/components/files/shipment-pictures";
 import { DetailList } from "@/components/ui/detail-list";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
-import type { Ticket, TravelDict } from "./types";
+import type { Leg, Ticket, TravelDict } from "./types";
 
 /** Money fields are absent for roles that may not see them, so their rows are left out. */
 export function TicketDetails({
@@ -17,8 +20,13 @@ export function TicketDetails({
   ticket: Ticket;
 }) {
   const t = dict.tickets;
+  const [moves, setMoves] = useState(0);
   const money = (amount: number | null | undefined) =>
     amount != null && ticket.costCurrency ? formatMoney(amount, ticket.costCurrency, lang) : null;
+
+  const { legs } = ticket;
+  const legName = ({ flight: f }: Leg) =>
+    `${f.flightNumber} · ${f.originCity} → ${f.destinationCity}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -35,7 +43,7 @@ export function TicketDetails({
           { label: dict.master.notes, value: ticket.notes },
         ]}
       />
-      {ticket.legs.map((leg) => (
+      {legs.map((leg) => (
         <section key={leg.id} className="rounded-xl border border-line p-3 text-sm">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-semibold">
@@ -58,13 +66,26 @@ export function TicketDetails({
               </li>
             ))}
           </ul>
+          <Attachments
+            dict={dict}
+            lang={lang}
+            targetType="ticket"
+            targetId={ticket.id}
+            leg={{
+              id: leg.id,
+              others: legs
+                .filter((l) => l.id !== leg.id)
+                .map((l) => ({ id: l.id, name: legName(l) })),
+              version: moves,
+              onMoved: () => setMoves((n) => n + 1),
+            }}
+          />
         </section>
       ))}
       {/* Money fields are only sent to roles that may see them. */}
       {ticket.costAmount !== undefined && (
         <TicketCosts key={ticket.id} dict={dict} lang={lang} ticketId={ticket.id} />
       )}
-      <Attachments dict={dict} lang={lang} targetType="ticket" targetId={ticket.id} />
     </div>
   );
 }

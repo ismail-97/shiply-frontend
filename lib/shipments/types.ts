@@ -4,7 +4,18 @@ import type { MasterDict } from "@/components/master/types";
 export type ShipmentsDict = MasterDict &
   Pick<
     Dictionary,
-    "shipments" | "status" | "payment" | "flights" | "money" | "files" | "chat" | "goods"
+    | "shipments"
+    | "status"
+    | "payment"
+    | "flights"
+    | "money"
+    | "files"
+    | "chat"
+    | "goods"
+    | "tickets"
+    | "travelers"
+    | "customers"
+    | "categories"
   >;
 
 export type BackendStatus =
@@ -84,6 +95,8 @@ export interface Shipment {
   goods: ShipmentGoods[];
   /** Set while there are goods. */
   goodsCurrency: string | null;
+  /** Items and goods together, discounts and fees included; `total` is null while a price is missing. */
+  price: { currency: string; total: number | null };
   weightKg: number;
   createdAt: string;
   archivedAt: string | null;

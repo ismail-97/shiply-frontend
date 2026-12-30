@@ -12,6 +12,7 @@ import { format } from "@/lib/i18n/format";
 import { legLabel } from "@/lib/shipments/format";
 import type { LegOption, ShipmentsDict } from "@/lib/shipments/types";
 import { AssigneesField } from "./assignees-field";
+import { NewCustomer, NewTicket } from "./create-buttons";
 import type { CustomerContacts } from "./delivery-fields";
 
 /** One shipment for each chosen customer on one ticket leg. Items are added to each afterwards. */
@@ -100,6 +101,7 @@ export function BulkShipmentsForm({
           if (!id) setLeg(null);
           else if (item) setLeg(item);
         }}
+        action={<NewTicket dict={dict} lang={lang} onCreated={setLeg} />}
       />
       <RemoteMultiSelect<{ id: string; name: string }>
         label={t.customers}
@@ -111,6 +113,13 @@ export function BulkShipmentsForm({
         removeLabel={(name) => format(t.dropCustomer, { name })}
         toLabel={(x) => x.name}
         onChange={setCustomers}
+        action={
+          <NewCustomer
+            dict={dict}
+            lang={lang}
+            onCreated={(c) => setCustomers((all) => [...all, { id: c.id, label: c.name }])}
+          />
+        }
       />
       <AssigneesField dict={dict} value={assignees} onChange={setAssignees} />
       <div className="flex justify-end gap-2">

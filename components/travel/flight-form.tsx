@@ -51,7 +51,7 @@ export function FlightForm({
   dict: TravelDict;
   lang: string;
   flight: Flight | null;
-  onDone: () => void;
+  onDone: (saved: Flight) => void;
 }) {
   const t = dict.flights;
   const form = useZodForm(schema, {
@@ -115,10 +115,11 @@ export function FlightForm({
       destinationAirport: data.destinationAirport || null,
       notes: data.notes || null,
     };
-    if (flight) await authedApi(`/flights/${flight.id}`, { method: "PATCH", body });
-    else await authedApi("/flights", { body });
+    const saved = flight
+      ? await authedApi<Flight>(`/flights/${flight.id}`, { method: "PATCH", body })
+      : await authedApi<Flight>("/flights", { body });
     toast.success(dict.master.saved);
-    onDone();
+    onDone(saved);
   }, dict.errors);
 
   const field = (name: keyof typeof form.values, label: string, type = "text") => (

@@ -125,6 +125,10 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
 
   // The pencils edit one section where it stands.
   await drawer.getByRole("button", { name: "Edit: Items" }).click();
+  // Saved items are one line each until their own pencil opens them.
+  await expect(drawer.getByText("× 10 · 12.5 kg")).toBeVisible();
+  await expect(drawer.getByLabel("Quantity")).toHaveCount(0);
+  await drawer.getByRole("button", { name: "Edit: Clothes · Shirts" }).click();
   await expect(drawer.getByLabel("Quantity")).toHaveValue("10");
   await expect(drawer.getByLabel("Delivery address")).toHaveCount(0);
   // Removing asks first.

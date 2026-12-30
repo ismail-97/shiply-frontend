@@ -29,7 +29,7 @@ export function GoodsPreviewStep({
   lang,
   initial,
   info,
-  categories,
+  categories: loaded,
   members,
   onBack,
   onBusy,
@@ -48,6 +48,8 @@ export function GoodsPreviewStep({
   const t = dict.importer;
   const g = t.goods;
   const [draft, setDraft] = useState(initial);
+  const [added, setAdded] = useState<Category[]>([]);
+  const categories = [...loaded, ...added];
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<GoodsStep | null>(null);
   // Going back after a failure would forget what already exists, so it is blocked then.
@@ -155,9 +157,11 @@ export function GoodsPreviewStep({
             {categories.length === 0 && <Alert>{g.noCategories}</Alert>}
             <ItemsEditor
               dict={dict}
+              lang={lang}
               rows={draft.items}
               categories={categories}
               onChange={(items) => update({ items })}
+              onCategory={(created) => setAdded((all) => [...all, created])}
             />
           </div>
 

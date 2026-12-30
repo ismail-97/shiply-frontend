@@ -7,8 +7,13 @@ export async function uploadFile(
   targetId: string,
   file: File,
   failed: string,
-  /** Who sent the file in the chat it was imported from, and when. */
-  from?: { sentBy: string; sentAt: string },
+  more?: {
+    /** The flight of the ticket it belongs to; the first one when left out. */
+    ticketLegId?: string;
+    /** Who sent the file in the chat it was imported from, and when. */
+    sentBy?: string;
+    sentAt?: string;
+  },
 ): Promise<void> {
   const { id, uploadUrl } = await authedApi<{ id: string; uploadUrl: string }>("/attachments", {
     body: {
@@ -17,7 +22,7 @@ export async function uploadFile(
       fileName: file.name.slice(-200),
       contentType: file.type,
       size: file.size,
-      ...from,
+      ...more,
     },
   });
   const sent = await fetch(uploadUrl, {

@@ -34,7 +34,7 @@ test("a WhatsApp export becomes a priced shipment", async ({ page }, info) => {
   await page.getByRole("button", { name: "Preview" }).click();
 
   await expect(page.getByLabel("Weight (kg)")).toHaveValue("6.25");
-  await page.getByLabel("Category").selectOption({ label: "Clothes" });
+  await page.getByRole("combobox", { name: "Category" }).selectOption({ label: "Clothes" });
   await expect(page.getByText(/The chat states .*4,435.*4,437\.50/)).toBeVisible();
   await page.getByRole("button", { name: "Add the difference" }).click();
   await expect(page.getByText(/Total:.*4,435/)).toBeVisible();

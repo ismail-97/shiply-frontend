@@ -612,7 +612,9 @@
     "calendar": "التقويم",
     "datesBackwards": "هذا التاريخ قبل تاريخ البداية.",
     "departsFromChip": "المغادرة من {date}",
-    "departsToChip": "المغادرة حتى {date}"
+    "departsToChip": "المغادرة حتى {date}",
+    "newTraveler": "مسافر أو تذكرة جديدة",
+    "doneRow": "تم"
   },
   "money": {
     "price": "السعر",
@@ -739,7 +741,10 @@
     "previous": "الصورة السابقة",
     "next": "الصورة التالية",
     "close": "إغلاق",
-    "download": "تنزيل"
+    "download": "تنزيل",
+    "move": "نقل إلى رحلة أخرى",
+    "moveTo": "نقل إلى",
+    "moveAction": "نقل"
   },
   "chat": {
     "title": "محادثة الفريق",

@@ -137,9 +137,11 @@ test("pictures of a shipment, and of a whole ticket leg, go to the share menu", 
   await upload(ticket.id, "ticket-1.png", "ticket");
   await page.goto("/en/tickets");
   await page.getByText("ahmed hassan", { exact: true }).first().click();
-  const files = drawer.locator("section").filter({
-    has: page.getByRole("heading", { name: "Files", exact: true }),
-  });
+  // The innermost one: the flight's box has the files' own section in it.
+  const files = drawer
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Files", exact: true }) })
+    .last();
   await files.getByRole("button", { name: "Share pictures" }).click();
   await expect(picker.getByText("1 selected")).toBeVisible();
   await send.click();

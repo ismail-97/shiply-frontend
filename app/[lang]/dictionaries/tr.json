@@ -612,7 +612,9 @@
     "calendar": "Takvim",
     "datesBackwards": "Bu tarih başlangıç tarihinden önce.",
     "departsFromChip": "Kalkış: {date} ve sonrası",
-    "departsToChip": "Kalkış: {date} ve öncesi"
+    "departsToChip": "Kalkış: {date} ve öncesi",
+    "newTraveler": "Yeni yolcu veya bilet",
+    "doneRow": "Tamam"
   },
   "money": {
     "price": "Fiyat",
@@ -739,7 +741,10 @@
     "previous": "Önceki görsel",
     "next": "Sonraki görsel",
     "close": "Kapat",
-    "download": "İndir"
+    "download": "İndir",
+    "move": "Başka uçuşa taşı",
+    "moveTo": "Taşınacak uçuş",
+    "moveAction": "Taşı"
   },
   "chat": {
     "title": "Ekip sohbeti",

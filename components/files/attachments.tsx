@@ -15,7 +15,9 @@ import { errorMessage } from "@/lib/errors";
 import type { PictureEdit } from "@/lib/files/edit-picture";
 import { format } from "@/lib/i18n/format";
 import type { Paginated } from "@/lib/pagination";
+import { cn } from "@/lib/utils";
 import { ImageGallery } from "./image-gallery";
+import { MoveFiles, type LegRef } from "./move-files";
 import { PiecesField } from "./pieces";
 import { senderLine } from "./sender";
 import { SharePictures } from "./share-pictures";
@@ -37,11 +39,20 @@ export function Attachments({
   lang,
   targetType,
   targetId,
+  leg,
 }: {
   dict: FilesDict & Pick<Dictionary, "master">;
   lang: string;
   targetType: FileTarget;
   targetId: string;
+  /** Only the files of one flight of a ticket, shown inside that flight's own box. */
+  leg?: {
+    id: string;
+    others: LegRef[];
+    /** Changes when another flight's files moved here. */
+    version: number;
+    onMoved: () => void;
+  };
 }) {
   const t = dict.files;
   const input = useRef<HTMLInputElement>(null);
@@ -50,9 +61,9 @@ export function Attachments({
   const [previewing, setPreviewing] = useState<Attachment | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const { data, error } = useApiResource<Paginated<Attachment>>(
-    `/attachments?targetType=${targetType}&targetId=${targetId}&limit=50`,
+    `/attachments?targetType=${targetType}&targetId=${targetId}${leg ? `&ticketLegId=${leg.id}` : ""}&limit=50`,
     dict.errors,
-    version,
+    version + (leg?.version ?? 0),
   );
   const reload = () => setVersion((v) => v + 1);
 
@@ -69,7 +80,7 @@ export function Attachments({
   async function upload(file: File) {
     if (!FILE_TYPES.includes(file.type)) throw new Error(t.badType);
     if (file.size > MAX_FILE_BYTES || file.size === 0) throw new Error(t.badSize);
-    await uploadFile(targetType, targetId, file, t.uploadFailed);
+    await uploadFile(targetType, targetId, file, t.uploadFailed, { ticketLegId: leg?.id });
   }
 
   async function add(files: File[]) {
@@ -141,10 +152,17 @@ export function Attachments({
   const images = data?.items.filter((f) => f.previewUrl) ?? [];
   const documents = data?.items.filter((f) => !f.previewUrl) ?? [];
 
+  const Heading = leg ? "h4" : "h2";
+
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-line bg-background p-4 text-sm">
+    <section
+      className={cn(
+        "flex flex-col gap-2 text-sm",
+        leg ? "mt-3 border-t border-line pt-3" : "rounded-xl border border-line bg-background p-4",
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{t.title}</h2>
+        <Heading className="font-semibold">{t.title}</Heading>
         <div className="flex flex-wrap gap-2">
           {(targetType === "shipment" || targetType === "ticket") && images.length > 0 && (
             <SharePictures
@@ -152,6 +170,9 @@ export function Attachments({
               load={async () => ({ groups: [{ id: targetId, pictures: images }], total: 1 })}
               allPicked
             />
+          )}
+          {leg && leg.others.length > 0 && !!data?.items.length && (
+            <MoveFiles dict={dict} files={data.items} legs={leg.others} onMoved={leg.onMoved} />
           )}
           <CameraButton
             words={t}

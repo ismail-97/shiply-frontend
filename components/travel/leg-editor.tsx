@@ -4,6 +4,8 @@ import { flightLine } from "@/lib/shipments/format";
 import { RemoveButton } from "@/components/ui/remove-button";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
+import { CreateButton } from "@/components/ui/create-button";
+import { FlightForm } from "./flight-form";
 import { formatKg } from "./format";
 import { RemoteSelect } from "./remote-select";
 import type { Flight, Leg, TravelDict } from "./types";
@@ -152,6 +154,21 @@ export function LegEditor({
           placeholder={t.chooseFlight}
           toLabel={(f) => flightLabel(f, lang)}
           onChange={(flightId, label) => onChange({ ...leg, flightId, flightLabel: label })}
+          action={
+            <CreateButton label={dict.flights.new} wide>
+              {(close) => (
+                <FlightForm
+                  dict={dict}
+                  lang={lang}
+                  flight={null}
+                  onDone={(f) => {
+                    onChange({ ...leg, flightId: f.id, flightLabel: flightLabel(f, lang) });
+                    close();
+                  }}
+                />
+              )}
+            </CreateButton>
+          }
         />
       )}
 

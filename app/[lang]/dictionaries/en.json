@@ -612,7 +612,9 @@
     "calendar": "Calendar",
     "datesBackwards": "This is before the From date.",
     "departsFromChip": "Departs from {date}",
-    "departsToChip": "Departs until {date}"
+    "departsToChip": "Departs until {date}",
+    "newTraveler": "New traveler or ticket",
+    "doneRow": "Done"
   },
   "money": {
     "price": "Price",
@@ -739,7 +741,10 @@
     "previous": "Previous image",
     "next": "Next image",
     "close": "Close",
-    "download": "Download"
+    "download": "Download",
+    "move": "Move to another flight",
+    "moveTo": "Move to",
+    "moveAction": "Move"
   },
   "chat": {
     "title": "Team chat",

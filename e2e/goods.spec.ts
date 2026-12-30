@@ -75,6 +75,9 @@ test("goods are listed once, then bought and resold in a shipment", async ({
   const drawer = page.getByRole("dialog").first();
   const goods = drawer.getByRole("region", { name: "Goods" });
   await expect(goods.getByText("Biscuit")).toBeVisible();
+  await expect(goods.getByRole("heading", { name: "Goods · 1 kg" })).toBeVisible();
+  // The card carries the total too.
+  await expect(page.locator("li", { hasText: "Sami Ali" }).getByText(/EGP.200\.00/)).toHaveCount(1);
   await expect(figure(goods, "Profit")).toContainText("80.00");
   await page.screenshot({ path: info.outputPath("drawer.png") });
 
@@ -83,7 +86,11 @@ test("goods are listed once, then bought and resold in a shipment", async ({
   await expect(drawer.getByLabel("Rate: 1 TRY in EGP")).toHaveValue("1.2");
   await expect(figure(drawer, "Profit")).toContainText("80.00");
   await drawer.getByRole("button", { name: "Add goods" }).click();
-  await drawer.getByRole("combobox", { name: "Product" }).last().click();
+  // What is there already stays one line.
+  await expect(drawer.getByRole("group", { name: "Biscuit" })).toContainText("× 10");
+  await expect(drawer.getByRole("combobox", { name: "Product" })).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath("brief-goods.png") });
+  await drawer.getByRole("combobox", { name: "Product" }).click();
   await page.getByRole("option", { name: "Tea" }).click();
   await drawer
     .getByRole("group", { name: "Tea" })
@@ -106,6 +113,7 @@ test("goods are listed once, then bought and resold in a shipment", async ({
   await theirs.getByRole("button", { name: "Edit: Goods" }).click();
   await expect(theirs.getByText("An owner or admin adds what the goods cost.")).toBeVisible();
   await expect(theirs.getByLabel("Cost per piece", { exact: true })).toHaveCount(0);
+  await theirs.getByRole("button", { name: "Edit: Tea" }).click();
   await theirs.getByRole("group", { name: "Tea" }).getByLabel("Quantity").fill("2");
   await theirs.getByRole("button", { name: "Save" }).click();
   await expect(theirs.getByRole("region", { name: "Goods" }).getByText("× 2 ·")).toBeVisible();

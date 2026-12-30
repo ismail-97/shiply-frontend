@@ -20,6 +20,7 @@ import type { Paginated } from "@/lib/pagination";
 import { legLabel } from "@/lib/shipments/format";
 import type { LegOption, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { AssigneesField } from "./assignees-field";
+import { NewCustomer, NewTicket } from "./create-buttons";
 import { DeliveryFields, KEEP, type CustomerContacts } from "./delivery-fields";
 import { GoodsEditor } from "./goods-editor";
 import {
@@ -207,6 +208,15 @@ export function ShipmentForm({
             toLabel={(x) => x.name}
             onChange={chooseCustomer}
             disabled={locked}
+            action={
+              !locked && (
+                <NewCustomer
+                  dict={dict}
+                  lang={lang}
+                  onCreated={(c) => chooseCustomer(c.id, c.name)}
+                />
+              )
+            }
           />
           <RemoteSelect<LegOption>
             label={t.flight}
@@ -221,6 +231,7 @@ export function ShipmentForm({
               if (!id) setLeg(null);
               else if (item) setLeg(item);
             }}
+            action={<NewTicket dict={dict} lang={lang} onCreated={setLeg} />}
           />
         </div>
       )}
@@ -261,7 +272,18 @@ export function ShipmentForm({
       )}
 
       {!locked && (!shipment || only === "items") && (
-        <ItemsEditor dict={dict} rows={rows} categories={categories} onChange={setRows} />
+        <ItemsEditor
+          dict={dict}
+          lang={lang}
+          rows={rows}
+          categories={categories}
+          onChange={setRows}
+          onCategory={(created) =>
+            setCategories((all) =>
+              [...all, created].sort((a, b) => a.name.localeCompare(b.name, lang)),
+            )
+          }
+        />
       )}
 
       {editsGoods && (

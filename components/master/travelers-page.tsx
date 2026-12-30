@@ -2,39 +2,22 @@
 
 import { Attachments } from "@/components/files/attachments";
 import { useState } from "react";
-import { toast } from "sonner";
-import { z } from "zod";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
-import { translateFieldErrors } from "@/components/auth/types";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
-import { Field } from "@/components/ui/field";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
-import { useZodForm } from "@/hooks/use-zod-form";
-import { authedApi, useSession } from "@/lib/auth/session";
+import { useSession } from "@/lib/auth/session";
 import { DetailList } from "@/components/ui/detail-list";
 import { PhoneList } from "./contact-details";
 import { ArchivedFilter } from "./archived-filter";
-import { PhonesEditor, toPhonePayload, toPhoneRows, type PhoneRow } from "./phones-editor";
 import { RowActions } from "./row-actions";
-import { canEditMasterData, type Archivable, type MasterDict, type PhoneItem } from "./types";
+import { TravelerForm, type Traveler } from "./traveler-form";
+import { canEditMasterData, type MasterDict } from "./types";
 
 type Dict = MasterDict & Pick<Dictionary, "travelers" | "files">;
-
-interface Traveler extends Archivable {
-  idNote: string | null;
-  notes: string | null;
-  phones: (PhoneItem & { id: string })[];
-}
-
-const schema = z.object({
-  name: z.string().trim().min(1, "required").max(100),
-  idNote: z.string().trim().max(200),
-  notes: z.string().trim().max(2000),
-});
 
 export function TravelersPage({ dict, lang }: { dict: Dict; lang: string }) {
   const t = dict.travelers;
@@ -147,72 +130,5 @@ export function TravelersPage({ dict, lang }: { dict: Dict; lang: string }) {
         )}
       </Dialog>
     </div>
-  );
-}
-
-function TravelerForm({
-  dict,
-  traveler,
-  onDone,
-}: {
-  dict: Dict;
-  traveler: Traveler | null;
-  onDone: () => void;
-}) {
-  const t = dict.master;
-  const form = useZodForm(schema, {
-    name: traveler?.name ?? "",
-    idNote: traveler?.idNote ?? "",
-    notes: traveler?.notes ?? "",
-  });
-  const [phones, setPhones] = useState<PhoneRow[]>(toPhoneRows(traveler?.phones ?? []));
-  const errors = translateFieldErrors(form.errors, dict.validation);
-
-  const submit = form.handleSubmit(async (data) => {
-    const body = {
-      name: data.name,
-      idNote: data.idNote || null,
-      notes: data.notes || null,
-      phones: toPhonePayload(phones),
-    };
-    if (traveler) await authedApi(`/travelers/${traveler.id}`, { method: "PATCH", body });
-    else await authedApi("/travelers", { body });
-    toast.success(t.saved);
-    onDone();
-  }, dict.errors);
-
-  return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      {form.formError && <Alert>{form.formError}</Alert>}
-      <Field
-        label={t.name}
-        value={form.values.name}
-        onChange={(e) => form.setValue("name", e.target.value)}
-        error={errors.name}
-      />
-      <Field
-        label={dict.travelers.idNote}
-        value={form.values.idNote}
-        onChange={(e) => form.setValue("idNote", e.target.value)}
-        error={errors.idNote}
-      />
-      <Field
-        label={t.notes}
-        value={form.values.notes}
-        onChange={(e) => form.setValue("notes", e.target.value)}
-        error={errors.notes}
-      />
-      <PhonesEditor dict={t} rows={phones} onChange={setPhones} />
-      <div className="flex justify-end gap-2">
-        <DialogClose asChild>
-          <Button type="button" variant="outline">
-            {t.cancel}
-          </Button>
-        </DialogClose>
-        <Button type="submit" loading={form.submitting}>
-          {traveler ? t.save : t.create}
-        </Button>
-      </div>
-    </form>
   );
 }
