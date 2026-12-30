@@ -1,13 +1,11 @@
 "use client";
 
-import { MessageCircle, X } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { useState, type SyntheticEvent } from "react";
-import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
-import type { Dictionary } from "@/app/[lang]/dictionaries";
 import type { ChatRef } from "@/lib/chat/types";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
-import { ChatPanel } from "./chat-panel";
+import { ChatDialog, type ChatDict } from "./chat-dialog";
 
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 
@@ -21,7 +19,7 @@ export function ChatButton({
   unread,
   className,
 }: ChatRef & {
-  dict: Pick<Dictionary, "chat" | "errors" | "table" | "files" | "master">;
+  dict: ChatDict;
   lang: string;
   /** Whose chat it is, for the window title and screen readers. */
   name: string;
@@ -52,19 +50,15 @@ export function ChatButton({
           </span>
         )}
       </button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        {open && (
-          <DialogContent title={name} className="max-w-3xl p-3 [&>div]:mt-2">
-            <DialogClose
-              aria-label={dict.table.close}
-              className="absolute end-2 top-2 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <X aria-hidden className="size-4" />
-            </DialogClose>
-            <ChatPanel dict={dict} lang={lang} targetType={targetType} targetId={targetId} />
-          </DialogContent>
-        )}
-      </Dialog>
+      <ChatDialog
+        dict={dict}
+        lang={lang}
+        targetType={targetType}
+        targetId={targetId}
+        name={name}
+        open={open}
+        onOpenChange={setOpen}
+      />
     </span>
   );
 }

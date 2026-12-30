@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { GoodsCosts } from "@/components/goods/types";
 import { canSeeMoney } from "@/components/travel/types";
 import { formatKg } from "@/components/travel/format";
-import { ChatButton } from "@/components/chat/chat-button";
+import { ChatPreview } from "@/components/chat/chat-preview";
 import { Attachments } from "@/components/files/attachments";
 import { RowActions } from "@/components/master/row-actions";
 import { Alert } from "@/components/ui/alert";
@@ -35,7 +35,7 @@ export function ShipmentDetail({
   id,
   onChanged,
   onArchived,
-  withChat,
+  withTitle,
 }: {
   dict: ShipmentsDict;
   lang: string;
@@ -44,8 +44,8 @@ export function ShipmentDetail({
   onChanged?: () => void;
   /** Closes the drawer around it. */
   onArchived?: () => void;
-  /** Where there is no card or row to open the chat from. */
-  withChat?: boolean;
+  /** Where no drawer around it names the shipment. */
+  withTitle?: boolean;
 }) {
   const t = dict.shipments;
   const [editing, setEditing] = useState<"all" | Part | null>(null);
@@ -132,8 +132,7 @@ export function ShipmentDetail({
           />
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              {/* A drawer already names the shipment in its own heading. */}
-              {withChat && (
+              {withTitle && (
                 <h2 className="text-lg font-semibold tracking-tight">
                   {shipmentTitle(shipment, lang)}
                 </h2>
@@ -167,15 +166,6 @@ export function ShipmentDetail({
                 status={shipment.status}
                 onChanged={reload}
               />
-              {withChat && (
-                <ChatButton
-                  dict={dict}
-                  lang={lang}
-                  targetType="shipment"
-                  targetId={shipment.id}
-                  name={shipmentTitle(shipment, lang)}
-                />
-              )}
             </div>
           </header>
 
@@ -186,6 +176,14 @@ export function ShipmentDetail({
               })}
             </Alert>
           )}
+
+          <ChatPreview
+            dict={dict}
+            lang={lang}
+            targetType="shipment"
+            targetId={shipment.id}
+            name={shipmentTitle(shipment, lang)}
+          />
 
           {editing === "items" ? (
             <section className="rounded-xl border border-line bg-background p-4">
