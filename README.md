@@ -38,9 +38,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Browser tests
 
 `pnpm test:e2e` runs Playwright against the whole app. It needs the backend repository next to this
-one (or `BACKEND_DIR`), with its `.env` and its services up (`pnpm db:up` there). It empties the
-backend's **test** database, so do not run it while the backend's e2e tests run. It starts its own
-servers on ports 3100 and 3101 and builds both apps first. Once, before the first run:
+one (or `BACKEND_DIR`), with its `.env` and its services up (`pnpm db:up` there). It uses a
+database of its own (`POSTGRES_TEST_DB` plus `_browser`), created on the first run and emptied on every
+run, so it can run at the same time as the backend's e2e tests. It starts its own servers on ports
+3100 and 3101 and builds both apps first. Once, before the first run:
 `pnpm exec playwright install chromium`. Screenshots are written to `test-results/`.
 
 These tests are not part of CI yet: the job would need access to the backend repository.

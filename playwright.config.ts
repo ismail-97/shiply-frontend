@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 import { BACKEND_URL, FRONTEND_URL } from "./e2e/env";
 
-// Browser tests of the whole app. They start their own backend (from ../backend, against its test
-// database) and frontend on separate ports, so a running dev setup is left alone. See README.
+// Browser tests of the whole app. They start their own backend (from ../backend, on a database
+// only they use) and frontend on separate ports, so a running dev setup is left alone. See README.
 export default defineConfig({
   testDir: "./e2e",
   // One database and one seeded company: tests run one after another.
