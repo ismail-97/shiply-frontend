@@ -667,8 +667,10 @@
     "costs": "Other costs",
     "addCost": "Add cost",
     "costLabel": "What was it for?",
-    "noCosts": "No other costs.",
-    "removeCost": "Remove"
+    "noCosts": "No costs yet.",
+    "removeCost": "Remove",
+    "shipmentCosts": "Shipment costs",
+    "shipmentCostsHint": "Taken out of the profit in reports. The customer does not see or pay them."
   },
   "pricing": {
     "title": "Price lists",
@@ -814,7 +816,9 @@
       "NO_RATE": "An exchange rate is missing.",
       "NO_GOODS_COST": "The cost of some goods is missing."
     },
-    "goodsCosts": "Goods cost"
+    "goodsCosts": "Goods cost",
+    "shipmentCosts": "Shipment costs",
+    "spent": "Costs {amount}"
   },
   "importer": {
     "button": "Import from WhatsApp",

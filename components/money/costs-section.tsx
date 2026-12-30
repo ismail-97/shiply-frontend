@@ -26,16 +26,21 @@ interface Cost {
   createdBy: string;
 }
 
-/** Customs, delivery and other spending on one ticket. Owner and admin only. */
-export function TicketCosts({
+/** Customs, delivery and other spending on one ticket or shipment. Owner and admin only. */
+export function CostsSection({
   dict,
   lang,
-  ticketId,
+  title,
+  hint,
+  path,
   onChanged,
 }: {
   dict: Dict;
   lang: string;
-  ticketId: string;
+  title: string;
+  hint?: string;
+  /** Of the costs, e.g. "/tickets/<id>/costs". */
+  path: string;
   onChanged?: () => void;
 }) {
   const t = dict.money;
@@ -43,7 +48,7 @@ export function TicketCosts({
   const [adding, setAdding] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const { data, error } = useApiResource<Paginated<Cost>>(
-    `/tickets/${ticketId}/costs?limit=100&sort=created`,
+    `${path}?limit=100&sort=created`,
     dict.errors,
     version,
   );
@@ -64,13 +69,17 @@ export function TicketCosts({
   }
 
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-line bg-background p-4 text-sm">
+    <section
+      aria-label={title}
+      className="flex flex-col gap-2 rounded-xl border border-line bg-background p-4 text-sm"
+    >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold">{t.costs}</h2>
+        <h2 className="font-semibold">{title}</h2>
         <Button size="sm" variant="outline" onClick={() => setAdding((v) => !v)}>
           {t.addCost}
         </Button>
       </div>
+      {hint && <p className="text-xs text-muted">{hint}</p>}
       {(failure ?? error) && <Alert>{failure ?? error}</Alert>}
       {data?.items.length === 0 && !adding && <p className="text-muted">{t.noCosts}</p>}
       <ul className="divide-y divide-line">
@@ -95,7 +104,7 @@ export function TicketCosts({
       {adding && (
         <CostForm
           dict={dict}
-          ticketId={ticketId}
+          path={path}
           onDone={() => {
             setAdding(false);
             changed();
@@ -106,15 +115,7 @@ export function TicketCosts({
   );
 }
 
-function CostForm({
-  dict,
-  ticketId,
-  onDone,
-}: {
-  dict: Dict;
-  ticketId: string;
-  onDone: () => void;
-}) {
+function CostForm({ dict, path, onDone }: { dict: Dict; path: string; onDone: () => void }) {
   const t = dict.money;
   const { data: settings } = useApiResource<{ baseCurrency: string }>("/settings", dict.errors);
   const base = settings?.baseCurrency;
@@ -135,7 +136,7 @@ function CostForm({
     if (!label.trim() || !(Number(amount) > 0) || (foreign && !rate)) return setError(t.incomplete);
     setSubmitting(true);
     try {
-      await authedApi(`/tickets/${ticketId}/costs`, {
+      await authedApi(path, {
         body: {
           label: label.trim(),
           amount: Math.round(Number(amount) * minorFactor(currency)),

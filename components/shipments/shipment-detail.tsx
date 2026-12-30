@@ -12,6 +12,7 @@ import { Alert } from "@/components/ui/alert";
 import { PaymentBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { CostsSection } from "@/components/money/costs-section";
 import { PriceSection } from "@/components/money/price-section";
 import { useSession } from "@/lib/auth/session";
 import { format } from "@/lib/i18n/format";
@@ -231,6 +232,16 @@ export function ShipmentDetail({
             version={version}
             onChanged={reload}
           />
+
+          {seesCosts && (
+            <CostsSection
+              dict={dict}
+              lang={lang}
+              title={dict.money.shipmentCosts}
+              hint={dict.money.shipmentCostsHint}
+              path={`/shipments/${shipment.id}/costs`}
+            />
+          )}
 
           <section className="rounded-xl border border-line bg-background p-4 text-sm">
             <div className="mb-1 flex items-center justify-between gap-2">

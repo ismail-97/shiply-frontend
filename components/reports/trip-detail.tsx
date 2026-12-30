@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TicketCosts } from "@/components/money/ticket-costs";
+import { CostsSection } from "@/components/money/costs-section";
 import { formatFlightTime, formatMoney } from "@/components/travel/format";
 import { Alert } from "@/components/ui/alert";
 import { DetailList } from "@/components/ui/detail-list";
@@ -48,6 +48,7 @@ export function TripDetail({
             value: trip.missing.includes("NO_COST") ? null : money(trip.ticketShare),
           },
           { label: t.goodsCosts, value: money(trip.goodsCosts) },
+          { label: t.shipmentCosts, value: money(trip.shipmentCosts) },
           { label: t.otherCosts, value: money(trip.otherCosts) },
           { label: t.profit, value: trip.profit === null ? null : money(trip.profit) },
         ]}
@@ -73,6 +74,7 @@ export function TripDetail({
                         total: money(s.estimate.total, s.estimate.currency),
                       })
                     : dict.money.noPrice}
+                {s.costs > 0 && ` · ${format(t.spent, { amount: money(s.costs) })}`}
               </span>
             </li>
           ))}
@@ -80,10 +82,11 @@ export function TripDetail({
         {trip.awaiting > 0 && <p className="mt-2 text-xs text-muted">{t.notCounted}</p>}
       </section>
 
-      <TicketCosts
+      <CostsSection
         dict={dict}
         lang={lang}
-        ticketId={ticketId}
+        title={dict.money.costs}
+        path={`/tickets/${ticketId}/costs`}
         onChanged={() => {
           setVersion((v) => v + 1);
           onChanged();

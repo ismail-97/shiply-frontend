@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TicketCosts } from "@/components/money/ticket-costs";
+import { CostsSection } from "@/components/money/costs-section";
 import { Attachments } from "@/components/files/attachments";
 import { SharePictures } from "@/components/files/share-pictures";
 import { loadShipmentPictures } from "@/components/files/shipment-pictures";
@@ -84,7 +84,13 @@ export function TicketDetails({
       ))}
       {/* Money fields are only sent to roles that may see them. */}
       {ticket.costAmount !== undefined && (
-        <TicketCosts key={ticket.id} dict={dict} lang={lang} ticketId={ticket.id} />
+        <CostsSection
+          key={ticket.id}
+          dict={dict}
+          lang={lang}
+          title={dict.money.costs}
+          path={`/tickets/${ticket.id}/costs`}
+        />
       )}
     </div>
   );

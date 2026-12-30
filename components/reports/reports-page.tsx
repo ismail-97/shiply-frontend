@@ -94,6 +94,7 @@ function totalColumns<T extends Totals>(
     },
     { key: "ticketShare", header: t.ticketShare, cell: (r) => money(r.ticketShare) },
     { key: "goodsCosts", header: t.goodsCosts, cell: (r) => money(r.goodsCosts) },
+    { key: "shipmentCosts", header: t.shipmentCosts, cell: (r) => money(r.shipmentCosts) },
     { key: "otherCosts", header: t.otherCosts, cell: (r) => money(r.otherCosts) },
     {
       key: "profit",

@@ -13,7 +13,9 @@ export interface Totals {
   revenue: number;
   collected: number;
   ticketShare: number;
+  /** Spent on the tickets themselves. */
   otherCosts: number;
+  shipmentCosts: number;
   goodsCosts: number;
 }
 
@@ -36,6 +38,8 @@ export interface TripDetail extends TripReport {
     customerName: string;
     invoiced: { currency: string; total: number; paid: number } | null;
     estimate: { currency: string; total: number | null } | null;
+    /** In the company's currency. */
+    costs: number;
   }[];
 }
 

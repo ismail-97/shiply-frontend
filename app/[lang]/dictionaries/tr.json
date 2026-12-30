@@ -667,8 +667,10 @@
     "costs": "Diğer masraflar",
     "addCost": "Masraf ekle",
     "costLabel": "Ne için harcandı?",
-    "noCosts": "Başka masraf yok.",
-    "removeCost": "Kaldır"
+    "noCosts": "Henüz masraf yok.",
+    "removeCost": "Kaldır",
+    "shipmentCosts": "Gönderi masrafları",
+    "shipmentCostsHint": "Raporlarda kârdan düşülür. Müşteri bunları görmez ve ödemez."
   },
   "pricing": {
     "title": "Fiyat listeleri",
@@ -814,7 +816,9 @@
       "NO_RATE": "Döviz kuru eksik.",
       "NO_GOODS_COST": "Bazı ürünlerin maliyeti eksik."
     },
-    "goodsCosts": "Ürün maliyeti"
+    "goodsCosts": "Ürün maliyeti",
+    "shipmentCosts": "Gönderi masrafları",
+    "spent": "Masraf {amount}"
   },
   "importer": {
     "button": "WhatsApp'tan içe aktar",

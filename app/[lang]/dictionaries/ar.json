@@ -667,8 +667,10 @@
     "costs": "تكاليف أخرى",
     "addCost": "إضافة تكلفة",
     "costLabel": "فيمَ أُنفقت؟",
-    "noCosts": "لا توجد تكاليف أخرى.",
-    "removeCost": "إزالة"
+    "noCosts": "لا توجد تكاليف بعد.",
+    "removeCost": "إزالة",
+    "shipmentCosts": "تكاليف الشحنة",
+    "shipmentCostsHint": "تُخصم من الربح في التقارير. لا يراها العميل ولا يدفعها."
   },
   "pricing": {
     "title": "قوائم الأسعار",
@@ -814,7 +816,9 @@
       "NO_RATE": "سعر صرف مفقود.",
       "NO_GOODS_COST": "تكلفة بعض البضائع غير مدخلة."
     },
-    "goodsCosts": "تكلفة البضائع"
+    "goodsCosts": "تكلفة البضائع",
+    "shipmentCosts": "تكاليف الشحنات",
+    "spent": "التكاليف {amount}"
   },
   "importer": {
     "button": "استيراد من واتساب",
