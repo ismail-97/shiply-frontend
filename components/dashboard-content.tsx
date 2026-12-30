@@ -93,7 +93,7 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
           </Block>
 
           <Block title={t.paymentsTitle}>
-            <PaymentTiles counts={data.payments} lang={lang} dict={dict} />
+            <PaymentTiles counts={data.payments} owed={data.owed} lang={lang} dict={dict} />
           </Block>
         </>
       )}

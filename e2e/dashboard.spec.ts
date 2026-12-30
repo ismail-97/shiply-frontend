@@ -12,7 +12,7 @@ function at(days: number, time: string): string {
 
 test("the dashboard shows flights to prepare for, stages, payments and recent flights", async ({
   page,
-}) => {
+}, info) => {
   const errors = watchErrors(page);
   const company = await seedCompany();
   const flight = (number: string, from: string, departsAt: string, arrivesAt: string) =>
@@ -70,6 +70,34 @@ test("the dashboard shows flights to prepare for, stages, payments and recent fl
   const payments = page.getByRole("region", { name: "Payments to collect" });
   await expect(payments.getByRole("link", { name: /Unpaid/ })).toContainText("0");
   await expect(payments.getByRole("link", { name: /Partially paid/ })).toContainText("0");
+  await expect(payments.getByText("Remaining")).toHaveCount(0);
+
+  // Once prepared it counts, first without a price and then with what is left to pay.
+  const { api } = company;
+  const [mona] = (await (await api.get("/shipments")).json()).items;
+  await api.patch(`/shipments/${mona.id}/status`, { data: { status: "prepared" } });
+  await page.reload();
+  const unpaid = payments.getByRole("link", { name: /Unpaid/ });
+  await expect(unpaid).toContainText("1 without a price");
+  const { lines } = await (await api.get(`/shipments/${mona.id}/price`)).json();
+  const overrides = [{ categoryId: lines[0].categoryId, unit: "unit", amount: 123_456_00 }];
+  await api.put(`/shipments/${mona.id}/pricing`, { data: { overrides } });
+  await page.reload();
+  await expect(unpaid).toContainText("EGP 1,234,560.00");
+  const paidOn = "2026-01-01";
+  const payment = { amount: 34_560_00, currency: "EGP", rates: [], paidOn };
+  await api.post(`/shipments/${mona.id}/payments`, { data: payment });
+  await page.reload();
+  const partial = payments.getByRole("link", { name: /Partially paid/ });
+  await expect(partial).toContainText("EGP 1,200,000.00");
+  await expect(unpaid).not.toContainText("Remaining");
+  await partial.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("owed.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectNoSidewaysScroll(page);
+  await partial.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("owed-phone.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   // The last flights are listed, newest first, and open the flight.
   const recent = page.getByRole("region", { name: "Recent flights" });

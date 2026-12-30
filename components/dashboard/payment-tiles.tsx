@@ -1,5 +1,7 @@
 import { CircleDollarSign, Coins } from "lucide-react";
 import Link from "next/link";
+import { formatMoney } from "@/components/travel/format";
+import { format } from "@/lib/i18n/format";
 import type { DashboardData, DashboardDict } from "@/lib/dashboard/types";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +20,14 @@ const TILES = [
 
 export function PaymentTiles({
   counts,
+  owed,
   lang,
   dict,
 }: {
   counts: DashboardData["payments"];
+  owed: DashboardData["owed"];
   lang: string;
-  dict: Pick<DashboardDict, "payment">;
+  dict: Pick<DashboardDict, "dashboard" | "payment">;
 }) {
   return (
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -32,7 +36,7 @@ export function PaymentTiles({
           <Link
             href={`/${lang}/shipments`}
             className={cn(
-              "flex items-center gap-4 rounded-2xl border p-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent",
+              "flex h-full items-center gap-4 rounded-2xl border p-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent",
               tone,
             )}
           >
@@ -42,12 +46,27 @@ export function PaymentTiles({
             >
               <Icon className="size-6" />
             </span>
-            <span className="flex min-w-0 flex-col">
+            <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-3xl font-semibold tabular-nums tracking-tight">
                 {counts[key]}
               </span>
               <span className="truncate text-sm font-medium">{dict.payment[key]}</span>
             </span>
+            {(owed[key].amounts.length > 0 || owed[key].unpriced > 0) && (
+              <span className="flex min-w-0 flex-col items-end text-end">
+                <span className="text-xs">{dict.dashboard.remaining}</span>
+                {owed[key].amounts.map(({ currency, amount }) => (
+                  <bdi key={currency} className="text-lg leading-snug font-semibold tabular-nums">
+                    {formatMoney(amount, currency, lang)}
+                  </bdi>
+                ))}
+                {owed[key].unpriced > 0 && (
+                  <span className="text-xs">
+                    {format(dict.dashboard.unpriced, { n: owed[key].unpriced })}
+                  </span>
+                )}
+              </span>
+            )}
           </Link>
         </li>
       ))}

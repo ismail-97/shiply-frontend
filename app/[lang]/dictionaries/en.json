@@ -120,7 +120,9 @@
     "recentTitle": "Recent flights",
     "recentEmpty": "No flights yet.",
     "showMore": "Show more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "remaining": "Remaining",
+    "unpriced": "{n} without a price"
   },
   "roles": {
     "owner": "Owner",
@@ -673,7 +675,8 @@
     "shipmentCosts": "Shipment costs",
     "shipmentCostsHint": "The customer pays these on top of the price. They are not counted as profit.",
     "noRate": "No exchange rate",
-    "chargeMissing": "A shipment cost has no exchange rate for this price. Remove it and add it again."
+    "chargeMissing": "A shipment cost has no exchange rate for this price. Remove it and add it again.",
+    "filesNotAdded": "The payment is recorded, but these files weren't added: {names}. Add them from the payment's Files button."
   },
   "pricing": {
     "title": "Price lists",

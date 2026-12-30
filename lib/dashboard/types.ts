@@ -20,9 +20,17 @@ export interface DashboardFlight {
 /** Delivered shipments are not part of the dashboard. */
 export type OpenStatus = Exclude<BackendStatus, "delivered">;
 
+/** Still to be paid, per currency, in minor units. */
+export interface Owed {
+  amounts: { currency: string; amount: number }[];
+  /** Shipments left out because something in them has no price. */
+  unpriced: number;
+}
+
 export interface DashboardData {
   soon: DashboardFlight[];
   recent: DashboardFlight[];
   byStatus: Record<OpenStatus, number>;
   payments: { unpaid: number; partial: number };
+  owed: { unpaid: Owed; partial: Owed };
 }

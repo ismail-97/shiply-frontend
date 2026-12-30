@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { FilePicker, type PickedFile } from "@/components/files/file-picker";
+import { uploadFile } from "@/components/files/upload";
 import { CURRENCIES, formatMoney, minorFactor } from "@/components/travel/format";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -12,6 +14,7 @@ import { Select } from "@/components/ui/select";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
+import { format } from "@/lib/i18n/format";
 import type { Quote } from "@/lib/money/types";
 import type { ShipmentsDict } from "@/lib/shipments/types";
 import { RateField, type RateValue } from "./rate-field";
@@ -38,6 +41,7 @@ export function PaymentForm({
   const [paidOn, setPaidOn] = useState(today);
   const [note, setNote] = useState("");
   const [rates, setRates] = useState<Record<string, RateValue>>({});
+  const [files, setFiles] = useState<PickedFile[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const base = settings?.baseCurrency;
@@ -61,6 +65,16 @@ export function PaymentForm({
   }
   const full = fullBalance();
 
+  /** The payment stands even when a file fails: it can be added from the list of payments. */
+  async function upload(paymentId: string) {
+    const failed: string[] = [];
+    for (const { file } of files)
+      await uploadFile("payment", paymentId, file, dict.files.uploadFailed).catch(() =>
+        failed.push(file.name),
+      );
+    if (failed.length > 0) toast.error(format(t.filesNotAdded, { names: failed.join(", ") }));
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -70,7 +84,7 @@ export function PaymentForm({
 
     setSubmitting(true);
     try {
-      await authedApi(`/shipments/${shipmentId}/payments`, {
+      const { id } = await authedApi<{ id: string }>(`/shipments/${shipmentId}/payments`, {
         body: {
           amount: Math.round(Number(amount) * minorFactor(currency)),
           currency,
@@ -79,6 +93,7 @@ export function PaymentForm({
           note: note.trim() || null,
         },
       });
+      await upload(id);
       toast.success(t.recorded);
       onDone();
     } catch (err) {
@@ -140,6 +155,8 @@ export function PaymentForm({
         <DateField label={t.paidOn} value={paidOn} onChange={setPaidOn} />
         <Field label={t.note} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
+
+      <FilePicker dict={dict} lang={lang} files={files} setFiles={setFiles} disabled={submitting} />
 
       <div className="flex justify-end gap-2">
         <DialogClose asChild>

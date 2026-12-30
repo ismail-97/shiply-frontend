@@ -120,7 +120,9 @@
     "recentTitle": "Son uçuşlar",
     "recentEmpty": "Henüz uçuş yok.",
     "showMore": "Daha fazla göster",
-    "showLess": "Daha az göster"
+    "showLess": "Daha az göster",
+    "remaining": "Kalan",
+    "unpriced": "{n} fiyatsız"
   },
   "roles": {
     "owner": "Sahip",
@@ -673,7 +675,8 @@
     "shipmentCosts": "Gönderi masrafları",
     "shipmentCostsHint": "Müşteri bunları fiyata ek olarak öder. Kâra dahil edilmez.",
     "noRate": "Döviz kuru yok",
-    "chargeMissing": "Bir gönderi masrafının bu fiyat için döviz kuru yok. Silip yeniden ekleyin."
+    "chargeMissing": "Bir gönderi masrafının bu fiyat için döviz kuru yok. Silip yeniden ekleyin.",
+    "filesNotAdded": "Ödeme kaydedildi ancak şu dosyalar eklenemedi: {names}. Bunları ödemenin Dosyalar düğmesinden ekleyin."
   },
   "pricing": {
     "title": "Fiyat listeleri",
