@@ -52,6 +52,16 @@ export function QuoteCard({
             <span className="shrink-0">{money(a.amount)}</span>
           </li>
         ))}
+        {quote.charges.map((c, i) => (
+          <li key={`c${i}`} className="flex justify-between gap-3 py-2">
+            <span className="min-w-0 break-words">{c.label}</span>
+            {c.amount === null ? (
+              <span className="shrink-0 text-danger">{t.noRate}</span>
+            ) : (
+              <span className="shrink-0">{money(c.amount)}</span>
+            )}
+          </li>
+        ))}
       </ul>
       {quote.total !== null && (
         <dl className="mt-2 flex flex-col gap-1 border-t border-line pt-2">

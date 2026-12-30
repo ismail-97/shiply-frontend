@@ -20,6 +20,8 @@ export interface Quote {
   invoiceNumber: number | null;
   lines: QuoteLine[];
   adjustments: { label: string; amount: number }[];
+  /** Costs of the shipment, paid on top of the price; null while a rate is missing. */
+  charges: { label: string; amount: number | null }[];
   total: number | null;
   paid: number;
   balance: number | null;

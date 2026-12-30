@@ -64,7 +64,7 @@ export function TripDetail({
                 #{s.number} · {s.customerName}
               </span>
               <span className="text-muted">
-                {s.invoiced
+                {s.invoiced?.total != null
                   ? format(t.invoiced, {
                       total: money(s.invoiced.total, s.invoiced.currency),
                       paid: money(s.invoiced.paid, s.invoiced.currency),

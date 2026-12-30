@@ -450,7 +450,8 @@
     "CHAT_FILE_NOT_FOUND": "Bu dosya artık mevcut değil.",
     "PRODUCT_NOT_FOUND": "Bu ürün bulunamadı veya arşivlenmiş.",
     "GOODS_NOT_FOUND": "Bu ürün satırı artık yok. Sayfayı yenileyip tekrar deneyin.",
-    "GOODS_CURRENCY_MISMATCH": "Bir gönderinin tek para birimi olur. Bu gönderide başka bir para biriminde fiyatlar var."
+    "GOODS_CURRENCY_MISMATCH": "Bir gönderinin tek para birimi olur. Bu gönderide başka bir para biriminde fiyatlar var.",
+    "COST_ALREADY_PAID": "Müşteri bu masrafı zaten ödedi. Önce ödemeyi iptal edin."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -670,7 +671,9 @@
     "noCosts": "Henüz masraf yok.",
     "removeCost": "Kaldır",
     "shipmentCosts": "Gönderi masrafları",
-    "shipmentCostsHint": "Raporlarda kârdan düşülür. Müşteri bunları görmez ve ödemez."
+    "shipmentCostsHint": "Müşteri bunları fiyata ek olarak öder. Kâra dahil edilmez.",
+    "noRate": "Döviz kuru yok",
+    "chargeMissing": "Bir gönderi masrafının bu fiyat için döviz kuru yok. Silip yeniden ekleyin."
   },
   "pricing": {
     "title": "Fiyat listeleri",

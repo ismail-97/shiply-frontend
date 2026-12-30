@@ -33,6 +33,7 @@ export function CostsSection({
   title,
   hint,
   path,
+  priceCurrency,
   onChanged,
 }: {
   dict: Dict;
@@ -41,6 +42,8 @@ export function CostsSection({
   hint?: string;
   /** Of the costs, e.g. "/tickets/<id>/costs". */
   path: string;
+  /** Of the price the customer pays them on top of. */
+  priceCurrency?: string;
   onChanged?: () => void;
 }) {
   const t = dict.money;
@@ -105,6 +108,7 @@ export function CostsSection({
         <CostForm
           dict={dict}
           path={path}
+          priceCurrency={priceCurrency}
           onDone={() => {
             setAdding(false);
             changed();
@@ -115,7 +119,17 @@ export function CostsSection({
   );
 }
 
-function CostForm({ dict, path, onDone }: { dict: Dict; path: string; onDone: () => void }) {
+function CostForm({
+  dict,
+  path,
+  priceCurrency,
+  onDone,
+}: {
+  dict: Dict;
+  path: string;
+  priceCurrency?: string;
+  onDone: () => void;
+}) {
   const t = dict.money;
   const { data: settings } = useApiResource<{ baseCurrency: string }>("/settings", dict.errors);
   const base = settings?.baseCurrency;
@@ -126,14 +140,19 @@ function CostForm({ dict, path, onDone }: { dict: Dict; path: string; onDone: ()
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const currency = chosen ?? base ?? "EGP";
-  const foreign = base !== undefined && currency !== base;
-  const pair = `${currency}:${base}`;
+  // Every currency the amount has to be converted into: the company's and the price's.
+  const others = base
+    ? [...new Set([base, priceCurrency ?? base])].filter((c) => c !== currency)
+    : [];
+  const keyOf = (other: string) => `${currency}:${other}`;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    const rate = foreign ? toRate(rates[pair]) : null;
-    if (!label.trim() || !(Number(amount) > 0) || (foreign && !rate)) return setError(t.incomplete);
+    const confirmed = others.every((other) => toRate(rates[keyOf(other)]));
+    if (!label.trim() || !(Number(amount) > 0) || !confirmed) return setError(t.incomplete);
+    const rateTo = (other?: string) =>
+      other && others.includes(other) ? toRate(rates[keyOf(other)]) : null;
     setSubmitting(true);
     try {
       await authedApi(path, {
@@ -141,7 +160,9 @@ function CostForm({ dict, path, onDone }: { dict: Dict; path: string; onDone: ()
           label: label.trim(),
           amount: Math.round(Number(amount) * minorFactor(currency)),
           currency,
-          rate,
+          rate: rateTo(base),
+          // One rate is enough when the price is in the company's currency.
+          priceRate: priceCurrency === base ? null : rateTo(priceCurrency),
         },
       });
       onDone();
@@ -172,17 +193,18 @@ function CostForm({ dict, path, onDone }: { dict: Dict; path: string; onDone: ()
           ))}
         </Select>
       </div>
-      {foreign && (
+      {others.map((other) => (
         <RateField
-          key={pair}
+          key={keyOf(other)}
           dict={dict}
-          pairKey={pair}
-          from={currency}
-          to={base}
-          value={rates[pair]}
+          pairKey={keyOf(other)}
+          // Read naturally: one foreign unit is so many of the company's currency.
+          from={currency === base ? other : currency}
+          to={currency === base ? currency : other}
+          value={rates[keyOf(other)]}
           setRates={setRates}
         />
-      )}
+      ))}
       <Button type="submit" size="sm" className="self-end" loading={submitting} disabled={!base}>
         {t.addCost}
       </Button>

@@ -95,7 +95,7 @@ export interface Shipment {
   goods: ShipmentGoods[];
   /** Set while there are goods. */
   goodsCurrency: string | null;
-  /** Items and goods together, discounts and fees included; `total` is null while a price is missing. */
+  /** Items, goods and costs together, discounts and fees included; `total` is null while a price is missing. */
   price: { currency: string; total: number | null };
   weightKg: number;
   createdAt: string;

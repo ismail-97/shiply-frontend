@@ -69,7 +69,11 @@ export function PriceSection({
           )
         }
       />
-      {quote.total === null && manages && <Alert tone="info">{t.missing}</Alert>}
+      {quote.total === null && manages && (
+        <Alert tone="info">
+          {quote.lines.some((l) => l.amount === null) ? t.missing : t.chargeMissing}
+        </Alert>
+      )}
       {manages && (
         <PaymentsList
           dict={dict}

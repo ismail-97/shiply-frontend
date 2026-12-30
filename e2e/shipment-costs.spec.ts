@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { PASSWORD, expectNoSidewaysScroll, seedCompany, signIn, watchErrors } from "./helpers";
 
-test("costs added to a shipment come out of the profit, and editors never see them", async ({
+test("costs added to a shipment are paid by the customer and never count as profit", async ({
   page,
   browser,
 }, info) => {
@@ -20,6 +20,17 @@ test("costs added to a shipment come out of the profit, and editors never see th
   const mona = (await (await api.get("/shipments")).json()).items[0];
   await api.patch(`/shipments/${mona.id}`, { data: { assigneeIds: [team.items[0].id] } });
 
+  const unpriced = await (await api.get(`/shipments/${mona.id}/price`)).json();
+  const overrides = unpriced.lines.map((l: { categoryId: string }) => ({
+    categoryId: l.categoryId,
+    unit: "unit",
+    amount: 300_00,
+  }));
+  expect(
+    (await api.put(`/shipments/${mona.id}/pricing`, { data: { overrides } })).ok(),
+  ).toBeTruthy();
+  const before = await (await api.get(`/shipments/${mona.id}/price`)).json();
+  expect(before.currency).toBe("EGP");
   const errors = watchErrors(page);
   await signIn(page, company.email);
   await page.goto("/en/shipments");
@@ -40,15 +51,38 @@ test("costs added to a shipment come out of the profit, and editors never see th
   await costs.getByLabel("Rate: 1 USD in EGP").fill("40");
   await add.last().click();
   await expect(costs.getByText(/USD.2\.00|\$2\.00/)).toContainText("80.00");
+  // Both are on the customer's price at once, without reopening the drawer.
+  const price = page
+    .getByRole("dialog")
+    .first()
+    .locator("section", {
+      has: page.getByRole("heading", { name: "Price", exact: true }),
+    });
+  await expect(price.getByText("Delivery")).toBeVisible();
+  await expect(price.getByText("Taxi")).toBeVisible();
+  const quote = await (await api.get(`/shipments/${mona.id}/price`)).json();
+  expect(quote.charges).toEqual([
+    { label: "Delivery", amount: 50_00 },
+    { label: "Taxi", amount: 80_00 },
+  ]);
+  expect(quote.total).toBe(before.total + 130_00);
   await costs.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("drawer.png"), animations: "disabled" });
 
-  // 100 for the ticket, and 130 for the shipment.
+  // The customer pays it all; what is left after the ticket is the price without the costs.
+  const paidOn = new Date().toISOString().slice(0, 10);
+  const payment = { amount: quote.total, currency: "EGP", rates: [], paidOn };
+  expect((await api.post(`/shipments/${mona.id}/payments`, { data: payment })).ok()).toBeTruthy();
+  const reports = await (await api.get("/reports/tickets")).json();
+  expect(reports.items[0]).toMatchObject({
+    revenue: quote.total,
+    shipmentCosts: 130_00,
+    profit: before.total - 100_00,
+  });
   await page.goto("/en/reports");
   await page.getByRole("button", { name: "By trip" }).click();
   const row = page.getByRole("row", { name: /ahmed hassan/i });
   await expect(row).toContainText("130.00");
-  await expect(row).toContainText(/-.*230\.00/);
   await page.screenshot({ path: info.outputPath("report.png"), animations: "disabled" });
   await row.getByText("ahmed hassan").click();
   const trip = page.getByRole("dialog").first();
@@ -61,7 +95,8 @@ test("costs added to a shipment come out of the profit, and editors never see th
   await signIn(editor, email);
   await editor.goto("/en/shipments");
   await editor.getByRole("button", { name: "Mona Adel", exact: true }).click();
-  await expect(editor.getByRole("heading", { name: "Delivery" })).toBeVisible();
+  await expect(editor.getByRole("heading", { name: "Price", exact: true })).toBeVisible();
+  await expect(editor.getByText("Taxi")).toBeVisible();
   await expect(editor.getByText("Shipment costs")).toHaveCount(0);
   await context.close();
   expect(errors).toEqual([]);

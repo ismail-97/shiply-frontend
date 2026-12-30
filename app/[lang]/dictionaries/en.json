@@ -450,7 +450,8 @@
     "CHAT_FILE_NOT_FOUND": "That file isn't available any more.",
     "PRODUCT_NOT_FOUND": "This product was not found or is archived.",
     "GOODS_NOT_FOUND": "This line of goods no longer exists. Reload and try again.",
-    "GOODS_CURRENCY_MISMATCH": "A shipment has one currency. This one already has prices in another."
+    "GOODS_CURRENCY_MISMATCH": "A shipment has one currency. This one already has prices in another.",
+    "COST_ALREADY_PAID": "The customer already paid for this cost. Void the payment first."
   },
   "validation": {
     "required": "This field is required.",
@@ -670,7 +671,9 @@
     "noCosts": "No costs yet.",
     "removeCost": "Remove",
     "shipmentCosts": "Shipment costs",
-    "shipmentCostsHint": "Taken out of the profit in reports. The customer does not see or pay them."
+    "shipmentCostsHint": "The customer pays these on top of the price. They are not counted as profit.",
+    "noRate": "No exchange rate",
+    "chargeMissing": "A shipment cost has no exchange rate for this price. Remove it and add it again."
   },
   "pricing": {
     "title": "Price lists",

@@ -36,7 +36,7 @@ export interface TripDetail extends TripReport {
     id: string;
     number: number;
     customerName: string;
-    invoiced: { currency: string; total: number; paid: number } | null;
+    invoiced: { currency: string; total: number | null; paid: number } | null;
     estimate: { currency: string; total: number | null } | null;
     /** In the company's currency. */
     costs: number;

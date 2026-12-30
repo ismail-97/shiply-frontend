@@ -240,6 +240,8 @@ export function ShipmentDetail({
               title={dict.money.shipmentCosts}
               hint={dict.money.shipmentCostsHint}
               path={`/shipments/${shipment.id}/costs`}
+              priceCurrency={shipment.price.currency}
+              onChanged={reload}
             />
           )}
 
