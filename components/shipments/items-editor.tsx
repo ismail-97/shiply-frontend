@@ -53,7 +53,7 @@ export function ItemsEditor({
             key={row.key}
             role="group"
             aria-label={row.categoryName || t.category}
-            className="grid items-end gap-2 rounded-lg border border-line p-3 sm:grid-cols-[1.4fr_1.4fr_5rem_6rem_auto]"
+            className="flex flex-col gap-3 rounded-lg border border-line p-3"
           >
             <div className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
@@ -92,29 +92,6 @@ export function ItemsEditor({
                   )}
                 </CreateButton>
               )}
-            </div>
-            <Field
-              label={t.description}
-              value={row.description}
-              onChange={(e) => set(row.key, { description: e.target.value })}
-            />
-            <Field
-              label={t.quantity}
-              type="number"
-              min="1"
-              step="1"
-              value={row.quantity}
-              onChange={(e) => set(row.key, { quantity: e.target.value })}
-            />
-            <Field
-              label={t.weightKg}
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={row.weightKg}
-              onChange={(e) => set(row.key, { weightKg: e.target.value })}
-            />
-            <span className="flex justify-end">
               <RemoveButton
                 words={dict.master}
                 label={dict.master.remove}
@@ -126,7 +103,32 @@ export function ItemsEditor({
                 disabled={!isValidItem(row)}
                 onClick={() => open.fold(row.key)}
               />
-            </span>
+            </div>
+            <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-3">
+              <div className="max-sm:col-span-2">
+                <Field
+                  label={t.description}
+                  value={row.description}
+                  onChange={(e) => set(row.key, { description: e.target.value })}
+                />
+              </div>
+              <Field
+                label={t.quantity}
+                type="number"
+                min="1"
+                step="1"
+                value={row.quantity}
+                onChange={(e) => set(row.key, { quantity: e.target.value })}
+              />
+              <Field
+                label={t.weightKg}
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={row.weightKg}
+                onChange={(e) => set(row.key, { weightKg: e.target.value })}
+              />
+            </div>
           </div>
         ),
       )}

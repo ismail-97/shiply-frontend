@@ -1,5 +1,5 @@
 import { formatLocalDay } from "@/lib/dates";
-import { ArrowRight, Banknote, Plane, UserRound, Weight } from "lucide-react";
+import { ArrowRight, Plane, UserRound, Weight } from "lucide-react";
 import { ChatButton } from "@/components/chat/chat-button";
 import { formatKg, formatMoney } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
@@ -89,24 +89,25 @@ export function ShipmentCard({
         <span className="truncate capitalize">{s.leg.travelerName}</span>
       </p>
 
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-2">
-        <div className="flex min-w-0 flex-col gap-0.5 text-xs font-semibold whitespace-nowrap">
-          <span className="flex items-center gap-1">
-            <Weight aria-hidden className="size-3.5 text-muted" />
-            {formatKg(s.weightKg, lang)}
-          </span>
-          {s.items.length + s.goods.length > 0 && (
-            <span className="flex items-center gap-1">
-              <Banknote aria-hidden className="size-3.5 text-muted" />
-              <span className="sr-only">{dict.money.price}</span>
-              {s.price.total === null ? (
-                <span className="font-normal text-muted">{dict.money.noPrice}</span>
-              ) : (
-                formatMoney(s.price.total, s.price.currency, lang)
-              )}
+      {/* A line of its own: amounts can be long, and the last line is shared with the assignees. */}
+      {s.items.length + s.goods.length > 0 && (
+        <p className="flex flex-wrap items-baseline justify-between gap-x-2 border-t border-line pt-2">
+          <span className="text-xs text-muted">{dict.money.price}</span>
+          {s.price.total === null ? (
+            <span className="text-xs text-muted">{dict.money.noPrice}</span>
+          ) : (
+            <span className="ms-auto min-w-0 font-bold break-words tabular-nums">
+              {formatMoney(s.price.total, s.price.currency, lang)}
             </span>
           )}
-        </div>
+        </p>
+      )}
+
+      <div className="flex items-center justify-between gap-2 border-t border-line pt-2">
+        <span className="flex items-center gap-1 text-xs font-semibold whitespace-nowrap">
+          <Weight aria-hidden className="size-3.5 text-muted" />
+          {formatKg(s.weightKg, lang)}
+        </span>
         <span className="flex items-center gap-2">
           <AssigneeAvatars dict={dict} assignees={s.assignees} />
           <ChatButton
