@@ -5,6 +5,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { ArchivedFilter } from "@/components/master/archived-filter";
 import { RowActions } from "@/components/master/row-actions";
+import type { StockDict } from "@/components/stock/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
@@ -15,7 +16,7 @@ import { FlightTemplatesSection } from "./flight-templates-section";
 import { formatFlightTime, formatKg } from "./format";
 import type { Flight, TravelDict } from "./types";
 
-export function FlightsPage({ dict, lang }: { dict: TravelDict; lang: string }) {
+export function FlightsPage({ dict, lang }: { dict: TravelDict & StockDict; lang: string }) {
   const t = dict.flights;
   const query = usePaginatedQuery<Flight>({
     path: "/flights",

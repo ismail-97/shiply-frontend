@@ -35,7 +35,11 @@ export interface Rate {
 
 export interface Payment {
   id: string;
-  shipment: { id: string; number: number; customerName: string };
+  /** A refund is money given back; amounts are positive either way. */
+  kind: "payment" | "refund";
+  /** It is for a shipment or for an order, never both. */
+  shipment: { id: string; number: number; customerName: string } | null;
+  order: { id: string; number: number; customerName: string } | null;
   amount: number;
   currency: string;
   invoiceAmount: number;

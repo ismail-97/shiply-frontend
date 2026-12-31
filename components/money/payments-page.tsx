@@ -6,6 +6,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { formatMoney } from "@/components/travel/format";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
+import { format } from "@/lib/i18n/format";
 import type { Payment } from "@/lib/money/types";
 
 type Dict = Pick<Dictionary, "errors" | "table" | "money">;
@@ -16,13 +17,18 @@ export function PaymentsPage({ lang, dict }: { lang: string; dict: Dict }) {
     path: "/payments",
     initialSort: { sort: "created", order: "desc" },
   });
-  const title = (p: Payment) => `#${p.shipment.number} · ${p.shipment.customerName}`;
+  const title = ({ shipment, order }: Payment) =>
+    order
+      ? `${format(t.order, { number: order.number })} · ${order.customerName}`
+      : `#${shipment!.number} · ${shipment!.customerName}`;
+  /** Money given back shows as less than nothing received. */
+  const signed = (p: Payment, amount: number) => (p.kind === "refund" ? -amount : amount);
 
   const columns: Column<Payment>[] = [
     { key: "date", header: t.date, sortKey: "paid", cell: (p) => formatLocalDay(p.paidOn, lang) },
     {
-      key: "shipment",
-      header: t.shipment,
+      key: "for",
+      header: t.paidFor,
       cell: (p) => <span className="font-medium">{title(p)}</span>,
     },
     {
@@ -30,14 +36,14 @@ export function PaymentsPage({ lang, dict }: { lang: string; dict: Dict }) {
       header: t.amount,
       cell: (p) => (
         <span className={p.voided ? "text-muted line-through" : undefined}>
-          {formatMoney(p.amount, p.currency, lang)}
+          {formatMoney(signed(p, p.amount), p.currency, lang)}
         </span>
       ),
     },
     {
       key: "settled",
       header: t.settled,
-      cell: (p) => formatMoney(p.invoiceAmount, p.invoiceCurrency, lang),
+      cell: (p) => formatMoney(signed(p, p.invoiceAmount), p.invoiceCurrency, lang),
     },
     { key: "by", header: t.by, cell: (p) => p.createdBy },
     { key: "state", header: t.state, cell: (p) => (p.voided ? t.isVoided : t.valid) },

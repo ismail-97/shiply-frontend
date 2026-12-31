@@ -78,7 +78,7 @@ export function PriceSection({
         <PaymentsList
           dict={dict}
           lang={lang}
-          shipmentId={shipmentId}
+          filter={`shipmentId=${shipmentId}`}
           version={version}
           onChanged={onChanged}
         />
@@ -95,8 +95,9 @@ export function PriceSection({
               <PaymentForm
                 dict={dict}
                 lang={lang}
-                shipmentId={shipmentId}
-                quote={quote}
+                path={`/shipments/${shipmentId}/payments`}
+                currency={quote.currency}
+                balance={quote.balance ?? 0}
                 onDone={done}
               />
             ) : (

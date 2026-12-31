@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatQuantity, perUnit } from "@/components/goods/unit";
 import { formatKg, formatMoney } from "@/components/travel/format";
 import { format } from "@/lib/i18n/format";
 import type { Quote, QuoteLine } from "@/lib/money/types";
@@ -19,8 +20,11 @@ export function QuoteCard({
   const money = (minor: number) => formatMoney(minor, quote.currency, lang);
   const basis = (l: QuoteLine) =>
     [
-      l.unit === "unit" ? `× ${l.quantity}` : formatKg(l.weightKg ?? 0, lang),
-      l.unitAmount !== null && `${money(l.unitAmount)} ${l.unit === "unit" ? t.perUnit : t.perKg}`,
+      // Items by kg are charged by weight, goods by their quantity.
+      l.kind === "goods" || l.unit === "unit"
+        ? formatQuantity(l.quantity, l.unit ?? "unit", lang)
+        : formatKg(l.weightKg ?? 0, lang),
+      l.unitAmount !== null && `${money(l.unitAmount)} ${perUnit(t, l.unit ?? "kg")}`,
       l.manual && t.byHand,
     ]
       .filter(Boolean)

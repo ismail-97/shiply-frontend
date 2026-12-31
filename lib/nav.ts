@@ -9,11 +9,13 @@ import {
   Plane,
   Settings,
   ShoppingBasket,
+  ShoppingCart,
   Tag,
   Ticket as TicketIcon,
   UserRound,
   Users,
   BarChart3,
+  Warehouse,
   type LucideIcon,
 } from "lucide-react";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
@@ -50,6 +52,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "travelers", path: "/travelers", icon: Briefcase, roles: STAFF_ROLES, available: true },
   { key: "categories", path: "/categories", icon: Layers, roles: STAFF_ROLES, available: true },
   { key: "goods", path: "/goods", icon: ShoppingBasket, roles: STAFF_ROLES, available: true },
+  { key: "stock", path: "/stock", icon: Warehouse, roles: ADMIN_ROLES, available: true },
+  { key: "orders", path: "/orders", icon: ShoppingCart, roles: ADMIN_ROLES, available: true },
   { key: "airlines", path: "/airlines", icon: PlaneTakeoff, roles: STAFF_ROLES, available: true },
   {
     key: "baggageTypes",

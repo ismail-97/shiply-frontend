@@ -19,13 +19,14 @@ import type { ShipmentsDict } from "@/lib/shipments/types";
 export function PaymentsList({
   dict,
   lang,
-  shipmentId,
+  filter,
   version,
   onChanged,
 }: {
   dict: ShipmentsDict;
   lang: string;
-  shipmentId: string;
+  /** Whose they are, e.g. "shipmentId=<id>". */
+  filter: string;
   version: number;
   onChanged: () => void;
 }) {
@@ -33,7 +34,7 @@ export function PaymentsList({
   const [voiding, setVoiding] = useState<Payment | null>(null);
   const [filesOf, setFilesOf] = useState<Payment | null>(null);
   const { data, error } = useApiResource<Paginated<Payment>>(
-    `/payments?shipmentId=${shipmentId}&limit=100`,
+    `/payments?${filter}&limit=100`,
     dict.errors,
     version,
   );
@@ -49,6 +50,7 @@ export function PaymentsList({
           <li key={p.id} className="flex items-start justify-between gap-3 py-2">
             <div className={p.voided ? "text-muted" : undefined}>
               <p className={p.voided ? "line-through" : "font-medium"}>
+                {p.kind === "refund" && `${t.refund}: `}
                 {money(p.amount, p.currency)}
               </p>
               <p className="text-xs text-muted">

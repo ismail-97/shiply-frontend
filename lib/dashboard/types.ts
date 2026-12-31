@@ -27,10 +27,16 @@ export interface Owed {
   unpriced: number;
 }
 
-export interface DashboardData {
+export interface ToCollect {
+  payments: { unpaid: number; partial: number };
+  owed: { unpaid: Owed; partial: Owed };
+}
+
+/** The amounts to collect at the top level are those of shipments. */
+export interface DashboardData extends ToCollect {
   soon: DashboardFlight[];
   recent: DashboardFlight[];
   byStatus: Record<OpenStatus, number>;
-  payments: { unpaid: number; partial: number };
-  owed: { unpaid: Owed; partial: Owed };
+  /** Null for those who may not see orders. */
+  orders: ToCollect | null;
 }

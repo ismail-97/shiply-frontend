@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { formatQuantity } from "@/components/goods/unit";
 import { formatKg } from "@/components/travel/format";
+import type { PriceUnit } from "@/lib/money/types";
 import type { ShipmentItem, ShipmentsDict } from "@/lib/shipments/types";
 
 export function ItemsList({
@@ -10,7 +12,11 @@ export function ItemsList({
 }: {
   dict: ShipmentsDict;
   lang: string;
-  items: (Omit<ShipmentItem, "id" | "categoryId" | "weightKg"> & { weightKg: number | null })[];
+  items: (Omit<ShipmentItem, "id" | "categoryId" | "weightKg"> & {
+    weightKg: number | null;
+    /** Goods may be counted in kg; everything else is in pieces. */
+    unit?: PriceUnit;
+  })[];
   /** Sits beside the heading. */
   action?: ReactNode;
 }) {
@@ -35,8 +41,8 @@ export function ItemsList({
                 {i.description && <span className="text-muted"> · {i.description}</span>}
               </span>
               <span className="shrink-0">
-                × {i.quantity}
-                {i.weightKg !== null && ` · ${formatKg(i.weightKg, lang)}`}
+                {formatQuantity(i.quantity, i.unit ?? "unit", lang)}
+                {i.unit !== "kg" && i.weightKg !== null && ` · ${formatKg(i.weightKg, lang)}`}
               </span>
             </li>
           ))}

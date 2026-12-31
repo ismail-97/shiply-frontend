@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { AmountField } from "@/components/goods/amount-field";
+import { amountOf, costLabel, formatQuantity, perUnit } from "@/components/goods/unit";
 import { GoodsTotals } from "@/components/goods/totals";
 import type { GoodsCost, GoodsCosts } from "@/components/goods/types";
 import { RateField, toRate } from "@/components/money/rate-field";
@@ -13,6 +14,7 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import type { Shipment, ShipmentGoods, ShipmentsDict } from "@/lib/shipments/types";
+import { ToStockForm } from "./to-stock-form";
 import { pairOf, savedRates, type Rates } from "./goods-rows";
 
 /** The goods of a shipment. With `costs`, which only owner and admin get, also what is left. */
@@ -23,6 +25,7 @@ export function GoodsList({
   costs,
   action,
   onChanged,
+  onArchived,
 }: {
   dict: ShipmentsDict;
   lang: string;
@@ -31,11 +34,14 @@ export function GoodsList({
   /** Sits beside the heading. */
   action?: ReactNode;
   onChanged: () => void;
+  /** Its last goods went to the stock, so the shipment was archived. */
+  onArchived: () => void;
 }) {
   const t = dict.goods;
   const { goods } = shipment;
   const currency = shipment.goodsCurrency!;
   const [editing, setEditing] = useState<ShipmentGoods | null>(null);
+  const [moving, setMoving] = useState<ShipmentGoods | null>(null);
   const totalKg = goods.reduce((sum, g) => sum + (g.weightKg ?? 0), 0);
   const costOf = (g: ShipmentGoods) => costs?.lines.find((l) => l.id === g.id)?.cost ?? null;
 
@@ -62,14 +68,15 @@ export function GoodsList({
                 <div className="min-w-0">
                   <p className="font-medium break-words">{g.productName}</p>
                   <p className="text-xs text-muted">
-                    × {g.quantity} · {formatMoney(g.price, currency, lang)} {dict.money.perUnit}
-                    {g.weightKg !== null && ` · ${formatKg(g.weightKg, lang)}`}
+                    {formatQuantity(g.quantity, g.unit, lang)} ·{" "}
+                    {formatMoney(g.price, currency, lang)} {perUnit(dict.money, g.unit)}
+                    {g.unit === "unit" && g.weightKg !== null && ` · ${formatKg(g.weightKg, lang)}`}
                   </p>
                   {costs && (
                     <p className="flex flex-wrap items-center gap-x-2 text-xs">
                       {cost ? (
                         <span className="text-muted">
-                          {t.cost}: {formatMoney(cost.amount, cost.currency, lang)}
+                          {costLabel(t, g.unit)}: {formatMoney(cost.amount, cost.currency, lang)}
                           {cost.currency !== cost.baseCurrency &&
                             ` · ${t.totalCost}: ${formatMoney(cost.baseAmount, cost.baseCurrency, lang)}`}
                         </span>
@@ -86,11 +93,20 @@ export function GoodsList({
                           {t.setCost}
                         </button>
                       )}
+                      {!shipment.archivedAt && (
+                        <button
+                          type="button"
+                          onClick={() => setMoving(g)}
+                          className="rounded font-medium text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                        >
+                          {t.toStock}
+                        </button>
+                      )}
                     </p>
                   )}
                 </div>
                 <span className="shrink-0">
-                  {formatMoney(g.price * g.quantity, currency, lang)}
+                  {formatMoney(amountOf(g.price, g.quantity), currency, lang)}
                 </span>
               </li>
             );
@@ -113,6 +129,7 @@ export function GoodsList({
           <DialogContent title={t.setCost} description={editing.productName}>
             <CostForm
               dict={dict}
+              label={costLabel(t, editing.unit)}
               path={`/shipments/${shipment.id}/goods/${editing.id}/cost`}
               base={costs.baseCurrency}
               cost={costOf(editing)}
@@ -124,18 +141,38 @@ export function GoodsList({
           </DialogContent>
         )}
       </Dialog>
+
+      <Dialog open={moving !== null} onOpenChange={(o) => !o && setMoving(null)}>
+        {moving && (
+          <DialogContent title={t.toStock} description={moving.productName}>
+            <ToStockForm
+              dict={dict}
+              shipment={shipment}
+              line={moving}
+              hasCost={costOf(moving) !== null}
+              onDone={(shipmentArchived) => {
+                setMoving(null);
+                onChanged();
+                if (shipmentArchived) onArchived();
+              }}
+            />
+          </DialogContent>
+        )}
+      </Dialog>
     </section>
   );
 }
 
 function CostForm({
   dict,
+  label,
   path,
   base,
   cost,
   onDone,
 }: {
   dict: ShipmentsDict;
+  label: string;
   path: string;
   base: string;
   cost: GoodsCost | null;
@@ -181,7 +218,7 @@ function CostForm({
       {error && <Alert>{error}</Alert>}
       <AmountField
         dict={dict}
-        label={t.cost}
+        label={label}
         amount={amount}
         currency={currency}
         onAmount={setAmount}

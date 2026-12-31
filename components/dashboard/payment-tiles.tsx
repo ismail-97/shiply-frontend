@@ -2,7 +2,7 @@ import { CircleDollarSign, Coins } from "lucide-react";
 import Link from "next/link";
 import { formatMoney } from "@/components/travel/format";
 import { format } from "@/lib/i18n/format";
-import type { DashboardData, DashboardDict } from "@/lib/dashboard/types";
+import type { DashboardDict, ToCollect } from "@/lib/dashboard/types";
 import { cn } from "@/lib/utils";
 
 const TILES = [
@@ -19,13 +19,14 @@ const TILES = [
 ] as const;
 
 export function PaymentTiles({
-  counts,
-  owed,
+  toCollect: { payments, owed },
+  href,
   lang,
   dict,
 }: {
-  counts: DashboardData["payments"];
-  owed: DashboardData["owed"];
+  toCollect: ToCollect;
+  /** Where the tiles lead. */
+  href: string;
   lang: string;
   dict: Pick<DashboardDict, "dashboard" | "payment">;
 }) {
@@ -34,7 +35,7 @@ export function PaymentTiles({
       {TILES.map(({ key, Icon, tone }) => (
         <li key={key} className="min-w-0">
           <Link
-            href={`/${lang}/shipments`}
+            href={href}
             className={cn(
               "flex h-full items-center gap-4 rounded-2xl border p-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent",
               tone,
@@ -48,7 +49,7 @@ export function PaymentTiles({
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-3xl font-semibold tabular-nums tracking-tight">
-                {counts[key]}
+                {payments[key]}
               </span>
               <span className="truncate text-sm font-medium">{dict.payment[key]}</span>
             </span>

@@ -3,6 +3,14 @@
 import type { Dispatch, SetStateAction } from "react";
 import { AmountField } from "@/components/goods/amount-field";
 import { ProductForm } from "@/components/goods/product-form";
+import {
+  amountOf,
+  costLabel,
+  formatQuantity,
+  perUnit,
+  priceLabel,
+  quantityStep,
+} from "@/components/goods/unit";
 import { GoodsTotals } from "@/components/goods/totals";
 import type { Product } from "@/components/goods/types";
 import { RateField } from "@/components/money/rate-field";
@@ -82,16 +90,16 @@ export function GoodsEditor({
         dict={dict}
         name={row.productName}
         details={[
-          `× ${row.quantity}`,
-          `${formatMoney(price, currency!, lang)} ${dict.money.perUnit}`,
-          Number(row.weightKg) > 0 && formatKg(Number(row.weightKg), lang),
+          formatQuantity(quantity, row.unit, lang),
+          `${formatMoney(price, currency!, lang)} ${perUnit(dict.money, row.unit)}`,
+          row.unit === "unit" && Number(row.weightKg) > 0 && formatKg(Number(row.weightKg), lang),
           seesCosts &&
             row.cost !== "" &&
-            `${t.cost}: ${formatMoney(Math.round(Number(row.cost) * minorFactor(costCurrency)), costCurrency, lang)}`,
+            `${costLabel(t, row.unit)}: ${formatMoney(Math.round(Number(row.cost) * minorFactor(costCurrency)), costCurrency, lang)}`,
         ]
           .filter(Boolean)
           .join(" · ")}
-        amount={formatMoney(price * quantity, currency!, lang)}
+        amount={formatMoney(amountOf(price, quantity), currency!, lang)}
         onEdit={() => open.edit(row.key)}
         onRemove={() => remove(row.key)}
       />
@@ -157,26 +165,28 @@ export function GoodsEditor({
             </div>
             <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-3">
               <Field
-                label={dict.shipments.quantity}
+                label={row.unit === "kg" ? t.quantityKg : dict.shipments.quantity}
                 type="number"
-                min="1"
-                step="1"
+                min={quantityStep(row.unit)}
+                step={quantityStep(row.unit)}
                 value={row.quantity}
                 onChange={(e) => set(row.key, (r) => withQuantity(r, e.target.value))}
               />
-              <Field
-                label={t.lineWeight}
-                type="number"
-                min="0"
-                step="0.01"
-                value={row.weightKg}
-                onChange={(e) =>
-                  set(row.key, (r) => ({ ...r, weightKg: e.target.value, pieceKg: null }))
-                }
-              />
+              {row.unit === "unit" && (
+                <Field
+                  label={t.lineWeight}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={row.weightKg}
+                  onChange={(e) =>
+                    set(row.key, (r) => ({ ...r, weightKg: e.target.value, pieceKg: null }))
+                  }
+                />
+              )}
               <div className="max-sm:col-span-2">
                 <Field
-                  label={currency ? `${t.price} (${currency})` : t.price}
+                  label={`${priceLabel(t, row.unit)}${currency ? ` (${currency})` : ""}`}
                   type="number"
                   min="0"
                   step="any"
@@ -188,7 +198,7 @@ export function GoodsEditor({
             {seesCosts && base && (
               <AmountField
                 dict={dict}
-                label={t.cost}
+                label={costLabel(t, row.unit)}
                 amount={row.cost}
                 currency={row.costCurrency ?? base}
                 onAmount={(cost) => set(row.key, (r) => ({ ...r, cost }))}

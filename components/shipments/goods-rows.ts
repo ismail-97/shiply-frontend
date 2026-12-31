@@ -1,8 +1,9 @@
 import type { Line } from "@/components/goods/calculate";
 import type { GoodsCost, GoodsCosts, Product } from "@/components/goods/types";
+import { isQuantity, toQuantity } from "@/components/goods/unit";
 import { toRate, type RateValue } from "@/components/money/rate-field";
 import { minorFactor } from "@/components/travel/format";
-import type { Rate } from "@/lib/money/types";
+import type { PriceUnit, Rate } from "@/lib/money/types";
 import type { ShipmentGoods } from "@/lib/shipments/types";
 
 export interface GoodsRow {
@@ -11,6 +12,7 @@ export interface GoodsRow {
   id?: string;
   productId: string;
   productName: string;
+  unit: PriceUnit;
   quantity: string;
   /** Of the whole line. */
   weightKg: string;
@@ -22,6 +24,8 @@ export interface GoodsRow {
   costCurrency: string | null;
   savedCost: GoodsCost | null;
   savedProductId: string | null;
+  /** The saved line keeps what it is counted in, whatever happened to its product since. */
+  savedUnit: PriceUnit | null;
 }
 
 /** One rate per currency for all the lines bought in it. */
@@ -33,6 +37,7 @@ export const emptyGoods = (): GoodsRow => ({
   key: crypto.randomUUID(),
   productId: "",
   productName: "",
+  unit: "unit",
   quantity: "1",
   weightKg: "",
   pieceKg: null,
@@ -41,6 +46,7 @@ export const emptyGoods = (): GoodsRow => ({
   costCurrency: null,
   savedCost: null,
   savedProductId: null,
+  savedUnit: null,
 });
 
 const typed = (minor: number, currency: string) => String(minor / minorFactor(currency));
@@ -59,6 +65,7 @@ export function toGoodsRows(
       id: g.id,
       productId: g.productId,
       productName: g.productName,
+      unit: g.unit,
       quantity: String(g.quantity),
       weightKg: g.weightKg === null ? "" : String(g.weightKg),
       pieceKg: null,
@@ -67,6 +74,7 @@ export function toGoodsRows(
       costCurrency: cost?.currency ?? null,
       savedCost: cost,
       savedProductId: g.productId,
+      savedUnit: g.unit,
     };
   });
 }
@@ -106,6 +114,7 @@ export function withProduct(
     ...row,
     productId: product.id,
     productName: product.name,
+    unit: (product.id === row.savedProductId && row.savedUnit) || product.unit,
     pieceKg: product.weightKg,
     weightKg: product.weightKg === null ? "" : lineWeight(product.weightKg, row.quantity),
     price: price && price.currency === currency ? typed(price.amount, currency) : "",
@@ -116,8 +125,7 @@ export function withProduct(
 
 export const isValidGoods = (r: GoodsRow) =>
   r.productId !== "" &&
-  Number.isInteger(Number(r.quantity)) &&
-  Number(r.quantity) >= 1 &&
+  isQuantity(r.quantity, r.unit) &&
   r.price !== "" &&
   Number(r.price) >= 0 &&
   Number(r.weightKg) >= 0 &&
@@ -157,7 +165,7 @@ export const lacksRate = (rows: readonly GoodsRow[], context: Context) =>
   rows.some((r) => costOf(r, context).missingRate);
 
 export const toLine = (row: GoodsRow, context: Context): Line => ({
-  quantity: Number(row.quantity) || 0,
+  quantity: toQuantity(row.quantity) || 0,
   price: minorOf(row.price, context.currency) || 0,
   cost: costOf(row, context).cost,
 });
@@ -171,8 +179,9 @@ export function toGoodsBody(rows: readonly GoodsRow[], context: Context, seesCos
       return {
         ...(r.id && { id: r.id }),
         productId: r.productId,
-        quantity: Number(r.quantity),
-        weightKg: Math.round(Number(r.weightKg) * 100) / 100 || null,
+        quantity: toQuantity(r.quantity),
+        // The server weighs goods in kg by their quantity.
+        weightKg: r.unit === "kg" ? null : Math.round(Number(r.weightKg) * 100) / 100 || null,
         price: minorOf(r.price, context.currency),
         // The server drops the cost of a line whose product changed, so then it is sent too.
         ...(seesCosts && (changed || r.productId !== r.savedProductId) && { cost }),

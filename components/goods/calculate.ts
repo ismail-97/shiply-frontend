@@ -1,4 +1,5 @@
 import { minorFactor } from "@/components/travel/format";
+import { amountOf } from "./unit";
 import type { Rate } from "@/lib/money/types";
 
 /** Minor units of another currency, at a confirmed rate in either direction. Null without one. */
@@ -19,7 +20,7 @@ export function convert(
 
 export interface Line {
   quantity: number;
-  /** One piece, in the currency the goods are sold in. */
+  /** One piece or kg, in the currency the goods are sold in. */
   price: number;
   cost: { amount: number; currency: string; rate: Rate | null } | null;
 }
@@ -29,9 +30,10 @@ export function totalsOf(lines: readonly Line[], currency: string) {
   let sales = 0;
   let cost: number | null = 0;
   for (const l of lines) {
-    sales += l.price * l.quantity;
+    sales += amountOf(l.price, l.quantity);
     const own =
-      l.cost && convert(l.cost.amount * l.quantity, l.cost.currency, currency, l.cost.rate);
+      l.cost &&
+      convert(amountOf(l.cost.amount, l.quantity), l.cost.currency, currency, l.cost.rate);
     cost = cost === null || own === null ? null : cost + own;
   }
   return { sales, cost, profit: cost === null ? null : sales - cost };

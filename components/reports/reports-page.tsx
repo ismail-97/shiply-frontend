@@ -8,20 +8,21 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { format } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
+import { LooseStockReport } from "./loose-stock-report";
+import { Profit } from "./profit";
 import { TripDetail } from "./trip-detail";
 import {
   formatMonth,
+  type Money,
   type MonthReport,
   type ReportsDict,
   type Totals,
   type TripReport,
 } from "./types";
 
-type Money = (minor: number) => string;
-
 export function ReportsPage({ dict, lang }: { dict: ReportsDict; lang: string }) {
   const t = dict.reports;
-  const [view, setView] = useState<"trips" | "months">("months");
+  const [view, setView] = useState<"months" | "trips" | "looseStock">("months");
   const { data: settings } = useApiResource<{ baseCurrency: string }>("/settings", dict.errors);
   const money: Money = (minor) =>
     settings ? formatMoney(minor, settings.baseCurrency, lang) : "…";
@@ -38,7 +39,7 @@ export function ReportsPage({ dict, lang }: { dict: ReportsDict; lang: string })
           aria-label={t.title}
           className="flex gap-0.5 rounded-xl border border-line bg-background p-1"
         >
-          {(["months", "trips"] as const).map((id) => (
+          {(["months", "trips", "looseStock"] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -57,11 +58,9 @@ export function ReportsPage({ dict, lang }: { dict: ReportsDict; lang: string })
         </div>
       </header>
 
-      {view === "trips" ? (
-        <Trips dict={dict} lang={lang} money={money} />
-      ) : (
-        <Months dict={dict} lang={lang} money={money} />
-      )}
+      {view === "months" && <Months dict={dict} lang={lang} money={money} />}
+      {view === "trips" && <Trips dict={dict} lang={lang} money={money} />}
+      {view === "looseStock" && <LooseStockReport dict={dict} lang={lang} money={money} />}
     </div>
   );
 }
@@ -94,6 +93,20 @@ function totalColumns<T extends Totals>(
     },
     { key: "ticketShare", header: t.ticketShare, cell: (r) => money(r.ticketShare) },
     { key: "goodsCosts", header: t.goodsCosts, cell: (r) => money(r.goodsCosts) },
+    {
+      key: "stockCosts",
+      header: t.stockCosts,
+      cell: (r) => (
+        <>
+          {money(r.stockCosts)}
+          {r.stockLosses > 0 && (
+            <span className="block text-xs text-muted">
+              {format(t.lostShort, { amount: money(r.stockLosses) })}
+            </span>
+          )}
+        </>
+      ),
+    },
     { key: "shipmentCosts", header: t.shipmentCosts, cell: (r) => money(r.shipmentCosts) },
     { key: "otherCosts", header: t.otherCosts, cell: (r) => money(r.otherCosts) },
     {
@@ -101,10 +114,15 @@ function totalColumns<T extends Totals>(
       header: t.profit,
       cell: (r) => {
         const value = profit(r);
-        return value === null ? (
-          "—"
-        ) : (
-          <span className={cn("font-semibold", value < 0 && "text-danger")}>{money(value)}</span>
+        return (
+          <>
+            <Profit value={value} money={money} />
+            {value !== null && r.stockOpenCosts > 0 && (
+              <span className="block text-xs text-muted">
+                {format(t.notFinal, { amount: money(r.stockOpenCosts) })}
+              </span>
+            )}
+          </>
         );
       },
     },
@@ -188,6 +206,11 @@ function Months({ dict, lang, money }: { dict: ReportsDict; lang: string; money:
           {r.incomplete > 0 && (
             <span className="block text-xs text-danger">
               {format(t.leftOut, { count: r.incomplete })}
+            </span>
+          )}
+          {r.open > 0 && (
+            <span className="block text-xs text-muted">
+              {format(t.openTrips, { count: r.open })}
             </span>
           )}
         </>

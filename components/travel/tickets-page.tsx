@@ -8,6 +8,7 @@ import { ArchivedFilter } from "@/components/master/archived-filter";
 import { RowActions } from "@/components/master/row-actions";
 import { TicketImport } from "@/components/import/ticket-import";
 import type { ImportDict } from "@/components/import/types";
+import type { StockDict } from "@/components/stock/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
@@ -18,7 +19,7 @@ import { TicketDetails } from "./ticket-details";
 import { TicketForm } from "./ticket-form";
 import { canImport, canSeeMoney, type Ticket } from "./types";
 
-export function TicketsPage({ dict, lang }: { dict: ImportDict; lang: string }) {
+export function TicketsPage({ dict, lang }: { dict: ImportDict & StockDict; lang: string }) {
   const t = dict.tickets;
   const session = useSession();
   const money = session.status === "authenticated" && canSeeMoney(session.session.role);
@@ -108,7 +109,9 @@ export function TicketsPage({ dict, lang }: { dict: ImportDict; lang: string }) 
         columns={columns}
         query={query}
         rowTitle={(r) => r.traveler.name}
-        renderDetail={(r) => <TicketDetails dict={dict} lang={lang} ticket={r} />}
+        renderDetail={(r) => (
+          <TicketDetails dict={dict} lang={lang} ticket={r} onChanged={query.refetch} />
+        )}
         renderActions={(r, close) => (
           <RowActions
             dict={dict}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
 import { UnreadBadge } from "@/components/chat/unread-badge";
+import type { StockDict } from "@/components/stock/types";
 import { Alert } from "@/components/ui/alert";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { authedApi, useSession } from "@/lib/auth/session";
@@ -14,7 +15,15 @@ import { TicketDetails } from "./ticket-details";
 import type { Flight, Ticket, TravelDict } from "./types";
 
 /** One flight: its totals (the capacity view) and the travelers on it. */
-export function FlightDetail({ dict, lang, id }: { dict: TravelDict; lang: string; id: string }) {
+export function FlightDetail({
+  dict,
+  lang,
+  id,
+}: {
+  dict: TravelDict & StockDict;
+  lang: string;
+  id: string;
+}) {
   const t = dict.flights;
   const session = useSession();
   const tenantId = session.status === "authenticated" ? session.session.tenant.id : null;
@@ -114,7 +123,9 @@ export function FlightDetail({ dict, lang, id }: { dict: TravelDict; lang: strin
         query={query}
         getRowId={(r) => r.id}
         rowTitle={(r) => r.traveler.name}
-        renderDetail={(r) => <TicketDetails dict={dict} lang={lang} ticket={r} />}
+        renderDetail={(r) => (
+          <TicketDetails dict={dict} lang={lang} ticket={r} onChanged={query.refetch} />
+        )}
         dict={dict.table}
         emptyTitle={t.noTravelers}
       />

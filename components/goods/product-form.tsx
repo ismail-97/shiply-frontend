@@ -9,11 +9,14 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import type { PriceUnit } from "@/lib/money/types";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { authedApi } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import { AmountField } from "./amount-field";
 import type { Amount, Product } from "./types";
+import { costLabel, priceLabel } from "./unit";
 
 const typed = (a: Amount | null | undefined) =>
   a ? String(a.amount / minorFactor(a.currency)) : "";
@@ -31,6 +34,7 @@ export function ProductForm({
   const { data: settings } = useApiResource<{ baseCurrency: string }>("/settings", dict.errors);
   const base = settings?.baseCurrency ?? "EGP";
   const [name, setName] = useState(product?.name ?? "");
+  const [unit, setUnit] = useState<PriceUnit>(product?.unit ?? "unit");
   const [cost, setCost] = useState(typed(product?.cost));
   const [costCurrency, setCostCurrency] = useState(product?.cost?.currency ?? null);
   const [price, setPrice] = useState(typed(product?.price));
@@ -50,9 +54,10 @@ export function ProductForm({
     setSubmitting(true);
     const body = {
       name: name.trim(),
+      unit,
       cost: amount(cost, costCurrency ?? base),
       price: amount(price, priceCurrency ?? base),
-      weightKg: Math.round(Number(weightKg) * 1000) / 1000 || null,
+      weightKg: unit === "kg" ? null : Math.round(Number(weightKg) * 1000) / 1000 || null,
     };
     try {
       const saved = product
@@ -70,9 +75,13 @@ export function ProductForm({
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {error && <Alert>{error}</Alert>}
       <Field label={t.product} value={name} onChange={(e) => setName(e.target.value)} />
+      <Select label={t.unit} value={unit} onChange={(e) => setUnit(e.target.value as PriceUnit)}>
+        <option value="unit">{t.unitPiece}</option>
+        <option value="kg">{t.unitKg}</option>
+      </Select>
       <AmountField
         dict={dict}
-        label={t.cost}
+        label={costLabel(t, unit)}
         amount={cost}
         currency={costCurrency ?? base}
         onAmount={setCost}
@@ -80,20 +89,22 @@ export function ProductForm({
       />
       <AmountField
         dict={dict}
-        label={t.price}
+        label={priceLabel(t, unit)}
         amount={price}
         currency={priceCurrency ?? base}
         onAmount={setPrice}
         onCurrency={setPriceCurrency}
       />
-      <Field
-        label={t.pieceWeight}
-        type="number"
-        min="0"
-        step="any"
-        value={weightKg}
-        onChange={(e) => setWeightKg(e.target.value)}
-      />
+      {unit === "unit" && (
+        <Field
+          label={t.pieceWeight}
+          type="number"
+          min="0"
+          step="any"
+          value={weightKg}
+          onChange={(e) => setWeightKg(e.target.value)}
+        />
+      )}
       <div className="flex justify-end gap-2">
         <DialogClose asChild>
           <Button type="button" variant="outline">

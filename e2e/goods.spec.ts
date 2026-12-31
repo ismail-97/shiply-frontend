@@ -137,7 +137,7 @@ test("goods are listed once, then bought and resold in a shipment", async ({
 
   await page.goto("/en/reports");
   await page.getByRole("button", { name: "By trip" }).click();
-  await expect(page.getByRole("columnheader", { name: "Goods cost" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Customer goods cost" })).toBeVisible();
   await expect(page.getByRole("row", { name: /ahmed hassan/ })).toContainText("180.00");
 
   // On a phone, in Arabic.

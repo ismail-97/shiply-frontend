@@ -211,6 +211,7 @@ export function ShipmentDetail({
                 shipment={shipment}
                 costs={costs}
                 onChanged={reload}
+                onArchived={() => onArchived?.()}
                 action={
                   !shipment.priceLocked &&
                   // Editing without the costs at hand would show them as missing.

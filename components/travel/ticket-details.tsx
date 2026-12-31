@@ -5,6 +5,8 @@ import { CostsSection } from "@/components/money/costs-section";
 import { Attachments } from "@/components/files/attachments";
 import { SharePictures } from "@/components/files/share-pictures";
 import { loadShipmentPictures } from "@/components/files/shipment-pictures";
+import { StockSection } from "@/components/stock/stock-section";
+import type { StockDict } from "@/components/stock/types";
 import { DetailList } from "@/components/ui/detail-list";
 import { formatFlightTime, formatKg, formatMoney } from "./format";
 import type { Leg, Ticket, TravelDict } from "./types";
@@ -14,10 +16,13 @@ export function TicketDetails({
   dict,
   lang,
   ticket,
+  onChanged,
 }: {
-  dict: TravelDict;
+  dict: TravelDict & StockDict;
   lang: string;
   ticket: Ticket;
+  /** Something that is part of the ticket itself changed. */
+  onChanged: () => void;
 }) {
   const t = dict.tickets;
   const [moves, setMoves] = useState(0);
@@ -84,13 +89,23 @@ export function TicketDetails({
       ))}
       {/* Money fields are only sent to roles that may see them. */}
       {ticket.costAmount !== undefined && (
-        <CostsSection
-          key={ticket.id}
-          dict={dict}
-          lang={lang}
-          title={dict.money.costs}
-          path={`/tickets/${ticket.id}/costs`}
-        />
+        <>
+          <StockSection
+            key={`stock-${ticket.id}`}
+            dict={dict}
+            lang={lang}
+            ticketId={ticket.id}
+            legs={legs.map((l) => ({ id: l.id, name: legName(l) }))}
+            onChanged={onChanged}
+          />
+          <CostsSection
+            key={ticket.id}
+            dict={dict}
+            lang={lang}
+            title={dict.money.costs}
+            path={`/tickets/${ticket.id}/costs`}
+          />
+        </>
       )}
     </div>
   );

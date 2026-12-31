@@ -1,4 +1,5 @@
 import type { Dictionary } from "@/app/[lang]/dictionaries";
+import type { PriceUnit } from "@/lib/money/types";
 import type { MasterDict } from "@/components/master/types";
 
 export type ShipmentsDict = MasterDict &
@@ -50,11 +51,12 @@ export interface ShipmentItem {
   weightKg: number;
 }
 
-/** Bought and resold; the price is of one piece, in the shipment's `goodsCurrency`. */
+/** Bought and resold; the price is of one piece or kg, in the shipment's `goodsCurrency`. */
 export interface ShipmentGoods {
   id: string;
   productId: string;
   productName: string;
+  unit: PriceUnit;
   quantity: number;
   /** Of the whole line. */
   weightKg: number | null;
@@ -116,7 +118,7 @@ export interface PortalShipment {
   flight: FlightInfo;
   delivery: Delivery;
   items: Omit<ShipmentItem, "id" | "categoryId">[];
-  goods: Pick<ShipmentGoods, "productName" | "quantity" | "weightKg">[];
+  goods: Pick<ShipmentGoods, "productName" | "unit" | "quantity" | "weightKg">[];
   weightKg: number;
   createdAt: string;
   history?: { status: BackendStatus; changedAt: string }[];

@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { useSession } from "@/lib/auth/session";
 import { ProductForm } from "./product-form";
+import { perUnit } from "./unit";
 import type { Amount, Product } from "./types";
 
 type Dict = MasterDict & Pick<Dictionary, "goods" | "money">;
@@ -29,8 +30,8 @@ export function GoodsPage({ dict, lang }: { dict: Dict; lang: string }) {
     initialFilters: { archived: "active" },
   });
   const [editing, setEditing] = useState<Product | "new" | null>(null);
-  const money = (a: Amount | null | undefined) =>
-    a ? formatMoney(a.amount, a.currency, lang) : "—";
+  const money = (a: Amount | null | undefined, r: Product) =>
+    a ? `${formatMoney(a.amount, a.currency, lang)} ${perUnit(dict.money, r.unit)}` : "—";
 
   const columns: Column<Product>[] = [
     {
@@ -42,8 +43,10 @@ export function GoodsPage({ dict, lang }: { dict: Dict; lang: string }) {
       ),
     },
     // Same roles: whoever may edit the list may see what things cost.
-    ...(canEdit ? [{ key: "cost", header: t.cost, cell: (r: Product) => money(r.cost) }] : []),
-    { key: "price", header: t.price, cell: (r) => money(r.price) },
+    ...(canEdit
+      ? [{ key: "cost", header: t.costShort, cell: (r: Product) => money(r.cost, r) }]
+      : []),
+    { key: "price", header: t.priceShort, cell: (r) => money(r.price, r) },
     {
       key: "weight",
       header: t.pieceWeight,

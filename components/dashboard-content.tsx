@@ -58,6 +58,8 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
     version,
   );
 
+  const orders = data?.orders;
+
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 py-4">
       <h1 className="text-2xl font-semibold tracking-tight">{format(t.welcome, { name })}</h1>
@@ -93,8 +95,14 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
           </Block>
 
           <Block title={t.paymentsTitle}>
-            <PaymentTiles counts={data.payments} owed={data.owed} lang={lang} dict={dict} />
+            <PaymentTiles toCollect={data} href={`/${lang}/shipments`} lang={lang} dict={dict} />
           </Block>
+
+          {orders && orders.payments.unpaid + orders.payments.partial > 0 && (
+            <Block title={t.ordersTitle}>
+              <PaymentTiles toCollect={orders} href={`/${lang}/orders`} lang={lang} dict={dict} />
+            </Block>
+          )}
         </>
       )}
     </section>

@@ -39,6 +39,9 @@ export default async function Page({ params }: PageProps<"/[lang]/flights">) {
         travelers: dict.travelers,
         chat: dict.chat,
         money: dict.money,
+        goods: dict.goods,
+        shipments: dict.shipments,
+        stock: dict.stock,
       }}
     />
   );
