@@ -128,7 +128,8 @@
     "stockWeight": "إجمالي الوزن",
     "stockCost": "إجمالي التكلفة",
     "stockPrice": "السعر المقدّر",
-    "stockUnweighed": "قطع بلا وزن، غير محسوبة: {count}"
+    "stockUnweighed": "قطع بلا وزن، غير محسوبة: {count}",
+    "directionEmpty": "لا توجد رحلات في هذا الاتجاه."
   },
   "roles": {
     "owner": "مالك",
@@ -647,7 +648,20 @@
     "departsFromChip": "المغادرة من {date}",
     "departsToChip": "المغادرة حتى {date}",
     "newTraveler": "مسافر أو تذكرة جديدة",
-    "doneRow": "تم"
+    "doneRow": "تم",
+    "select": "تحديد الشحنات",
+    "selectOne": "تحديد {name}",
+    "selectShown": "تحديد كل المعروض: {name}",
+    "selectedCount": "تم تحديد {count}",
+    "bulkEdit": "تعديل المحدد",
+    "bulkEditTitle": "تعديل {count} شحنات",
+    "bulkEditHint": "يُطبَّق التغيير نفسه على كل الشحنات المحددة.",
+    "bulkLimit": "حتى {max} في المرة الواحدة.",
+    "noChange": "بدون تغيير",
+    "addAssignees": "إضافة أشخاص",
+    "replaceAssignees": "استبدال بـ",
+    "clearAssignees": "إزالة الجميع",
+    "updatedMany": "تم تحديث {count} شحنات."
   },
   "money": {
     "price": "السعر",

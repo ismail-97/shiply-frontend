@@ -1,18 +1,16 @@
-import { ChevronDown } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { directionOf, type Direction } from "@/lib/dashboard/directions";
 import type { DashboardDict, DashboardFlight } from "@/lib/dashboard/types";
 import { cn } from "@/lib/utils";
 import { Block } from "./block";
-import { FlightRow } from "./flight-row";
+import { FlightColumn } from "./flight-column";
 
-/** Rows shown before the person asks for more. */
-const SHOWN = 3;
-
-/** One half of the flights area: a few thin rows, and an arrow that grows the list. */
+/** One half of the flights area, with a column for each direction. */
 export function FlightPanel({
   title,
   aside,
   flights,
+  directions,
   empty,
   now,
   lang,
@@ -21,45 +19,30 @@ export function FlightPanel({
   title: string;
   aside?: ReactNode;
   flights: DashboardFlight[];
+  /** Those of both halves, so a direction keeps its place in each. */
+  directions: Direction[];
   empty: string;
   now: Date;
   lang: string;
   dict: DashboardDict["dashboard"];
 }) {
-  const [open, setOpen] = useState(false);
-  const listId = useId();
-  const hidden = flights.length - SHOWN;
-  const shown = open ? flights : flights.slice(0, SHOWN);
-
   return (
     <Block title={title} aside={aside}>
       {flights.length === 0 ? (
         <p className="text-sm text-muted">{empty}</p>
       ) : (
-        <>
-          <ul id={listId} className="flex flex-col gap-2">
-            {shown.map((flight) => (
-              <li key={flight.id} className="min-w-0">
-                <FlightRow flight={flight} now={now} lang={lang} dict={dict} />
-              </li>
-            ))}
-          </ul>
-          {hidden > 0 && (
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={listId}
-              onClick={() => setOpen((v) => !v)}
-              className="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-medium text-accent-text transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              {open ? dict.showLess : `${dict.showMore} (${hidden})`}
-              <ChevronDown
-                aria-hidden
-                className={cn("size-4 transition-transform", open && "rotate-180")}
-              />
-            </button>
-          )}
-        </>
+        <div className={cn("grid items-start gap-6", directions.length > 1 && "lg:grid-cols-2")}>
+          {directions.map((direction) => (
+            <FlightColumn
+              key={direction.key}
+              direction={direction}
+              flights={flights.filter((f) => directionOf(f).key === direction.key)}
+              now={now}
+              lang={lang}
+              dict={dict}
+            />
+          ))}
+        </div>
       )}
     </Block>
   );

@@ -7,9 +7,11 @@ import { ArchivedFilter } from "@/components/master/archived-filter";
 import { formatKg } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { Selection } from "@/hooks/use-selection";
 import type { ShipmentFiltersState } from "@/hooks/use-shipment-filters";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { useUnread } from "@/lib/chat/use-unread";
+import { format } from "@/lib/i18n/format";
 import { flightLine, shipmentTitle } from "@/lib/shipments/format";
 import type { Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { AssigneeAvatars } from "./assignee-avatars";
@@ -22,6 +24,7 @@ export function ShipmentsTable({
   search,
   filters,
   version,
+  selection,
 }: {
   dict: ShipmentsDict;
   lang: string;
@@ -29,6 +32,8 @@ export function ShipmentsTable({
   filters: ShipmentFiltersState;
   /** Bumped by the page after a save, to reload the list. */
   version: number;
+  /** Set while shipments are being selected. */
+  selection?: Selection;
 }) {
   const t = dict.shipments;
   const query = usePaginatedQuery<Shipment>({
@@ -135,6 +140,13 @@ export function ShipmentsTable({
         )
       }
       hideSearch
+      selecting={
+        selection && {
+          selection,
+          allLabel: format(t.selectShown, { name: t.title }),
+          rowLabel: (r) => format(t.selectOne, { name: `#${r.number} ${r.customer.name}` }),
+        }
+      }
       toolbar={
         <ArchivedFilter
           dict={dict.master}

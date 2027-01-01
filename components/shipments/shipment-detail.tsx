@@ -77,6 +77,9 @@ export function ShipmentDetail({
   useRealtime("shipment:changed", (e) => {
     if (e.shipmentId === id) setVersion((v) => v + 1);
   });
+  useRealtime("shipments:changed", (e) => {
+    if (e.shipmentIds.includes(id)) setVersion((v) => v + 1);
+  });
 
   const saved = () => {
     setEditing(null);

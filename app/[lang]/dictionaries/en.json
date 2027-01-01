@@ -128,7 +128,8 @@
     "stockWeight": "Total weight",
     "stockCost": "Total cost",
     "stockPrice": "Estimated price",
-    "stockUnweighed": "Pieces without a weight, not counted: {count}"
+    "stockUnweighed": "Pieces without a weight, not counted: {count}",
+    "directionEmpty": "No flights this way."
   },
   "roles": {
     "owner": "Owner",
@@ -647,7 +648,20 @@
     "departsFromChip": "Departs from {date}",
     "departsToChip": "Departs until {date}",
     "newTraveler": "New traveler or ticket",
-    "doneRow": "Done"
+    "doneRow": "Done",
+    "select": "Select shipments",
+    "selectOne": "Select {name}",
+    "selectShown": "Select all shown: {name}",
+    "selectedCount": "{count} selected",
+    "bulkEdit": "Edit selected",
+    "bulkEditTitle": "Edit {count} shipments",
+    "bulkEditHint": "The same change is made to every selected shipment.",
+    "bulkLimit": "Up to {max} at a time.",
+    "noChange": "No change",
+    "addAssignees": "Add people",
+    "replaceAssignees": "Replace with",
+    "clearAssignees": "Remove everyone",
+    "updatedMany": "{count} shipments updated."
   },
   "money": {
     "price": "Price",

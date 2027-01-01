@@ -12,6 +12,8 @@ interface Events {
   /** Also fires after a reconnect, when anything may have been missed. */
   connect: void;
   "shipment:changed": { shipmentId: string };
+  /** One event for a bulk change. */
+  "shipments:changed": { shipmentIds: string[] };
   "message:new": Message;
   "message:read": MessageRead;
   "note:changed": NoteChange;

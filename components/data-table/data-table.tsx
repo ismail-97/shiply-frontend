@@ -5,6 +5,7 @@ import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { DetailList } from "@/components/ui/detail-list";
 import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
+import { SelectAll } from "@/components/ui/select-all";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -15,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { PaginatedQuery } from "@/hooks/use-paginated-query";
+import type { Selection } from "@/hooks/use-selection";
 import { cn } from "@/lib/utils";
 import { DataTablePagination } from "./data-table-pagination";
 import type { Column, TableDict } from "./types";
@@ -37,6 +39,8 @@ interface Props<T> {
   renderActions?: (row: T, close: () => void) => ReactNode;
   /** Drawer content. Without it the drawer lists the row's columns. */
   renderDetail?: (row: T, close: () => void) => ReactNode;
+  /** While set, rows are ticked instead of opened. */
+  selecting?: { selection: Selection; allLabel: string; rowLabel: (row: T) => string };
 }
 
 /** Table over a `usePaginatedQuery`: server-side search, sort and paging with loading, empty and error states. */
@@ -52,6 +56,7 @@ export function DataTable<T>({
   rowTitle,
   renderActions,
   renderDetail,
+  selecting,
 }: Props<T>) {
   const { items, meta, loading, error, sort } = query;
   const firstLoad = loading && !meta;
@@ -66,7 +71,13 @@ export function DataTable<T>({
     const target = e.target as HTMLElement;
     if (!e.currentTarget.contains(target)) return;
     if (target.closest("a, button, select, input, label")) return;
-    setPicked(row);
+    if (selecting) toggle(row);
+    else setPicked(row);
+  }
+
+  function toggle(row: T) {
+    const id = getRowId(row);
+    selecting?.selection.set([id], !selecting.selection.ids.has(id));
   }
 
   return (
@@ -115,6 +126,15 @@ export function DataTable<T>({
           <Table wrapperClassName="max-h-[calc(100dvh-20rem)] min-h-40 overflow-y-auto">
             <TableHeader>
               <TableRow>
+                {selecting && (
+                  <TableHead className="sticky top-0 z-10 w-10 bg-background">
+                    <SelectAll
+                      ids={items.map(getRowId)}
+                      selection={selecting.selection}
+                      label={selecting.allLabel}
+                    />
+                  </TableHead>
+                )}
                 {columns.map((c) => {
                   const active = c.sortKey && sort?.sort === c.sortKey;
                   const Icon = !active ? ArrowUpDown : sort?.order === "asc" ? ArrowUp : ArrowDown;
@@ -147,6 +167,7 @@ export function DataTable<T>({
               {firstLoad
                 ? Array.from({ length: 5 }, (_, i) => (
                     <TableRow key={i}>
+                      {selecting && <TableCell />}
                       {columns.map((c) => (
                         <TableCell key={c.key}>
                           <Skeleton className="h-4 w-3/4" />
@@ -160,8 +181,22 @@ export function DataTable<T>({
                       tabIndex={0}
                       onClick={(e) => openRow(row, e)}
                       onKeyDown={(e) => e.key === "Enter" && openRow(row, e)}
-                      className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                      className={cn(
+                        "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+                        selecting?.selection.ids.has(getRowId(row)) && "bg-accent-soft",
+                      )}
                     >
+                      {selecting && (
+                        <TableCell>
+                          <input
+                            type="checkbox"
+                            aria-label={selecting.rowLabel(row)}
+                            className="size-4 accent-accent"
+                            checked={selecting.selection.ids.has(getRowId(row))}
+                            onChange={() => toggle(row)}
+                          />
+                        </TableCell>
+                      )}
                       {columns.map((c) => (
                         <TableCell key={c.key} className={c.className}>
                           {c.cell(row)}

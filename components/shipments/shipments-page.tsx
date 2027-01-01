@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns3, Import, Plus, Rows3, Search } from "lucide-react";
+import { Columns3, Import, ListChecks, Plus, Rows3, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { canImport } from "@/components/travel/types";
 import { GoodsImport } from "@/components/import/goods-import";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SharePictures } from "@/components/files/share-pictures";
 import { loadShipmentPictures } from "@/components/files/shipment-pictures";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { useSelection } from "@/hooks/use-selection";
 import { useShipmentFilters } from "@/hooks/use-shipment-filters";
 import { useSession } from "@/lib/auth/session";
 import { format } from "@/lib/i18n/format";
@@ -18,8 +19,10 @@ import type { Shipment } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/ui/drawer";
 import { useRealtime } from "@/lib/realtime";
+import { BulkEditDialog } from "./bulk-edit-dialog";
 import { FilterChips } from "./filter-chips";
 import { ShipmentFiltersDrawer } from "./filters-drawer";
+import { SelectionBar } from "./selection-bar";
 import { ShipmentDetail } from "./shipment-detail";
 import { NewShipmentDialog } from "./shipment-dialog";
 import { ShipmentsBoard } from "./shipments-board";
@@ -44,6 +47,14 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
   const filters = useShipmentFilters(lang);
   const reload = () => setVersion((v) => v + 1);
 
+  const [selecting, setSelecting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const selection = useSelection(JSON.stringify([view, search, filters.params]));
+  const stopSelecting = () => {
+    setSelecting(false);
+    selection.clear();
+  };
+
   // All that the search and filters leave, whichever view is open.
   const counted = new URLSearchParams({ ...filters.params, limit: "1" });
   if (search) counted.set("q", search);
@@ -65,6 +76,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
     pending.current = setTimeout(reload, 500);
   };
   useRealtime("shipment:changed", reloadSoon);
+  useRealtime("shipments:changed", reloadSoon);
   useRealtime("connect", reloadSoon);
 
   return (
@@ -100,6 +112,16 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
             />
           </label>
           <ShipmentFiltersDrawer dict={dict} lang={lang} state={filters} />
+          <Button
+            variant="outline"
+            aria-label={t.select}
+            title={t.select}
+            aria-pressed={selecting}
+            className={cn("size-10 shrink-0 p-0", selecting && "bg-accent-soft text-accent-text")}
+            onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+          >
+            <ListChecks aria-hidden className="size-[18px]" />
+          </Button>
           {(filters.count > 0 || search) && (
             <SharePictures
               dict={dict}
@@ -170,6 +192,7 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
           search={search}
           filters={filters}
           version={version}
+          selection={selecting ? selection : undefined}
           onChanged={reload}
           onOpen={setOpened}
         />
@@ -180,6 +203,28 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
           search={search}
           filters={filters}
           version={version}
+          selection={selecting ? selection : undefined}
+        />
+      )}
+
+      {selecting && (
+        <SelectionBar
+          dict={dict}
+          count={selection.ids.size}
+          onEdit={() => setEditing(true)}
+          onCancel={stopSelecting}
+        />
+      )}
+      {editing && (
+        <BulkEditDialog
+          dict={dict}
+          ids={[...selection.ids]}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            stopSelecting();
+            reload();
+          }}
         />
       )}
 

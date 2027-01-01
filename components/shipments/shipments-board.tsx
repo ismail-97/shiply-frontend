@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import type { Selection } from "@/hooks/use-selection";
 import type { ShipmentFiltersState } from "@/hooks/use-shipment-filters";
 import { errorMessage } from "@/lib/errors";
 import { STATUSES } from "@/lib/shipments/status";
@@ -19,6 +20,7 @@ export function ShipmentsBoard({
   search,
   filters,
   version,
+  selection,
   onChanged,
   onOpen,
 }: {
@@ -27,6 +29,8 @@ export function ShipmentsBoard({
   search: string;
   filters: ShipmentFiltersState;
   version: number;
+  /** Set while shipments are being selected. */
+  selection?: Selection;
   onChanged: () => void;
   onOpen: (shipment: Shipment) => void;
 }) {
@@ -84,6 +88,7 @@ export function ShipmentsBoard({
             filters={filters.params}
             version={version}
             moves={moves}
+            selection={selection}
             onTotal={onTotal}
             onMove={move}
             onOpen={onOpen}

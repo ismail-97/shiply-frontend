@@ -155,6 +155,39 @@ test("the dashboard shows flights to prepare for, stages, payments and recent fl
   await page.setViewportSize({ width: 375, height: 800 });
   await expectNoSidewaysScroll(page);
 
+  // With a flight back, each direction gets its own column, in the same place in both panels.
+  const back = await company.api.post("/flights", {
+    data: {
+      airlineId: company.airlineId,
+      flightNumber: "MS737",
+      originCountry: "EG",
+      originCity: "Cairo",
+      destinationCountry: "TR",
+      destinationCity: "Istanbul",
+      departsAt: at(1, "08:00"),
+      arrivesAt: at(1, "11:00"),
+    },
+  });
+  expect(back.ok()).toBeTruthy();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.reload();
+  const going = upcoming.getByRole("group", { name: /^T.*Egypt$/ });
+  const coming = upcoming.getByRole("group", { name: /^Egypt/ });
+  await expect(coming.getByRole("link")).toHaveText([/MS737/]);
+  await expect(going.getByRole("link")).toHaveCount(3);
+  await expect(going.getByRole("link", { name: /MS737/ })).toHaveCount(0);
+  await expect(going.getByRole("button", { name: /Show more/ })).toBeVisible();
+  const oldWays = recent.getByRole("group");
+  await expect(oldWays).toHaveCount(2);
+  await expect(recent.getByRole("group", { name: /^Egypt/ })).toContainText("No flights this way.");
+  const [a, b] = [(await coming.boundingBox())!, (await going.boundingBox())!];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(4);
+  expect(a.x).toBeLessThan(b.x);
+  expect(Math.abs((await oldWays.first().boundingBox())!.x - a.x)).toBeLessThan(4);
+  await page.screenshot({ path: info.outputPath("directions.png"), animations: "disabled" });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expectNoSidewaysScroll(page);
+
   await today.click();
   await expect(page).toHaveURL(/\/en\/flights\/[0-9a-f-]+$/);
   expect(errors).toEqual([]);

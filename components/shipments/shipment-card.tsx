@@ -3,6 +3,8 @@ import { ArrowRight, Plane, UserRound, Weight } from "lucide-react";
 import { ChatButton } from "@/components/chat/chat-button";
 import { formatKg, formatMoney } from "@/components/travel/format";
 import { PaymentBadge } from "@/components/ui/badge";
+import type { Selection } from "@/hooks/use-selection";
+import { format } from "@/lib/i18n/format";
 import { CARD_TONE } from "@/lib/shipments/status";
 import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { shipmentTitle } from "@/lib/shipments/format";
@@ -19,6 +21,7 @@ export function ShipmentCard({
   unread,
   onOpen,
   onMove,
+  selection,
 }: {
   dict: ShipmentsDict;
   lang: string;
@@ -26,41 +29,56 @@ export function ShipmentCard({
   unread?: number;
   onOpen: (shipment: Shipment) => void;
   onMove: (status: BackendStatus) => void;
+  /** While set, the card is ticked instead of opened or moved. */
+  selection?: Selection;
 }) {
   const drag = useTouchDrag({ status: s.status, onDrop: onMove });
+  const selected = selection?.ids.has(s.id) ?? false;
+  const activate = () => (selection ? selection.set([s.id], !selected) : onOpen(s));
   const { flight } = s.leg;
   const tone = CARD_TONE[s.status];
   const date = formatLocalDay(flight.departsAt, lang);
 
   return (
     <li
-      draggable
+      draggable={!selection}
       onDragStart={(e) => {
         // A finger has its own drag below; the browser's would fight it.
         if (drag.touching.current) return e.preventDefault();
         e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(s));
       }}
-      onPointerDown={drag.onPointerDown}
+      onPointerDown={selection ? undefined : drag.onPointerDown}
       onContextMenu={(e) => drag.touching.current && e.preventDefault()}
       // The button inside is the keyboard way in; this makes the whole card clickable.
       onClick={(e) =>
         !drag.justDragged.current &&
-        !(e.target as HTMLElement).closest("select, button") &&
-        onOpen(s)
+        !(e.target as HTMLElement).closest("select, button, input") &&
+        activate()
       }
       className={cn(
         "group relative flex shrink-0 cursor-grab select-none [-webkit-touch-callout:none] flex-col gap-2.5 overflow-hidden rounded-2xl border border-line bg-background p-3 ps-4 text-sm shadow-sm hover:shadow-lg active:cursor-grabbing motion-safe:transition motion-safe:hover:-translate-y-0.5",
         drag.lifted && "opacity-40",
+        selection && "cursor-pointer active:cursor-pointer",
+        selected && "border-accent ring-2 ring-accent/40",
       )}
     >
       <span aria-hidden className={cn("absolute inset-y-0 start-0 w-1", tone.bar)} />
 
       <div className="flex items-center justify-between gap-2">
+        {selection && (
+          <input
+            type="checkbox"
+            aria-label={format(dict.shipments.selectOne, { name: s.customer.name })}
+            className="size-4 shrink-0 accent-accent"
+            checked={selected}
+            onChange={activate}
+          />
+        )}
         <button
           type="button"
           data-card-open
-          onClick={() => !drag.justDragged.current && onOpen(s)}
-          className="min-w-0 truncate rounded text-start font-semibold group-hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
+          onClick={() => !drag.justDragged.current && activate()}
+          className="me-auto min-w-0 truncate rounded text-start font-semibold group-hover:text-accent-text focus-visible:outline-2 focus-visible:outline-accent"
         >
           {s.customer.name}
         </button>

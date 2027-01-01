@@ -11,12 +11,14 @@ import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useSession } from "@/lib/auth/session";
+import { directionsOf } from "@/lib/dashboard/directions";
 import { flightTiming, wallClock } from "@/lib/dashboard/timing";
 import type { DashboardData, DashboardDict } from "@/lib/dashboard/types";
 import { format } from "@/lib/i18n/format";
 import { NO_FILTERS, withFilters } from "@/lib/shipments/filters";
 import { STATUSES } from "@/lib/shipments/status";
 import { useRealtime } from "@/lib/realtime";
+import { cn } from "@/lib/utils";
 
 const TICK_MS = 30_000;
 
@@ -62,6 +64,7 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
     pending.current = setTimeout(() => setVersion((v) => v + 1), 500);
   };
   useRealtime("shipment:changed", reloadSoon);
+  useRealtime("shipments:changed", reloadSoon);
   useRealtime("connect", reloadSoon);
 
   const today = wallClock(now).slice(0, 10);
@@ -72,6 +75,7 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
   );
 
   const orders = data?.orders;
+  const directions = data ? directionsOf([...data.soon, ...data.recent]) : [];
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 py-4">
@@ -83,11 +87,13 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
         <DashboardSkeleton />
       ) : (
         <>
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          {/* Several directions need the whole width for their columns. */}
+          <div className={cn("grid items-start gap-6", directions.length < 2 && "lg:grid-cols-2")}>
             <FlightPanel
               title={t.upcomingTitle}
               aside={<TodayCount data={data} now={now} label={t.todayCount} />}
               flights={data.soon}
+              directions={directions}
               empty={t.upcomingEmpty}
               now={now}
               lang={lang}
@@ -96,6 +102,7 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
             <FlightPanel
               title={t.recentTitle}
               flights={data.recent}
+              directions={directions}
               empty={t.recentEmpty}
               now={now}
               lang={lang}

@@ -3,9 +3,12 @@
 import { Package } from "lucide-react";
 import { useEffect, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { SelectAll } from "@/components/ui/select-all";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLoadMore } from "@/hooks/use-load-more";
+import type { Selection } from "@/hooks/use-selection";
 import { useUnread } from "@/lib/chat/use-unread";
+import { format } from "@/lib/i18n/format";
 import { BADGE_KEY, COLUMN_TONE } from "@/lib/shipments/status";
 import type { BackendStatus, Shipment, ShipmentsDict } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
@@ -20,6 +23,7 @@ export function BoardColumn({
   filters,
   version,
   moves,
+  selection,
   onTotal,
   onMove,
   onOpen,
@@ -33,6 +37,8 @@ export function BoardColumn({
   version: number;
   /** Cards on their way to another column, shown there before the server confirms. */
   moves: Moves;
+  /** Set while shipments are being selected. */
+  selection?: Selection;
   onTotal: (status: BackendStatus, total: number) => void;
   onMove: (shipment: Shipment, status: BackendStatus) => void;
   onOpen: (shipment: Shipment) => void;
@@ -87,7 +93,16 @@ export function BoardColumn({
     >
       <div aria-hidden className={cn("h-1 shrink-0", tone.bar)} />
       <h2 className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold">
-        <span className="truncate">{label}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          {selection && (
+            <SelectAll
+              ids={items.map((s) => s.id)}
+              selection={selection}
+              label={format(dict.shipments.selectShown, { name: label })}
+            />
+          )}
+          <span className="truncate">{label}</span>
+        </span>
         <span className="rounded-full bg-background px-2 py-0.5 text-xs font-medium text-muted tabular-nums shadow-sm">
           {total ?? "…"}
         </span>
@@ -118,6 +133,7 @@ export function BoardColumn({
             unread={unread[s.id]}
             onOpen={onOpen}
             onMove={(to) => onMove(s, to)}
+            selection={selection}
           />
         ))}
         {hasMore && (

@@ -128,7 +128,8 @@
     "stockWeight": "Toplam ağırlık",
     "stockCost": "Toplam maliyet",
     "stockPrice": "Tahmini fiyat",
-    "stockUnweighed": "Ağırlığı girilmemiş, hesaba katılmayan adet: {count}"
+    "stockUnweighed": "Ağırlığı girilmemiş, hesaba katılmayan adet: {count}",
+    "directionEmpty": "Bu yönde uçuş yok."
   },
   "roles": {
     "owner": "Sahip",
@@ -647,7 +648,20 @@
     "departsFromChip": "Kalkış: {date} ve sonrası",
     "departsToChip": "Kalkış: {date} ve öncesi",
     "newTraveler": "Yeni yolcu veya bilet",
-    "doneRow": "Tamam"
+    "doneRow": "Tamam",
+    "select": "Gönderi seç",
+    "selectOne": "Seç: {name}",
+    "selectShown": "Gösterilenlerin tümünü seç: {name}",
+    "selectedCount": "{count} seçildi",
+    "bulkEdit": "Seçilenleri düzenle",
+    "bulkEditTitle": "{count} gönderiyi düzenle",
+    "bulkEditHint": "Aynı değişiklik seçilen tüm gönderilere uygulanır.",
+    "bulkLimit": "Bir seferde en fazla {max}.",
+    "noChange": "Değişiklik yok",
+    "addAssignees": "Kişi ekle",
+    "replaceAssignees": "Şunlarla değiştir",
+    "clearAssignees": "Herkesi kaldır",
+    "updatedMany": "{count} gönderi güncellendi."
   },
   "money": {
     "price": "Fiyat",
