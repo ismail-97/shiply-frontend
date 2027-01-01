@@ -60,6 +60,8 @@ test("stock comes on a ticket or without one, arrives, and is lost", async ({ pa
   await expect(form).toHaveCount(0);
   await expect(page.getByRole("row", { name: /No ticket/ })).toContainText("2.5 kg");
   await expect(page.getByRole("row", { name: /ahmed hassan/ })).toContainText("9.5 kg");
+  const weight = page.getByRole("region", { name: "In stock now" });
+  await expect(weight).toContainText("12 kg");
   await page.screenshot({ path: info.outputPath("stock.png") });
 
   // Some of it expires; a loss entered by mistake can be taken back.
@@ -75,6 +77,7 @@ test("stock comes on a ticket or without one, arrives, and is lost", async ({ pa
   const losses = drawer.getByRole("region", { name: "Losses" });
   await expect(losses.getByText("Expired · 4.5 kg")).toBeVisible();
   await expect(losses.getByText("Missing · 0.5 kg")).toBeVisible();
+  await expect(page.getByText("7.5 kg", { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("drawer.png") });
   await losses.getByRole("button", { name: "Remove loss" }).last().click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();

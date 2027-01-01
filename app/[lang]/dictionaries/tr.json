@@ -1102,7 +1102,9 @@
     "link": "Bilete bağla",
     "changeTicket": "Bileti değiştir",
     "linkHint": "Daha önce satılan ve kaybedilen kısmı o biletin kârına geçer.",
-    "unlinkHint": "Bilet olmadan kârı ayrı hesaplanır."
+    "unlinkHint": "Bilet olmadan kârı ayrı hesaplanır.",
+    "weightNow": "Şu an stokta",
+    "unweighed": "Ağırlığı girilmemiş, hesaba katılmayan adet: {count}"
   },
   "orders": {
     "title": "Siparişler",

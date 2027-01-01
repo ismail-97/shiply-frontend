@@ -1102,7 +1102,9 @@
     "link": "Link to a ticket",
     "changeTicket": "Change ticket",
     "linkHint": "What was already sold and lost of it moves to that ticket's profit.",
-    "unlinkHint": "Without a ticket, its profit is counted on its own."
+    "unlinkHint": "Without a ticket, its profit is counted on its own.",
+    "weightNow": "In stock now",
+    "unweighed": "Pieces without a weight, not counted: {count}"
   },
   "orders": {
     "title": "Orders",

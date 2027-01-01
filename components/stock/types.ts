@@ -42,6 +42,13 @@ export interface StockLot {
   createdAt: string;
 }
 
+/** Of everything here right now. */
+export interface StockWeight {
+  weightKg: number;
+  /** Pieces here with no weight entered, left out of `weightKg`. */
+  unweighedPieces: number;
+}
+
 /** A flight of a ticket that stock can be put on. */
 export interface StockLeg {
   id: string;

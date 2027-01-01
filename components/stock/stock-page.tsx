@@ -10,12 +10,14 @@ import { Button } from "@/components/ui/button";
 import { DetailList } from "@/components/ui/detail-list";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
+import { format } from "@/lib/i18n/format";
 import { flightLine } from "@/lib/shipments/format";
 import { StockActions } from "./stock-actions";
 import { StockForm } from "./stock-form";
 import { StockLosses } from "./stock-losses";
-import { STOCK_STATES, type StockDict, type StockLot } from "./types";
+import { STOCK_STATES, type StockDict, type StockLot, type StockWeight } from "./types";
 
 /** Everything bought without a customer: on the way, here, or gone. */
 export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
@@ -24,6 +26,12 @@ export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
     path: "/stock",
     initialSort: { sort: "created", order: "desc" },
   });
+  const [changes, setChanges] = useState(0);
+  const { data: weight } = useApiResource<StockWeight>("/stock/weight", dict.errors, changes);
+  const changed = () => {
+    query.refetch();
+    setChanges((n) => n + 1);
+  };
   const [adding, setAdding] = useState(false);
   const each = (a: Amount, lot: StockLot) =>
     `${formatMoney(a.amount, a.currency, lang)} ${perUnit(dict.money, lot.unit)}`;
@@ -54,6 +62,21 @@ export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
         <Button onClick={() => setAdding(true)}>{t.new}</Button>
       </header>
 
+      {weight && (
+        <section
+          aria-label={t.weightNow}
+          className="rounded-xl border border-line bg-background p-4"
+        >
+          <p className="text-sm text-muted">{t.weightNow}</p>
+          <p className="text-2xl font-semibold tabular-nums">{formatKg(weight.weightKg, lang)}</p>
+          {weight.unweighedPieces > 0 && (
+            <p className="text-sm text-muted">
+              {format(t.unweighed, { count: weight.unweighedPieces })}
+            </p>
+          )}
+        </section>
+      )}
+
       <DataTable
         columns={columns}
         query={query}
@@ -64,10 +87,10 @@ export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
             dict={dict}
             lang={lang}
             lot={r}
-            onChanged={query.refetch}
+            onChanged={changed}
             onRemoved={() => {
               close();
-              query.refetch();
+              changed();
             }}
           />
         )}
@@ -92,7 +115,7 @@ export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
                 { label: t.from, value: source(r) },
               ]}
             />
-            <StockLosses dict={dict} lang={lang} lot={r} onChanged={query.refetch} />
+            <StockLosses dict={dict} lang={lang} lot={r} onChanged={changed} />
           </>
         )}
         dict={dict.table}
@@ -127,7 +150,7 @@ export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
               lot={null}
               onDone={() => {
                 setAdding(false);
-                query.refetch();
+                changed();
               }}
             />
           </DialogContent>
