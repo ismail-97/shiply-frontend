@@ -14,10 +14,17 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { usePaginatedQuery } from "@/hooks/use-paginated-query";
 import { format } from "@/lib/i18n/format";
 import { flightLine } from "@/lib/shipments/format";
+import { ProductBadges } from "./product-badges";
 import { StockActions } from "./stock-actions";
 import { StockForm } from "./stock-form";
 import { StockLosses } from "./stock-losses";
-import { STOCK_STATES, type StockDict, type StockLot, type StockWeight } from "./types";
+import {
+  STOCK_STATES,
+  type StockDict,
+  type StockLot,
+  type StockWeight,
+  type StockedProduct,
+} from "./types";
 
 /** Everything bought without a customer: on the way, here, or gone. */
 export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
@@ -28,6 +35,11 @@ export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
   });
   const [changes, setChanges] = useState(0);
   const { data: weight } = useApiResource<StockWeight>("/stock/weight", dict.errors, changes);
+  const { data: products } = useApiResource<StockedProduct[]>(
+    "/stock/products",
+    dict.errors,
+    changes,
+  );
   const changed = () => {
     query.refetch();
     setChanges((n) => n + 1);
@@ -76,6 +88,7 @@ export function StockPage({ dict, lang }: { dict: StockDict; lang: string }) {
           )}
         </section>
       )}
+      {products && <ProductBadges dict={dict} lang={lang} products={products} />}
 
       <DataTable
         columns={columns}

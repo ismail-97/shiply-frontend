@@ -62,6 +62,12 @@ test("stock comes on a ticket or without one, arrives, and is lost", async ({ pa
   await expect(page.getByRole("row", { name: /ahmed hassan/ })).toContainText("9.5 kg");
   const weight = page.getByRole("region", { name: "In stock now" });
   await expect(weight).toContainText("12 kg");
+  const badges = page.getByRole("list", { name: "Products in stock" }).getByRole("listitem");
+  await expect(badges).toHaveCount(1);
+  await expect(badges).toContainText("Biscuit");
+  await expect(badges).toContainText("12 kg");
+  await expect(badges).toContainText(/Cost: EGP.80\.00 – EGP.100\.00 per kg/);
+  await expect(badges).toContainText(/Selling price: EGP.200\.00 per kg/);
   await page.screenshot({ path: info.outputPath("stock.png") });
 
   // Some of it expires; a loss entered by mistake can be taken back.
@@ -77,7 +83,7 @@ test("stock comes on a ticket or without one, arrives, and is lost", async ({ pa
   const losses = drawer.getByRole("region", { name: "Losses" });
   await expect(losses.getByText("Expired · 4.5 kg")).toBeVisible();
   await expect(losses.getByText("Missing · 0.5 kg")).toBeVisible();
-  await expect(page.getByText("7.5 kg", { exact: true })).toBeVisible();
+  await expect(page.getByText("7.5 kg", { exact: true })).toHaveCount(2); // the total and the badge
   await page.screenshot({ path: info.outputPath("drawer.png") });
   await losses.getByRole("button", { name: "Remove loss" }).last().click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
@@ -98,6 +104,7 @@ test("stock comes on a ticket or without one, arrives, and is lost", async ({ pa
   await page.goto("/ar/stock");
   await expect(page.getByRole("heading", { name: "المخزون" })).toBeVisible();
   await expectNoSidewaysScroll(page);
+  await page.screenshot({ path: info.outputPath("phone-ar-page.png") });
   await page.getByRole("button", { name: "إضافة مخزون" }).click();
   await page.screenshot({ path: info.outputPath("phone-ar.png") });
   expect(errors).toEqual([]);

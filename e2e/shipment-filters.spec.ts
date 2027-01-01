@@ -45,6 +45,8 @@ test("shipments are filtered from a drawer, on the board, in the table and after
     await expect(card("Omar Fathy")).toHaveCount(omar ? 1 : 0);
   };
   await both(true, true);
+  await expect(page.getByText("Total shipments: 2")).toBeAttached();
+  await page.screenshot({ path: info.outputPath("total.png"), animations: "disabled" });
 
   const button = page.getByRole("button", { name: /^Filters/ });
   const drawer = page.getByRole("dialog", { name: "Filters" });
@@ -66,6 +68,7 @@ test("shipments are filtered from a drawer, on the board, in the table and after
   await both(false, true);
   await expect(chips).toHaveCount(2);
   await expect(button).toContainText("2");
+  await expect(page.getByText("Total shipments: 1")).toBeAttached();
 
   // The address keeps the filters and the names come back.
   await page.reload();

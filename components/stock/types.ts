@@ -49,6 +49,24 @@ export interface StockWeight {
   unweighedPieces: number;
 }
 
+/** Of one piece or kg, over all the lots of a product. */
+export interface AmountRange {
+  currency: string;
+  min: number;
+  max: number;
+}
+
+/** What is here right now of one product. */
+export interface StockedProduct {
+  id: string;
+  name: string;
+  unit: PriceUnit;
+  quantity: number;
+  cost: AmountRange[];
+  /** Empty when nobody suggested one. */
+  price: AmountRange[];
+}
+
 /** A flight of a ticket that stock can be put on. */
 export interface StockLeg {
   id: string;

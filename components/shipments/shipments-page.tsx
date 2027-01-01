@@ -8,8 +8,11 @@ import type { GoodsDict } from "@/components/import/types";
 import { Button } from "@/components/ui/button";
 import { SharePictures } from "@/components/files/share-pictures";
 import { loadShipmentPictures } from "@/components/files/shipment-pictures";
+import { useApiResource } from "@/hooks/use-api-resource";
 import { useShipmentFilters } from "@/hooks/use-shipment-filters";
 import { useSession } from "@/lib/auth/session";
+import { format } from "@/lib/i18n/format";
+import type { Paginated } from "@/lib/pagination";
 import { shipmentTitle } from "@/lib/shipments/format";
 import type { Shipment } from "@/lib/shipments/types";
 import { cn } from "@/lib/utils";
@@ -41,6 +44,15 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
   const filters = useShipmentFilters(lang);
   const reload = () => setVersion((v) => v + 1);
 
+  // All that the search and filters leave, whichever view is open.
+  const counted = new URLSearchParams({ ...filters.params, limit: "1" });
+  if (search) counted.set("q", search);
+  const { data: count } = useApiResource<Paginated<Shipment>>(
+    `/shipments?${counted}`,
+    dict.errors,
+    version,
+  );
+
   useEffect(() => {
     const timer = setTimeout(() => setSearch(q.trim()), 300);
     return () => clearTimeout(timer);
@@ -59,7 +71,18 @@ export function ShipmentsPage({ dict, lang }: { dict: GoodsDict; lang: string })
     // The chips' line and its gap, which the board gives up when they show.
     <div className={cn("flex flex-col gap-3", filters.count > 0 && "[--chips-height:44px]")}>
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+          {count && (
+            <span
+              title={format(t.totalCount, { count: count.meta.total })}
+              className="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-semibold text-accent-text tabular-nums"
+            >
+              <span aria-hidden>{count.meta.total}</span>
+              <span className="sr-only">{format(t.totalCount, { count: count.meta.total })}</span>
+            </span>
+          )}
+        </div>
         {/* On a phone: title and actions, then this line, then the view switcher. */}
         <div className="flex w-full items-center gap-2 max-sm:order-1 sm:w-auto sm:max-w-md sm:grow sm:basis-80 sm:gap-3">
           <label className="relative min-w-0 flex-1">

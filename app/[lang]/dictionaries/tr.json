@@ -570,6 +570,7 @@
     "invalidBags": "Bagajı kontrol edin: bizim parça sayımız toplamı aşamaz ve boş ağırlık azami ağırlıktan küçük olmalı."
   },
   "shipments": {
+    "totalCount": "Toplam sevkiyat: {count}",
     "title": "Gönderiler",
     "subtitle": "Müşteri malları ve her birinin taşındığı uçuş.",
     "new": "Yeni gönderi",
@@ -1121,6 +1122,7 @@
     "linkHint": "Daha önce satılan ve kaybedilen kısmı o biletin kârına geçer.",
     "unlinkHint": "Bilet olmadan kârı ayrı hesaplanır.",
     "weightNow": "Şu an stokta",
+    "productsNow": "Stoktaki ürünler",
     "unweighed": "Ağırlığı girilmemiş, hesaba katılmayan adet: {count}"
   },
   "orders": {

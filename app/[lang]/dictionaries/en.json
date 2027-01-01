@@ -570,6 +570,7 @@
     "invalidBags": "Check the baggage: our pieces can’t exceed the total, and the empty weight must be below the max."
   },
   "shipments": {
+    "totalCount": "Total shipments: {count}",
     "title": "Shipments",
     "subtitle": "Customer goods and the flight each one is travelling on.",
     "new": "New shipment",
@@ -1121,6 +1122,7 @@
     "linkHint": "What was already sold and lost of it moves to that ticket's profit.",
     "unlinkHint": "Without a ticket, its profit is counted on its own.",
     "weightNow": "In stock now",
+    "productsNow": "Products in stock",
     "unweighed": "Pieces without a weight, not counted: {count}"
   },
   "orders": {
