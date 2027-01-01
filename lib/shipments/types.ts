@@ -93,6 +93,8 @@ export interface Shipment {
   assignees: ShipmentAssignee[];
   delivery: Delivery;
   notes: string | null;
+  /** Who wrote `notes`, when known. */
+  notesBy: string | null;
   items: ShipmentItem[];
   goods: ShipmentGoods[];
   /** Set while there are goods. */

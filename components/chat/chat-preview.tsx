@@ -39,6 +39,9 @@ export function ChatPreview({
   useRealtime("message:new", (m) => {
     if (m.targetType === targetType && m.targetId === targetId) refresh();
   });
+  useRealtime("note:changed", (n) => {
+    if (n.targetType === targetType && n.targetId === targetId) refresh();
+  });
 
   const last = data?.items[0];
   const label = `${t.title}: ${name}`;

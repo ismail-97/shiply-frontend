@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent } from "react";
 import { io, type Socket } from "socket.io-client";
 import { getAccessToken, refreshSession } from "@/lib/auth/session";
-import type { ChatRef, Message, MessageRead, Typing } from "@/lib/chat/types";
+import type { ChatRef, Message, MessageRead, NoteChange, Typing } from "@/lib/chat/types";
 
 // Sockets connect straight to the backend: the `/api` rewrite does not carry WebSocket upgrades.
 const URL = process.env.NEXT_PUBLIC_SOCKET_URL ?? "http://localhost:3000";
@@ -14,6 +14,7 @@ interface Events {
   "shipment:changed": { shipmentId: string };
   "message:new": Message;
   "message:read": MessageRead;
+  "note:changed": NoteChange;
   typing: Typing;
 }
 

@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { ChatDict } from "@/components/chat/chat-dialog";
+import { ChatPreview } from "@/components/chat/chat-preview";
+import { NotesSection } from "@/components/notes/notes-section";
 import { CostsSection } from "@/components/money/costs-section";
 import { Attachments } from "@/components/files/attachments";
 import { SharePictures } from "@/components/files/share-pictures";
@@ -18,7 +21,7 @@ export function TicketDetails({
   ticket,
   onChanged,
 }: {
-  dict: TravelDict & StockDict;
+  dict: TravelDict & StockDict & ChatDict;
   lang: string;
   ticket: Ticket;
   /** Something that is part of the ticket itself changed. */
@@ -45,8 +48,23 @@ export function TicketDetails({
                 { label: t.paidShare, value: money(ticket.paidShareAmount) },
               ]
             : []),
-          { label: dict.master.notes, value: ticket.notes },
         ]}
+      />
+      <NotesSection
+        key={`notes-${ticket.id}`}
+        dict={dict}
+        lang={lang}
+        targetType="ticket"
+        targetId={ticket.id}
+        typed={{ text: ticket.notes, by: ticket.notesBy }}
+      />
+      <ChatPreview
+        key={`chat-${ticket.id}`}
+        dict={dict}
+        lang={lang}
+        targetType="ticket"
+        targetId={ticket.id}
+        name={ticket.traveler.name}
       />
       {legs.map((leg) => (
         <section key={leg.id} className="rounded-xl border border-line p-3 text-sm">

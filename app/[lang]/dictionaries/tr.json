@@ -455,6 +455,9 @@
     "IMPORT_INVALID_REPLY": "Bir yanıt yalnızca daha önceki bir mesajı yanıtlayabilir.",
     "MESSAGE_NOT_IMPORTED": "Sonradan yalnızca WhatsApp’tan aktarılan mesajlar bağlanabilir.",
     "MESSAGE_NOT_FOUND": "Bu mesaj artık yok.",
+    "NOTE_NOT_FOUND": "Bu not artık yok.",
+    "NOTE_NOT_FROM_CHAT": "Bu not sohbette yazılmadı.",
+    "NOTE_NOT_YOURS": "Yalnızca kendi notlarınızı kaldırabilirsiniz.",
     "IMPORT_NOT_ALLOWED": "Bir dosyanın göndereni yalnızca sahipler ve yöneticiler tarafından belirlenebilir.",
     "IMPORT_UNKNOWN_SENDER": "Seçilen gönderenlerden biri artık ekipte değil.",
     "CHAT_FILE_NOT_FOUND": "Bu dosya artık mevcut değil.",
@@ -819,7 +822,16 @@
     "badType": "{name}: bu dosya türü gönderilemez.",
     "tooBig": "{name}: dosya boş veya 5 MB'tan büyük olmamalı.",
     "tooMany": "Bir mesaja en fazla {count} dosya eklenebilir.",
-    "uploadFailed": "Yükleme tamamlanmadı. Tekrar deneyin."
+    "uploadFailed": "Yükleme tamamlanmadı. Tekrar deneyin.",
+    "noNotes": "Henüz not yok.",
+    "writeNote": "Not yaz",
+    "addNote": "Not ekle",
+    "removeNote": "Notu kaldır",
+    "moreNotes": "Daha fazla göster ({count})",
+    "movedBy": "{name} sohbetten taşıdı",
+    "toNotes": "Notlara taşı",
+    "toChat": "Sohbete geri taşı",
+    "movedToNotes": "Notlara taşındı."
   },
   "reports": {
     "title": "Raporlar",

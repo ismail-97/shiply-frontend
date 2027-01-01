@@ -231,7 +231,7 @@ test("a shipment opens with its file preview and live chat", async ({ page }, in
   // A computer has no camera button: only a phone does.
   await expect(drawer.getByRole("button", { name: "Take photo" })).toHaveCount(0);
 
-  await expect(drawer.locator("textarea")).toHaveCount(0);
+  await expect(drawer.getByRole("textbox", { name: "Write a message" })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("shipment-drawer.png") });
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);

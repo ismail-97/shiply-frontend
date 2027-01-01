@@ -6,6 +6,7 @@ import type { GoodsCosts } from "@/components/goods/types";
 import { canSeeMoney } from "@/components/travel/types";
 import { formatKg } from "@/components/travel/format";
 import { ChatPreview } from "@/components/chat/chat-preview";
+import { NotesSection } from "@/components/notes/notes-section";
 import { Attachments } from "@/components/files/attachments";
 import { RowActions } from "@/components/master/row-actions";
 import { Alert } from "@/components/ui/alert";
@@ -177,6 +178,14 @@ export function ShipmentDetail({
             </Alert>
           )}
 
+          <NotesSection
+            dict={dict}
+            lang={lang}
+            targetType="shipment"
+            targetId={shipment.id}
+            typed={{ text: shipment.notes, by: shipment.notesBy }}
+          />
+
           <ChatPreview
             dict={dict}
             lang={lang}
@@ -260,7 +269,6 @@ export function ShipmentDetail({
                 <p dir="ltr" className="text-muted rtl:text-end">
                   {shipment.delivery.phone}
                 </p>
-                {shipment.notes && <p className="mt-2 text-muted">{shipment.notes}</p>}
               </>
             )}
           </section>

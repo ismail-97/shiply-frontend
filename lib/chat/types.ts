@@ -39,6 +39,16 @@ export type Message = ChatRef & {
   createdAt: string;
 };
 
+/** Kept with the record's notes: written there, or moved from its chat with its author. */
+export type Note = Message & {
+  /** Who moved it from the chat; null for one written as a note. */
+  movedBy: string | null;
+  removable: boolean;
+};
+
+/** A note came or went. `isNote` false: it is back in the chat. */
+export type NoteChange = ChatRef & { messageId: string; isNote: boolean };
+
 export interface ReadState {
   userId: string;
   name: string;

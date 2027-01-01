@@ -455,6 +455,9 @@
     "IMPORT_INVALID_REPLY": "A reply can only answer an earlier message.",
     "MESSAGE_NOT_IMPORTED": "Only messages imported from WhatsApp can be linked afterwards.",
     "MESSAGE_NOT_FOUND": "That message no longer exists.",
+    "NOTE_NOT_FOUND": "This note no longer exists.",
+    "NOTE_NOT_FROM_CHAT": "This note was not written in the chat.",
+    "NOTE_NOT_YOURS": "You can only remove your own notes.",
     "IMPORT_NOT_ALLOWED": "Only owners and admins can set who sent a file.",
     "IMPORT_UNKNOWN_SENDER": "A chosen sender is not on the team any more.",
     "CHAT_FILE_NOT_FOUND": "That file isn't available any more.",
@@ -819,7 +822,16 @@
     "badType": "{name}: this type of file can't be sent.",
     "tooBig": "{name}: the file must not be empty or larger than 5 MB.",
     "tooMany": "A message takes up to {count} files.",
-    "uploadFailed": "The upload didn't finish. Try again."
+    "uploadFailed": "The upload didn't finish. Try again.",
+    "noNotes": "No notes yet.",
+    "writeNote": "Write a note",
+    "addNote": "Add note",
+    "removeNote": "Remove note",
+    "moreNotes": "Show more ({count})",
+    "movedBy": "Moved from the chat by {name}",
+    "toNotes": "Move to notes",
+    "toChat": "Move back to the chat",
+    "movedToNotes": "Moved to the notes."
   },
   "reports": {
     "title": "Reports",

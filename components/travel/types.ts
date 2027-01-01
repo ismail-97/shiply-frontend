@@ -58,6 +58,8 @@ export interface Ticket {
   traveler: { id: string; name: string };
   bookingRef: string | null;
   notes: string | null;
+  /** Who wrote `notes`, when known. */
+  notesBy: string | null;
   /** Absent for roles that may not see money. */
   costAmount?: number | null;
   costCurrency?: string | null;

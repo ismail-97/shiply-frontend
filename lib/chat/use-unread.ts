@@ -41,6 +41,9 @@ export function useUnread(
   useRealtime("message:new", (m) => {
     if (m.targetType === targetType && ids.includes(m.targetId)) refresh();
   });
+  useRealtime("note:changed", (n) => {
+    if (n.targetType === targetType && ids.includes(n.targetId)) refresh();
+  });
   useRealtime("connect", refresh);
   useEffect(() => {
     window.addEventListener(READ_EVENT, refresh);

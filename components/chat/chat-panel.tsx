@@ -1,7 +1,8 @@
 "use client";
 
-import { CornerUpLeft, Images, Link2 } from "lucide-react";
+import { CornerUpLeft, Images, Link2, StickyNote } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { ChatComposer } from "./chat-composer";
 import { MessageFiles } from "./message-files";
 import { ReplyPicker } from "./reply-picker";
@@ -117,6 +118,12 @@ export function ChatPanel({
       markRead();
     }
   });
+  useRealtime("note:changed", (n) => {
+    if (elsewhere(n)) return;
+    if (n.isNote) drop(n.messageId);
+    // Every page shifts by one, in either direction.
+    for (let p = 1; p <= page; p++) void load(p);
+  });
   useRealtime("message:read", (read) => {
     if (elsewhere(read)) return;
     setReads((current) => [...current.filter((r) => r.userId !== read.userId), read]);
@@ -145,6 +152,21 @@ export function ChatPanel({
         setPictures(images);
         setNoPictures(images.length === 0);
         setPicturesOpen(images.length > 0);
+      })
+      .catch(fail);
+  }
+
+  function drop(id: string) {
+    setMessages((current) => current.filter((m) => m.id !== id));
+    setReplyTo((current) => (current?.id === id ? null : current));
+  }
+
+  function moveToNotes(messageId: string) {
+    authedApi(`/${targetType}s/${targetId}/notes/from-chat`, { body: { messageId } })
+      .then(() => {
+        drop(messageId);
+        setError(null);
+        toast.success(t.movedToNotes);
       })
       .catch(fail);
   }
@@ -283,6 +305,15 @@ export function ChatPanel({
                         }
                       />
                     )}
+                    <button
+                      type="button"
+                      aria-label={t.toNotes}
+                      title={t.toNotes}
+                      onClick={() => moveToNotes(m.id)}
+                      className={cn(ACTION, "opacity-0 group-hover:opacity-100")}
+                    >
+                      <StickyNote aria-hidden className="size-3.5" />
+                    </button>
                     <button
                       type="button"
                       aria-label={format(t.replyTo, { name: m.author.name })}
