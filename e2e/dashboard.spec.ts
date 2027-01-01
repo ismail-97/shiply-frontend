@@ -99,6 +99,48 @@ test("the dashboard shows flights to prepare for, stages, payments and recent fl
   await page.screenshot({ path: info.outputPath("owed-phone.png"), animations: "disabled" });
   await page.setViewportSize({ width: 1280, height: 720 });
 
+  // Every badge opens the shipments it counts.
+  const chips = page.getByRole("list", { name: "Active filters" }).getByRole("listitem");
+  const card = page.getByRole("button", { name: "Mona Adel", exact: true });
+  await partial.click();
+  await expect(page).toHaveURL(/\/en\/shipments\?paymentStatus=partial$/);
+  await expect(chips).toHaveText(["Payment: Partially paid"]);
+  await expect(card).toBeVisible();
+  await page.goBack();
+  await unpaid.click();
+  await expect(page).toHaveURL(/paymentStatus=unpaid/);
+  await expect(chips).toHaveCount(6); // every stage but the draft, and the payment
+  await expect(card).toHaveCount(0);
+  await page.goBack();
+  await stages.getByRole("link", { name: /Prepared/ }).click();
+  await expect(page).toHaveURL(/\/en\/shipments\?status=prepared$/);
+  await expect(chips).toHaveCount(1);
+  await expect(card).toBeVisible();
+  await page.goBack();
+
+  // Nothing in stock yet, then ten kg of which the price of some is known.
+  const stock = page.getByRole("region", { name: "Stock" }).getByRole("link");
+  await expect(stock).toContainText("0 kg");
+  const product = await (
+    await api.post("/products", { data: { name: "Biscuit", unit: "kg" } })
+  ).json();
+  const lot = { productId: product.id, ticketLegId: null };
+  const cost = { amount: 100_00, currency: "EGP" };
+  const price = { amount: 250_00, currency: "EGP" };
+  await api.post("/stock", { data: { ...lot, quantity: 7.5, cost, price } });
+  await api.post("/stock", { data: { ...lot, quantity: 2.5, cost } });
+  await page.reload();
+  await expect(stock).toContainText("10 kg");
+  await expect(stock).toContainText("EGP 1,000.00");
+  await expect(stock).toContainText("EGP 1,875.00");
+  await expect(stock).toContainText("1 without a price");
+  await stock.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("stock.png"), animations: "disabled" });
+  await stock.click();
+  await expect(page).toHaveURL(/\/en\/stock$/);
+  await expect(page.getByRole("region", { name: "In stock now" })).toContainText("10 kg");
+  await page.goBack();
+
   // The last flights are listed, newest first, and open the flight.
   const recent = page.getByRole("region", { name: "Recent flights" });
   await expect(recent.getByRole("link", { name: /TK903/ })).toBeVisible();

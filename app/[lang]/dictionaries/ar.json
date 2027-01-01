@@ -123,7 +123,12 @@
     "showLess": "عرض أقل",
     "remaining": "المتبقي",
     "unpriced": "{n} بدون سعر",
-    "ordersTitle": "طلبات للتحصيل"
+    "ordersTitle": "طلبات للتحصيل",
+    "stockTitle": "المخزون",
+    "stockWeight": "إجمالي الوزن",
+    "stockCost": "إجمالي التكلفة",
+    "stockPrice": "السعر المقدّر",
+    "stockUnweighed": "قطع بلا وزن، غير محسوبة: {count}"
   },
   "roles": {
     "owner": "مالك",

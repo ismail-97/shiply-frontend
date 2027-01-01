@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DataTable } from "@/components/data-table/data-table";
 import type { Column } from "@/components/data-table/types";
@@ -18,9 +19,12 @@ import { ORDER_STATUSES, type Order, type OrdersDict } from "./types";
 /** What was sold from the stock, and who still owes for it. */
 export function OrdersPage({ dict, lang }: { dict: OrdersDict; lang: string }) {
   const t = dict.orders;
+  // The dashboard links here with a state chosen.
+  const asked = useSearchParams().get("status");
   const query = usePaginatedQuery<Order>({
     path: "/orders",
     initialSort: { sort: "created", order: "desc" },
+    initialFilters: { status: ORDER_STATUSES.find((s) => s === asked) },
   });
   const [adding, setAdding] = useState(false);
 

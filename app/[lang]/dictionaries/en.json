@@ -123,7 +123,12 @@
     "showLess": "Show less",
     "remaining": "Remaining",
     "unpriced": "{n} without a price",
-    "ordersTitle": "Orders to collect"
+    "ordersTitle": "Orders to collect",
+    "stockTitle": "Stock",
+    "stockWeight": "Total weight",
+    "stockCost": "Total cost",
+    "stockPrice": "Estimated price",
+    "stockUnweighed": "Pieces without a weight, not counted: {count}"
   },
   "roles": {
     "owner": "Owner",

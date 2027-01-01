@@ -20,13 +20,13 @@ const TILES = [
 
 export function PaymentTiles({
   toCollect: { payments, owed },
-  href,
+  hrefOf,
   lang,
   dict,
 }: {
   toCollect: ToCollect;
-  /** Where the tiles lead. */
-  href: string;
+  /** Where each tile leads. */
+  hrefOf: (status: "unpaid" | "partial") => string;
   lang: string;
   dict: Pick<DashboardDict, "dashboard" | "payment">;
 }) {
@@ -35,7 +35,7 @@ export function PaymentTiles({
       {TILES.map(({ key, Icon, tone }) => (
         <li key={key} className="min-w-0">
           <Link
-            href={href}
+            href={hrefOf(key)}
             className={cn(
               "flex h-full items-center gap-4 rounded-2xl border p-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent",
               tone,

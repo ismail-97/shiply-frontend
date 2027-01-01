@@ -6,6 +6,7 @@ import { Block } from "@/components/dashboard/block";
 import { FlightPanel } from "@/components/dashboard/flight-panel";
 import { PaymentTiles } from "@/components/dashboard/payment-tiles";
 import { StageTiles } from "@/components/dashboard/stage-tiles";
+import { StockTile } from "@/components/dashboard/stock-tile";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiResource } from "@/hooks/use-api-resource";
@@ -13,9 +14,21 @@ import { useSession } from "@/lib/auth/session";
 import { flightTiming, wallClock } from "@/lib/dashboard/timing";
 import type { DashboardData, DashboardDict } from "@/lib/dashboard/types";
 import { format } from "@/lib/i18n/format";
+import { NO_FILTERS, withFilters } from "@/lib/shipments/filters";
+import { STATUSES } from "@/lib/shipments/status";
 import { useRealtime } from "@/lib/realtime";
 
 const TICK_MS = 30_000;
+
+/** The same shipments the tiles count: nothing is asked for a draft until part of it is paid. */
+const TO_COLLECT = {
+  unpaid: withFilters("", {
+    ...NO_FILTERS,
+    status: STATUSES.filter((s) => s !== "drafted"),
+    paymentStatus: ["unpaid"],
+  }),
+  partial: withFilters("", { ...NO_FILTERS, paymentStatus: ["partial"] }),
+};
 
 export function DashboardContent({ dict, lang }: { dict: DashboardDict; lang: string }) {
   const state = useSession();
@@ -95,12 +108,28 @@ function Dashboard({ dict, lang, name }: { dict: DashboardDict; lang: string; na
           </Block>
 
           <Block title={t.paymentsTitle}>
-            <PaymentTiles toCollect={data} href={`/${lang}/shipments`} lang={lang} dict={dict} />
+            <PaymentTiles
+              toCollect={data}
+              hrefOf={(status) => `/${lang}/shipments?${TO_COLLECT[status]}`}
+              lang={lang}
+              dict={dict}
+            />
           </Block>
 
           {orders && orders.payments.unpaid + orders.payments.partial > 0 && (
             <Block title={t.ordersTitle}>
-              <PaymentTiles toCollect={orders} href={`/${lang}/orders`} lang={lang} dict={dict} />
+              <PaymentTiles
+                toCollect={orders}
+                hrefOf={(status) => `/${lang}/orders?status=${status}`}
+                lang={lang}
+                dict={dict}
+              />
+            </Block>
+          )}
+
+          {data.stock && (
+            <Block title={t.stockTitle}>
+              <StockTile stock={data.stock} lang={lang} dict={t} />
             </Block>
           )}
         </>

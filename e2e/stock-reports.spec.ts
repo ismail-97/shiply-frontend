@@ -46,7 +46,9 @@ test("reports count stock sold, lost and left, and the dashboard what orders owe
   await owed.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("dashboard.png") });
   await partly.click();
-  await expect(page).toHaveURL(/\/en\/orders$/);
+  await expect(page).toHaveURL(/\/en\/orders\?status=partial$/);
+  await expect(page.getByRole("combobox", { name: "State" })).toHaveValue("partial");
+  await expect(page.getByRole("row", { name: /#\d/ })).toHaveCount(1);
 
   // 1,000 sold, less the ticket (100), what it cost (500) and what was lost (100).
   await page.goto("/en/reports");

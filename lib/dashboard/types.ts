@@ -20,9 +20,15 @@ export interface DashboardFlight {
 /** Delivered shipments are not part of the dashboard. */
 export type OpenStatus = Exclude<BackendStatus, "delivered">;
 
-/** Still to be paid, per currency, in minor units. */
+/** In minor units. */
+export interface CurrencyAmount {
+  currency: string;
+  amount: number;
+}
+
+/** Still to be paid, per currency. */
 export interface Owed {
-  amounts: { currency: string; amount: number }[];
+  amounts: CurrencyAmount[];
   /** Shipments left out because something in them has no price. */
   unpriced: number;
 }
@@ -32,6 +38,18 @@ export interface ToCollect {
   owed: { unpaid: Owed; partial: Owed };
 }
 
+/** What arrived and is neither sold nor lost. */
+export interface StockTotals {
+  weightKg: number;
+  /** Pieces with no weight entered, left out of `weightKg`. */
+  unweighedPieces: number;
+  cost: CurrencyAmount[];
+  /** At the suggested prices. */
+  price: CurrencyAmount[];
+  /** Stock left out of `price` because it has none. */
+  unpriced: number;
+}
+
 /** The amounts to collect at the top level are those of shipments. */
 export interface DashboardData extends ToCollect {
   soon: DashboardFlight[];
@@ -39,4 +57,6 @@ export interface DashboardData extends ToCollect {
   byStatus: Record<OpenStatus, number>;
   /** Null for those who may not see orders. */
   orders: ToCollect | null;
+  /** Null for those who may not see stock. */
+  stock: StockTotals | null;
 }

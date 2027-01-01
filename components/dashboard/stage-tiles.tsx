@@ -19,7 +19,7 @@ export function StageTiles({
       {OPEN.map((status) => (
         <li key={status} className="min-w-0">
           <Link
-            href={`/${lang}/shipments`}
+            href={`/${lang}/shipments?status=${status}`}
             className={cn(
               "flex h-full flex-col gap-1 rounded-2xl p-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent",
               CARD_TONE[status].soft,
